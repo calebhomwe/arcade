@@ -7,9 +7,9 @@ import fss from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 
-const root = path.resolve(import.meta.dirname, '../..');
+const root = path.resolve(process.env.PROBE_ROOT || path.join(import.meta.dirname, '../..'));
 const rel = process.argv[2];
-const out = path.resolve(root, process.argv[3] || 'qa/probe-out');
+const out = path.resolve(process.argv[3] || 'qa/probe-out');
 const secs = +(process.argv[4] || 8);
 const tapArg = process.argv.find(a => a.startsWith('--tap='));
 const tapSel = tapArg ? tapArg.slice(6) : null;
