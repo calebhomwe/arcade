@@ -216,6 +216,24 @@ missing, pause keys, landscape rotate card and "Play anyway", 44 px pause
 button. `pwa-check.mjs`: 0 failures. Live: `arcade-v20-size`,
 `Save 13 MB` on Summit Line, service worker controlling.
 
+**Phone home puts games first (2026-12-01).** The profile/quests card filled
+the first 664 px screen, so a child saw no game before scrolling. At <=760 px
+the card now renders under the featured shelf. Phone: feature at 181, card at
+668, no overflow; desktop unchanged (card 224, feature 627). `profile-test`
+re-run after the change: 155 passed.
+
+**The 25-check standard, sampled (2026-12-01).** Eight games
+(high-nest, market-merge, mini-mart, summit-line, claire-farm, claire-pip,
+crumb-crown, my-mini-mart): 143 PASS, 21 FAIL, 35 REVIEW, 9 N/A. The failures
+are concentrated in the two newest cabinets:
+- Crumb & Crown: no `onRestart`/`onExit`/`onTutorial` hooks (falls back to a
+  reload), no results scene, reduced motion ignored, no cheat codes in meta.
+  Its quantity buttons were 23 px tall with 11.5 px labels — now 44x40 with
+  12.5 px text, and the "Upgrades" label is 12 px, so U13 passes.
+- My Mini Mart: same restart/exit/results gaps.
+Those are feature work, not layout. Everything else sampled passed, including
+every pause/how-to/controls check on the older cabinets.
+
 
 **New tool.** `qa/harness/probe.mjs <path> <outdir> [seconds] [--tap=sel]`
 loads one page in WebKit at iPhone 13 size, reports page errors, failed
