@@ -177,6 +177,10 @@
     body{ overflow:auto; }
     #cookieCount{ font-size:32px; }
   }
+  /* A phone with Reduce Motion on gets no flashing or shaking. */
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+  }
 </style>
 </head>
 <body>
@@ -496,6 +500,7 @@ let buyAmt = 1;
 let buffs = { frenzy:0, clickFrenzy:0 };   // expiry timestamps (ms)
 let golden = null;                          // {el, until}
 let goldenTimer = Date.now() + rand(35,70)*1000;
+let sugarUntil = 0;   // SUGARHIGH cheat: double production for 30 s
 let streak = { n:0, last:0 };
 let squash = 0;
 let crumbs = [], floaters = [], dust = [];
@@ -528,7 +533,7 @@ function recalc(){
   calc = { bCps, bMult, base, mult, cps: base*mult, clickMul, clickPct, milkFrac };
 }
 function frenzyMult(){ return buffs.frenzy>Date.now() ? 7 : 1; }
-function curCps(){ return calc.cps * frenzyMult(); }
+function curCps(){ return calc.cps * frenzyMult() * (Date.now() < sugarUntil ? 2 : 1); }
 function clickFrenzyMult(){ return buffs.clickFrenzy>Date.now() ? 20 : 1; }
 function clickPower(){
   const now=Date.now();
@@ -1222,6 +1227,35 @@ window.__cc = {
 /* ---- arcade SDK: pause menu, mute and the How-to-play sheet ---- */
 if(window.ArcadeSDK) ArcadeSDK.init({
   theme:{ bg:'#20150a', ink:'#f6e3b8', accent:'#d9a441', font:'Fredoka, sans-serif' },
+  // The bakery never ends; restart refreshes the room and exit shows a title
+  // card, both without throwing the save away.
+  onRestart(){ closeModal(); tipHide(); toast('Fresh batch','Your bakery kept every cookie — the room is refreshed.'); },
+  onExit(){
+    openModal('<h3>Bakery closed <button class="x" aria-label="Close">×</button></h3>'
+      + '<p>Little Meadow will keep the ovens warm. Everything you baked is saved on this device.</p>'
+      + '<div class="btns"><button class="btn" id="reopenBakery">Open the bakery again</button></div>');
+    const b = $('#modal').querySelector('#reopenBakery');
+    if (b) b.addEventListener('click', closeModal);
+  },
+  onTutorial(){
+    openModal('<h3>How to bake <button class="x" aria-label="Close">×</button></h3>'
+      + '<ol><li>Tap the big cookie to bake. Each tap also pays a share of your cookies-per-second.</li>'
+      + '<li>Open STORE and buy buildings; the 1 / 10 / 100 / MAX buttons set the amount.</li>'
+      + '<li>Buy upgrades when they unlock, click golden cookies for frenzies, and chase feats for milk.</li>'
+      + '<li>At a billion all-time cookies the Legacy button ascends the run for permanent Golden Dough.</li></ol>');
+  },
+  cheats:[
+    { code:'GOLDENRUSH', effect:'A golden cookie appears right now' },
+    { code:'SUGARHIGH', effect:'Double cookies per second for 30 seconds' },
+    { code:'FRESHBATCH', effect:'A windfall of cookies, scaled to your bakery' },
+  ],
+  onCheat(code){
+    code = String(code || '').toUpperCase();
+    if (code === 'GOLDENRUSH') { spawnGolden(); return { ok:true, message:'Golden cookie on the counter' }; }
+    if (code === 'SUGARHIGH') { sugarUntil = Date.now() + 30000; toast('Sugar high','Double cookies per second for 30 seconds.'); return { ok:true, message:'Double production for 30 s' }; }
+    if (code === 'FRESHBATCH') { const n = Math.max(1000, curCps() * 300); gain(n); toast('Fresh batch','+<b>' + fmt(n) + '</b> cookies from the back of the pantry.'); return { ok:true, message:'+' + fmt(n) + ' cookies' }; }
+    return { ok:false };
+  },
 });
 /* An idle bakery is live from the first frame; tell the portal so the pause
    button and play timer are wired the moment the page is up. */

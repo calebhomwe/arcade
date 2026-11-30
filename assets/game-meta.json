@@ -7556,7 +7556,7 @@
     "engine": "canvas",
     "render": "canvas-2d",
     "saves": true,
-    "reducedMotion": false,
+    "reducedMotion": true,
     "audio": true,
     "gamepad": false,
     "touch": true,
@@ -7587,20 +7587,35 @@
     "touch": "Tap the cookie, tap rows in the store to buy, and tap the bottom bar for Stats, Feats, Legacy and Options. The game is happy in portrait."
    },
    "tricks": [],
-   "cheats": [],
+   "cheats": [
+    {
+     "code": "GOLDENRUSH",
+     "effect": "A golden cookie appears right now"
+    },
+    {
+     "code": "SUGARHIGH",
+     "effect": "Double cookies per second for 30 seconds"
+    },
+    {
+     "code": "FRESHBATCH",
+     "effect": "A windfall of cookies, scaled to your bakery"
+    }
+   ],
    "difficulty": "No modes: one long curve. Each building costs 15% more than the last of its kind, upgrades multiply what they make, and Legacy resets the run for permanent Golden Dough — the genre-standard prestige loop.",
    "features": {
     "offline-earnings": "Cookies accrue while the tab is closed, capped at 12 hours at your current rate",
     "upgrade-tree": "28 upgrades multiply buildings, clicks and golden cookies; 12 building tiers from Cursor to Time Machine",
     "big-number-format": "Counts run in K / M / B / T / Qa through the counter, store and stats",
     "prestige-or-next-goal": "Feats fire every few minutes early on; the Legacy panel opens at the first billion all-time cookies and shows the next Golden Dough level",
-    "autosave": "Saves every few seconds and when the tab hides; a full progress wipe lives in Options"
+    "autosave": "Saves every few seconds and when the tab hides; a full progress wipe lives in Options",
+    "results": "No run ever ends in an idle bakery: the Stats panel and the BEST cookies readout carry the score, and the pause menu offers Restart (refresh the room) and Exit (title card)."
    },
    "saves": [
     "cc_save_v1",
     "cc_rec"
    ],
    "authored": [
+    "cheats",
     "controls",
     "difficulty",
     "features",
@@ -7633,7 +7648,7 @@
     "engine": "canvas",
     "render": "canvas-2d",
     "saves": true,
-    "reducedMotion": false,
+    "reducedMotion": true,
     "audio": true,
     "gamepad": false,
     "touch": false,
@@ -7663,13 +7678,27 @@
     "touch": "Tap where you want to go, then tap shelves, boxes and the register. Everything in the Store Manager panel is tap-to-buy."
    },
    "tricks": [],
-   "cheats": [],
+   "cheats": [
+    {
+     "code": "BIGTIP",
+     "effect": "A generous regular leaves $250 on the counter"
+    },
+    {
+     "code": "RESTOCK",
+     "effect": "Every unlocked shelf is filled to capacity"
+    },
+    {
+     "code": "RUSH",
+     "effect": "Three extra shoppers walk in at once"
+    }
+   ],
    "difficulty": "No difficulty modes — one endless store. Pressure comes from the product tiers you unlock and the shopper rate Marketing brings in; a bad minute costs reputation stars but never progress.",
    "features": {
     "goals-or-day-targets": "Live star rating in the HUD (3 of 5 at the start) plus the XP bar to the next level",
     "economy-readout": "Money, XP level, stars and served/lost counters across the top; every price and effect is written on its Store Manager card",
     "upgrade-path": "Store Manager panel: 8 product lines, Marketing / Box Size / Shelf Capacity / Register Speed (5 levels each), Cashier and Stocker hires, and one store expansion",
-    "end-of-day-summary": "No day clock: the panel and toasts report every unlock and hire as it happens, and the hint bar always names the next useful job"
+    "end-of-day-summary": "No day clock: the panel and toasts report every unlock and hire as it happens, and the hint bar always names the next useful job",
+    "results": "The shop runs continuously: each day rolls over with a takings summary, the day counter and the BEST takings readout; the pause menu offers Restart (reopen the store) and Exit (the opening card)."
    },
    "start": "#play",
    "saves": [
@@ -7677,6 +7706,7 @@
     "mmm_rec"
    ],
    "authored": [
+    "cheats",
     "controls",
     "difficulty",
     "features",
