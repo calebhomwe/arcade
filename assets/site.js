@@ -395,7 +395,11 @@ function home() {
     const intro = document.createElement('div'); intro.className = 'welcome';
     intro.innerHTML = '<div><div class="eyebrow">YOUR NEXT GOOD TIME</div><h1>Find your next favourite.</h1><p>Little breaks. Big adventures. Just press play.</p></div><a class="library-count" href="./?view=all">' + CATALOG.length + ' games to explore ' + ico('right') + '</a>';
     frag.appendChild(intro);
-    if (PU) frag.appendChild(PU.homeCard());
+    // A phone's first screen should offer a game, not a profile panel: the
+    // card is tall enough to push every tile below the fold. On narrow
+    // screens it moves under the featured shelf instead.
+    const narrow = (() => { try { return matchMedia('(max-width: 760px)').matches; } catch (e) { return false; } })();
+    if (PU && !narrow) frag.appendChild(PU.homeCard());
     const feature = document.createElement('section'); feature.className = 'feature-layout'; feature.setAttribute('aria-label', 'Featured games');
     feature.innerHTML = '<a class="feature-lead" href="' + playHref(lead) + '"><img class="feature-image" src="assets/feature-kingdom.webp" alt="A castle surrounded by forests in Kingdom Defense" fetchpriority="high" width="960" height="600"><div class="feature-copy"><span class="feature-kicker">IN THE SPOTLIGHT · STRATEGY</span><h2>Build your kingdom.<br>Hold your ground.</h2><p>Command your army. Defend the castle.<br>Make every move count.</p><span class="feature-cta">' + ico('play') + ' Play Kingdom Defense</span></div><span class="feature-index">FEATURED</span></a><div class="feature-picks"></div>';
     const picks = $('.feature-picks', feature);
@@ -405,6 +409,7 @@ function home() {
       picks.appendChild(a);
     }
     frag.appendChild(feature);
+    if (PU && narrow) frag.appendChild(PU.homeCard());
     const moods = document.createElement('nav'); moods.className = 'mood-nav'; moods.setAttribute('aria-label','Choose a category');
     moods.innerHTML = CATS.map(c => '<a href="./?cat=' + c.id + '">' + ico(c.icon) + '<span>' + esc(c.name.replace('Hyper-Casual','Quick play')) + '</span></a>').join('');
     frag.appendChild(moods);

@@ -1,0 +1,1726 @@
+{
+ "summary": {
+  "games": 8,
+  "checks": 26,
+  "generated": "2026-11-30T22:13:30.945Z",
+  "byCheck": {
+   "U01": [
+    6,
+    0,
+    2,
+    0
+   ],
+   "U02": [
+    7,
+    1,
+    0,
+    0
+   ],
+   "U03": [
+    8,
+    0,
+    0,
+    0
+   ],
+   "U04": [
+    5,
+    2,
+    1,
+    0
+   ],
+   "U05": [
+    5,
+    2,
+    1,
+    0
+   ],
+   "U06": [
+    6,
+    2,
+    0,
+    0
+   ],
+   "U07": [
+    6,
+    2,
+    0,
+    0
+   ],
+   "U08": [
+    6,
+    1,
+    1,
+    0
+   ],
+   "U09": [
+    8,
+    0,
+    0,
+    0
+   ],
+   "U10": [
+    7,
+    1,
+    0,
+    0
+   ],
+   "U11": [
+    0,
+    2,
+    6,
+    0
+   ],
+   "U12": [
+    5,
+    0,
+    3,
+    0
+   ],
+   "U13": [
+    6,
+    2,
+    0,
+    0
+   ],
+   "U14": [
+    7,
+    1,
+    0,
+    0
+   ],
+   "U15": [
+    7,
+    0,
+    1,
+    0
+   ],
+   "U16": [
+    6,
+    2,
+    0,
+    0
+   ],
+   "U17": [
+    8,
+    0,
+    0,
+    0
+   ],
+   "U18": [
+    8,
+    0,
+    0,
+    0
+   ],
+   "H01": [
+    7,
+    1,
+    0,
+    0
+   ],
+   "H02": [
+    6,
+    0,
+    0,
+    2
+   ],
+   "H03": [
+    8,
+    0,
+    0,
+    0
+   ],
+   "C01": [
+    6,
+    2,
+    0,
+    0
+   ],
+   "G01": [
+    0,
+    0,
+    8,
+    0
+   ],
+   "T01": [
+    1,
+    0,
+    0,
+    7
+   ],
+   "X01": [
+    4,
+    0,
+    4,
+    0
+   ],
+   "P01": [
+    0,
+    0,
+    8,
+    0
+   ]
+  },
+  "totals": {
+   "PASS": 143,
+   "FAIL": 21,
+   "REVIEW": 35,
+   "N/A": 9
+  }
+ },
+ "standard": [
+  {
+   "id": "U01",
+   "name": "Title screen",
+   "how": "observe",
+   "pass": "The game reports a title scene (ArcadeSDK.state({scene:'title'})) or the first frame is not blank."
+  },
+  {
+   "id": "U02",
+   "name": "How to play",
+   "how": "observe+meta",
+   "pass": "At least 2 steps in meta, and the arcade's Help button opens them inside the game."
+  },
+  {
+   "id": "U03",
+   "name": "Controls",
+   "how": "meta",
+   "pass": "Keyboard and touch controls written in meta."
+  },
+  {
+   "id": "U04",
+   "name": "Pause",
+   "how": "observe",
+   "pass": "On-screen pause button; the arcade's Pause freezes the canvas, the clock and audio; P or Esc pauses where free; a hidden tab pauses."
+  },
+  {
+   "id": "U05",
+   "name": "Resume",
+   "how": "observe",
+   "pass": "After a 2 s pause the game clock has not jumped and the game moves again."
+  },
+  {
+   "id": "U06",
+   "name": "Restart",
+   "how": "observe",
+   "pass": "The game restarts the run itself (ArcadeSDK onRestart), without reloading the page."
+  },
+  {
+   "id": "U07",
+   "name": "Exit to title",
+   "how": "observe",
+   "pass": "The game returns to its title itself (ArcadeSDK onExit)."
+  },
+  {
+   "id": "U08",
+   "name": "Sound",
+   "how": "observe",
+   "pass": "The arcade's Mute silences every audio context and media element, and the choice is remembered."
+  },
+  {
+   "id": "U09",
+   "name": "Settings",
+   "how": "meta+scan",
+   "pass": "Sound always; 3D tiers also list a graphics-quality setting in meta.settings."
+  },
+  {
+   "id": "U10",
+   "name": "Tips",
+   "how": "observe+meta",
+   "pass": "At least 3 tips in meta, shown on the pause menu."
+  },
+  {
+   "id": "U11",
+   "name": "Results screen",
+   "how": "observe",
+   "pass": "The game reports scene 'over' with a score or outcome during the scripted session, or meta.features.results says where it is (REVIEW)."
+  },
+  {
+   "id": "U12",
+   "name": "Saving",
+   "how": "observe+scan",
+   "pass": "A key named in meta.saves (the best score or progress, not a first-run flag or setting) is in localStorage or IndexedDB after the session."
+  },
+  {
+   "id": "U13",
+   "name": "Phone",
+   "how": "observe",
+   "pass": "At 390x844 with touch: no sideways scroll, DOM text at least 12 px, DOM tap targets at least 40 px."
+  },
+  {
+   "id": "U14",
+   "name": "Stability",
+   "how": "observe",
+   "pass": "0 page errors, 0 console errors and 0 failed requests from the game."
+  },
+  {
+   "id": "U15",
+   "name": "Loading",
+   "how": "observe",
+   "pass": "Something visible within 1 s of the game frame loading, and the SDK ready within 20 s."
+  },
+  {
+   "id": "U16",
+   "name": "Accessibility",
+   "how": "scan",
+   "pass": "The game respects prefers-reduced-motion."
+  },
+  {
+   "id": "U17",
+   "name": "Arcade SDK",
+   "how": "observe",
+   "pass": "The SDK loads and says ready; the game calls ArcadeSDK.init to declare what it supports."
+  },
+  {
+   "id": "U18",
+   "name": "Catalogue",
+   "how": "meta",
+   "pass": "Category, genre, 2+ tags, blurb, howto, tips, controls, a 480x300 tile and a 960x600 tile."
+  },
+  {
+   "id": "H01",
+   "name": "Tutorial",
+   "how": "observe",
+   "pass": "The game can replay its tutorial (ArcadeSDK onTutorial)."
+  },
+  {
+   "id": "H02",
+   "name": "Hints",
+   "how": "observe",
+   "pass": "Required for puzzle and learning games: the arcade's hint request returns a hint."
+  },
+  {
+   "id": "H03",
+   "name": "Difficulty",
+   "how": "meta",
+   "pass": "meta.difficulty says how difficulty works (modes, adaptive curve or age bands)."
+  },
+  {
+   "id": "C01",
+   "name": "Cheat codes",
+   "how": "observe+meta",
+   "pass": "Eligible games list 3+ codes in meta and the game accepts each one through the SDK."
+  },
+  {
+   "id": "G01",
+   "name": "Genre module",
+   "how": "meta+review",
+   "pass": "Every feature of the genre module is described in meta.features (REVIEW until a person confirms it)."
+  },
+  {
+   "id": "T01",
+   "name": "Tricks",
+   "how": "observe+meta",
+   "pass": "Board-sports games: 6+ named tricks with inputs, shown in the pause menu's Trick list."
+  },
+  {
+   "id": "X01",
+   "name": "Graphics tier",
+   "how": "observe+scan",
+   "pass": "3D tiers render in 3D (WebGL context plus a 3D engine); 2D-HD canvases are crisp at the device pixel ratio."
+  },
+  {
+   "id": "P01",
+   "name": "Progression",
+   "how": "observe+meta+review",
+   "pass": "Progress that persists (meta.saves names a key that is written) and real goals to come back for: levels, worlds, unlocks, stars or upgrades. The game tells the arcade profile where the player is with ArcadeSDK.state({scene, score, level, stars}). Always REVIEW for now: the harness lists what it saw and a person (or the progression checker) confirms the goals are real."
+  }
+ ],
+ "games": [
+  {
+   "id": "summit-line",
+   "title": "Summit Line",
+   "cat": "arcade",
+   "genre": "board-sports",
+   "tier": "3D-R",
+   "frozen": false,
+   "ownerActive": true,
+   "ext": false,
+   "render": "three-3d",
+   "sdk": true,
+   "harness": "",
+   "animating": null,
+   "checks": {
+    "U01": {
+     "s": "PASS",
+     "note": "The game reports its title scene."
+    },
+    "U02": {
+     "s": "FAIL",
+     "note": "No how-to steps: write them in qa/standard/meta/summit-line.json."
+    },
+    "U03": {
+     "s": "PASS",
+     "note": "Keyboard, touch and gamepad controls written."
+    },
+    "U04": {
+     "s": "FAIL",
+     "note": "the game's own pause button did not pause through the arcade on this screen (wire it to ArcadeSDK.showMenu(), or hide it where it does nothing); no pause menu appeared; a hidden tab did not pause; coming back to the tab did not resume"
+    },
+    "U05": {
+     "s": "FAIL",
+     "note": "still paused after Resume"
+    },
+    "U06": {
+     "s": "PASS",
+     "note": "Restarted without reloading."
+    },
+    "U07": {
+     "s": "PASS",
+     "note": "Exit to title handled by the game, in place."
+    },
+    "U08": {
+     "s": "FAIL",
+     "note": "Mute did not reach the game; 1 sound source(s) stayed loud; the choice is not remembered"
+    },
+    "U09": {
+     "s": "PASS",
+     "note": "Sound switch from the arcade; graphics quality: Title > Quality: Low, Medium or High (Low turns off shadows and thins the forest; High raises resolution, trees and particles). The game reloads to apply it and remembers the choice.."
+    },
+    "U10": {
+     "s": "FAIL",
+     "note": "6 tips written but the pause menu did not show one."
+    },
+    "U11": {
+     "s": "REVIEW",
+     "note": "Described in meta: Results card: medal and place, time, trick score, top speed, air time, best trick, an S to D rank and the finish order; Race again replays"
+    },
+    "U12": {
+     "s": "REVIEW",
+     "note": "Declared save key(s) summitline.best not written in the scripted session (they may be written at the end of a run)."
+    },
+    "U13": {
+     "s": "PASS",
+     "note": "No sideways scroll; DOM text and buttons are big enough."
+    },
+    "U14": {
+     "s": "PASS",
+     "note": "No errors and no failed requests."
+    },
+    "U15": {
+     "s": "REVIEW",
+     "note": "The one-second screenshot timed out on a busy machine, so first paint was not measured."
+    },
+    "U16": {
+     "s": "PASS",
+     "note": "Respects prefers-reduced-motion."
+    },
+    "U17": {
+     "s": "PASS",
+     "note": "Ready, and the game declares what it supports."
+    },
+    "U18": {
+     "s": "PASS",
+     "note": "Complete."
+    },
+    "H01": {
+     "s": "PASS",
+     "note": "The arcade asked for the tutorial and the game replayed it."
+    },
+    "H02": {
+     "s": "PASS",
+     "note": "Hint: \"Kicker in 87 m in the middle: hit it straight and fast (hold W), then hold J, K \""
+    },
+    "H03": {
+     "s": "PASS",
+     "note": "Adaptive: the three rivals ease off when they get far ahead of you and boost when you pull away, so every race stays close. Kickers grow from a gentle 1.3 m lip at 90 m to 3.6 m near the bottom."
+    },
+    "C01": {
+     "s": "PASS",
+     "note": "All 3 codes accepted; a wrong code is refused."
+    },
+    "G01": {
+     "s": "REVIEW",
+     "note": "Board sports / tricks: all 5 features described; a person should confirm them."
+    },
+    "T01": {
+     "s": "PASS",
+     "note": "12 named tricks."
+    },
+    "X01": {
+     "s": "REVIEW",
+     "note": "3D-R: renders in 3D (three-3d); the realism bar needs a person."
+    },
+    "P01": {
+     "s": "REVIEW",
+     "note": "Saw: saves declared (summitline.best) but not written in the scripted session; reports scene; no goals described in meta.progression. REVIEW until the goals (levels, worlds, unlocks, stars, upgrades) are confirmed real."
+    }
+   },
+   "shots": {
+    "phone": "shots\\summit-line-9-phone.jpg"
+   },
+   "phone": {
+    "over": false,
+    "small": [],
+    "smallN": 0,
+    "tiny": [],
+    "tinyN": 0,
+    "cv": {
+     "w": 780,
+     "h": 1688,
+     "cw": 390,
+     "ch": 844,
+     "area": 329160
+    },
+    "dpr": 3,
+    "dom": 2,
+    "shot": "shots\\summit-line-9-phone.jpg"
+   },
+   "t": {
+    "frameLoad": 342,
+    "ready": 42
+   },
+   "gl": [
+    {
+     "type": "webgl2",
+     "w": 300,
+     "h": 150
+    },
+    {
+     "type": "2d",
+     "w": 32,
+     "h": 256
+    },
+    {
+     "type": "2d",
+     "w": 1024,
+     "h": 256
+    },
+    {
+     "type": "2d",
+     "w": 2048,
+     "h": 256
+    },
+    {
+     "type": "2d",
+     "w": 1024,
+     "h": 256
+    },
+    {
+     "type": "2d",
+     "w": 1024,
+     "h": 256
+    },
+    {
+     "type": "2d",
+     "w": 256,
+     "h": 256
+    },
+    {
+     "type": "2d",
+     "w": 1024,
+     "h": 256
+    },
+    {
+     "type": "2d",
+     "w": 64,
+     "h": 4
+    },
+    {
+     "type": "2d",
+     "w": 1024,
+     "h": 256
+    },
+    {
+     "type": "2d",
+     "w": 64,
+     "h": 4
+    },
+    {
+     "type": "2d",
+     "w": 1024,
+     "h": 256
+    },
+    {
+     "type": "2d",
+     "w": 64,
+     "h": 4
+    },
+    {
+     "type": "2d",
+     "w": 1024,
+     "h": 256
+    },
+    {
+     "type": "2d",
+     "w": 64,
+     "h": 4
+    }
+   ],
+   "seconds": 143
+  },
+  {
+   "id": "high-nest",
+   "title": "High Nest",
+   "cat": "arcade",
+   "genre": "hyper-casual",
+   "tier": "2D-HD",
+   "frozen": false,
+   "ownerActive": false,
+   "ext": false,
+   "render": "canvas-2d",
+   "sdk": true,
+   "harness": "",
+   "animating": true,
+   "checks": {
+    "U01": {
+     "s": "PASS",
+     "note": "The game reports its title scene."
+    },
+    "U02": {
+     "s": "PASS",
+     "note": "The arcade Help button opened 3 steps inside the game."
+    },
+    "U03": {
+     "s": "PASS",
+     "note": "Keyboard and touch controls written."
+    },
+    "U04": {
+     "s": "PASS",
+     "note": "Pause froze picture, clock and audio, menu showed a tip; P and Esc pause."
+    },
+    "U05": {
+     "s": "PASS",
+     "note": "Resumed where it stopped: no time jump (1 ms), and the picture moves again."
+    },
+    "U06": {
+     "s": "PASS",
+     "note": "Restarted without reloading."
+    },
+    "U07": {
+     "s": "PASS",
+     "note": "Exit to title handled by the game, in place."
+    },
+    "U08": {
+     "s": "PASS",
+     "note": "Mute silenced 1 sound source(s) and is remembered."
+    },
+    "U09": {
+     "s": "PASS",
+     "note": "Sound switch from the arcade."
+    },
+    "U10": {
+     "s": "PASS",
+     "note": "4 tips; the pause menu shows one."
+    },
+    "U11": {
+     "s": "REVIEW",
+     "note": "Described in meta: Results card with planks, height, perfects, best combo and the best for this saw speed, plus NEW BEST"
+    },
+    "U12": {
+     "s": "REVIEW",
+     "note": "Declared save key(s) hn_rec not written in the scripted session (they may be written at the end of a run)."
+    },
+    "U13": {
+     "s": "PASS",
+     "note": "No sideways scroll; DOM text and buttons are big enough."
+    },
+    "U14": {
+     "s": "PASS",
+     "note": "No errors and no failed requests."
+    },
+    "U15": {
+     "s": "PASS",
+     "note": "First picture within 1 s; frame loaded in 0.2 s, SDK ready 0.0 s after Play."
+    },
+    "U16": {
+     "s": "PASS",
+     "note": "Respects prefers-reduced-motion."
+    },
+    "U17": {
+     "s": "PASS",
+     "note": "Ready, and the game declares what it supports."
+    },
+    "U18": {
+     "s": "PASS",
+     "note": "Complete."
+    },
+    "H01": {
+     "s": "PASS",
+     "note": "The arcade asked for the tutorial and the game replayed it."
+    },
+    "H02": {
+     "s": "PASS",
+     "note": "Hint: \"The plank is 206 px left of the stack and moving right. Tap as its edges line up\""
+    },
+    "H03": {
+     "s": "PASS",
+     "note": "Pick the saw speed on the title card: Easy starts slow, never passes a medium swing and forgives 10 px on a PERFECT; Normal is the classic curve; Hard starts fast and only forgives 5 px. The swing speeds up with every plank, and each setting keeps its own best."
+    },
+    "C01": {
+     "s": "PASS",
+     "note": "All 4 codes accepted; a wrong code is refused."
+    },
+    "G01": {
+     "s": "REVIEW",
+     "note": "Hyper-casual: all 4 features described; a person should confirm them."
+    },
+    "T01": {
+     "s": "N/A",
+     "note": "Only board-sports games need a trick list."
+    },
+    "X01": {
+     "s": "PASS",
+     "note": "Crisp: canvas 780px wide for 390 CSS px at DPR 3."
+    },
+    "P01": {
+     "s": "REVIEW",
+     "note": "Saw: saves declared (hn_rec) but not written in the scripted session; reports scene; no goals described in meta.progression. REVIEW until the goals (levels, worlds, unlocks, stars, upgrades) are confirmed real."
+    }
+   },
+   "shots": {
+    "1-first-second": "shots\\high-nest-1-first-second.jpg",
+    "2-playing-a": "shots\\high-nest-2-playing-a.jpg",
+    "2-playing-b": "shots\\high-nest-2-playing-b.jpg",
+    "4-paused": "shots\\high-nest-4-paused.jpg",
+    "5-paused-later": "shots\\high-nest-5-paused-later.jpg",
+    "6-resumed-a": "shots\\high-nest-6-resumed-a.jpg",
+    "6-resumed-b": "shots\\high-nest-6-resumed-b.jpg",
+    "8-how-to-play": "shots\\high-nest-8-how-to-play.jpg",
+    "phone": "shots\\high-nest-9-phone.jpg"
+   },
+   "phone": {
+    "over": false,
+    "small": [],
+    "smallN": 0,
+    "tiny": [],
+    "tinyN": 0,
+    "cv": {
+     "w": 780,
+     "h": 1688,
+     "cw": 390,
+     "ch": 844,
+     "area": 329160
+    },
+    "dpr": 3,
+    "dom": 9,
+    "shot": "shots\\high-nest-9-phone.jpg"
+   },
+   "t": {
+    "frameLoad": 204,
+    "ready": 39
+   },
+   "gl": [
+    {
+     "type": "2d",
+     "w": 300,
+     "h": 150
+    }
+   ],
+   "seconds": 20
+  },
+  {
+   "id": "market-merge",
+   "title": "Market Merge",
+   "cat": "puzzle",
+   "genre": "puzzle",
+   "tier": "2D-HD",
+   "frozen": false,
+   "ownerActive": false,
+   "ext": false,
+   "render": "canvas-2d",
+   "sdk": true,
+   "harness": "",
+   "animating": false,
+   "checks": {
+    "U01": {
+     "s": "PASS",
+     "note": "The game reports its title scene."
+    },
+    "U02": {
+     "s": "PASS",
+     "note": "The arcade Help button opened 3 steps inside the game."
+    },
+    "U03": {
+     "s": "PASS",
+     "note": "Keyboard and touch controls written."
+    },
+    "U04": {
+     "s": "REVIEW",
+     "note": "Pause froze picture, clock and audio, menu showed a tip; P and Esc pause; the scene was not moving before the pause, so the freeze itself was not seen."
+    },
+    "U05": {
+     "s": "REVIEW",
+     "note": "Resumed and the clock is in step, but the scene was not moving, so continuity was not seen."
+    },
+    "U06": {
+     "s": "PASS",
+     "note": "Restarted without reloading."
+    },
+    "U07": {
+     "s": "PASS",
+     "note": "Exit to title handled by the game, in place."
+    },
+    "U08": {
+     "s": "PASS",
+     "note": "Mute silenced 1 sound source(s) and is remembered."
+    },
+    "U09": {
+     "s": "PASS",
+     "note": "Sound switch from the arcade."
+    },
+    "U10": {
+     "s": "PASS",
+     "note": "4 tips; the pause menu shows one."
+    },
+    "U11": {
+     "s": "REVIEW",
+     "note": "Described in meta: Overflow card with score, best for the rules played, fruits merged, biggest fruit and best chain, plus NEW BEST"
+    },
+    "U12": {
+     "s": "REVIEW",
+     "note": "Declared save key(s) mm_rec, mm_daily not written in the scripted session (they may be written at the end of a run)."
+    },
+    "U13": {
+     "s": "PASS",
+     "note": "No sideways scroll; DOM text and buttons are big enough."
+    },
+    "U14": {
+     "s": "PASS",
+     "note": "No errors and no failed requests."
+    },
+    "U15": {
+     "s": "PASS",
+     "note": "First picture within 1 s; frame loaded in 0.3 s, SDK ready 0.1 s after Play."
+    },
+    "U16": {
+     "s": "PASS",
+     "note": "Respects prefers-reduced-motion."
+    },
+    "U17": {
+     "s": "PASS",
+     "note": "Ready, and the game declares what it supports."
+    },
+    "U18": {
+     "s": "PASS",
+     "note": "Complete."
+    },
+    "H01": {
+     "s": "PASS",
+     "note": "The arcade asked for the tutorial and the game replayed it."
+    },
+    "H02": {
+     "s": "PASS",
+     "note": "Hint: \"No open cherry to pair with. Park it in the lowest spot, on the left, and keep t\""
+    },
+    "H03": {
+     "s": "PASS",
+     "note": "Stall rules on the title card: Easy only drops cherries to apricots, gives 5 undos and a longer grace at the rim; Normal drops up to oranges with 3 undos; Hard drops up to apples with 1 undo and a short grace. Each keeps its own best. The daily crate plays Normal rules."
+    },
+    "C01": {
+     "s": "PASS",
+     "note": "All 4 codes accepted; a wrong code is refused."
+    },
+    "G01": {
+     "s": "REVIEW",
+     "note": "Puzzle: all 3 features described; a person should confirm them."
+    },
+    "T01": {
+     "s": "N/A",
+     "note": "Only board-sports games need a trick list."
+    },
+    "X01": {
+     "s": "PASS",
+     "note": "Crisp: canvas 780px wide for 390 CSS px at DPR 3."
+    },
+    "P01": {
+     "s": "REVIEW",
+     "note": "Saw: saves declared (mm_rec, mm_daily) but not written in the scripted session; reports scene; no goals described in meta.progression. REVIEW until the goals (levels, worlds, unlocks, stars, upgrades) are confirmed real."
+    }
+   },
+   "shots": {
+    "1-first-second": "shots\\market-merge-1-first-second.jpg",
+    "2-playing-a": "shots\\market-merge-2-playing-a.jpg",
+    "2-playing-b": "shots\\market-merge-2-playing-b.jpg",
+    "4-paused": "shots\\market-merge-4-paused.jpg",
+    "5-paused-later": "shots\\market-merge-5-paused-later.jpg",
+    "8-how-to-play": "shots\\market-merge-8-how-to-play.jpg",
+    "phone": "shots\\market-merge-9-phone.jpg"
+   },
+   "phone": {
+    "over": false,
+    "small": [],
+    "smallN": 0,
+    "tiny": [],
+    "tinyN": 0,
+    "cv": {
+     "w": 780,
+     "h": 1688,
+     "cw": 390,
+     "ch": 844,
+     "area": 329160
+    },
+    "dpr": 3,
+    "dom": 10,
+    "shot": "shots\\market-merge-9-phone.jpg"
+   },
+   "t": {
+    "frameLoad": 270,
+    "ready": 80
+   },
+   "gl": [
+    {
+     "type": "2d",
+     "w": 300,
+     "h": 150
+    },
+    {
+     "type": "2d",
+     "w": 44,
+     "h": 44
+    },
+    {
+     "type": "2d",
+     "w": 44,
+     "h": 44
+    },
+    {
+     "type": "2d",
+     "w": 44,
+     "h": 44
+    },
+    {
+     "type": "2d",
+     "w": 44,
+     "h": 44
+    },
+    {
+     "type": "2d",
+     "w": 44,
+     "h": 44
+    },
+    {
+     "type": "2d",
+     "w": 44,
+     "h": 44
+    }
+   ],
+   "seconds": 20
+  },
+  {
+   "id": "mini-mart",
+   "title": "QuickStop Mini Mart",
+   "cat": "sim",
+   "genre": "management",
+   "tier": "2D-HD",
+   "frozen": false,
+   "ownerActive": false,
+   "ext": false,
+   "render": "canvas-2d",
+   "sdk": true,
+   "harness": "",
+   "animating": true,
+   "checks": {
+    "U01": {
+     "s": "PASS",
+     "note": "The game reports its title scene."
+    },
+    "U02": {
+     "s": "PASS",
+     "note": "The arcade Help button opened 4 steps inside the game."
+    },
+    "U03": {
+     "s": "PASS",
+     "note": "Keyboard and touch controls written."
+    },
+    "U04": {
+     "s": "PASS",
+     "note": "Pause froze picture, clock and audio, menu showed a tip; P pauses."
+    },
+    "U05": {
+     "s": "PASS",
+     "note": "Resumed where it stopped: no time jump (0 ms), and the picture moves again."
+    },
+    "U06": {
+     "s": "PASS",
+     "note": "Restarted without reloading."
+    },
+    "U07": {
+     "s": "PASS",
+     "note": "Exit to title handled by the game, in place."
+    },
+    "U08": {
+     "s": "PASS",
+     "note": "Mute silenced 1 sound source(s) and is remembered."
+    },
+    "U09": {
+     "s": "PASS",
+     "note": "Sound switch from the arcade."
+    },
+    "U10": {
+     "s": "PASS",
+     "note": "5 tips; the pause menu shows one."
+    },
+    "U11": {
+     "s": "REVIEW",
+     "note": "Described in meta: The close-of-business card with Start next day; Career shows the record board"
+    },
+    "U12": {
+     "s": "PASS",
+     "note": "Progress saved under minimart_career."
+    },
+    "U13": {
+     "s": "PASS",
+     "note": "No sideways scroll; DOM text and buttons are big enough."
+    },
+    "U14": {
+     "s": "PASS",
+     "note": "No errors and no failed requests."
+    },
+    "U15": {
+     "s": "PASS",
+     "note": "First picture within 1 s; frame loaded in 0.3 s, SDK ready 0.0 s after Play."
+    },
+    "U16": {
+     "s": "PASS",
+     "note": "Respects prefers-reduced-motion."
+    },
+    "U17": {
+     "s": "PASS",
+     "note": "Ready, and the game declares what it supports."
+    },
+    "U18": {
+     "s": "PASS",
+     "note": "Complete."
+    },
+    "H01": {
+     "s": "PASS",
+     "note": "The arcade asked for the tutorial and the game replayed it."
+    },
+    "H02": {
+     "s": "PASS",
+     "note": "Hint: \"$100.00 to go with 119s left. 🐟 Salmon Fillet is your priciest line at $12.99: \""
+    },
+    "H03": {
+     "s": "PASS",
+     "note": "Easy, Normal or Hard on the title card, between days. Easy days last 2:30 with targets 20% lower; Hard days last 1:30 with targets 20% higher. Targets and daily costs rise every day you clear."
+    },
+    "C01": {
+     "s": "PASS",
+     "note": "All 4 codes accepted; a wrong code is refused."
+    },
+    "G01": {
+     "s": "REVIEW",
+     "note": "Management / shop / shift: all 4 features described; a person should confirm them."
+    },
+    "T01": {
+     "s": "N/A",
+     "note": "Only board-sports games need a trick list."
+    },
+    "X01": {
+     "s": "REVIEW",
+     "note": "No canvas on the phone screen (DOM game); a person should judge the art."
+    },
+    "P01": {
+     "s": "REVIEW",
+     "note": "Saw: saves minimart_career (written); reports scene; no goals described in meta.progression. REVIEW until the goals (levels, worlds, unlocks, stars, upgrades) are confirmed real."
+    }
+   },
+   "shots": {
+    "1-first-second": "shots\\mini-mart-1-first-second.jpg",
+    "2-playing-a": "shots\\mini-mart-2-playing-a.jpg",
+    "2-playing-b": "shots\\mini-mart-2-playing-b.jpg",
+    "4-paused": "shots\\mini-mart-4-paused.jpg",
+    "5-paused-later": "shots\\mini-mart-5-paused-later.jpg",
+    "6-resumed-a": "shots\\mini-mart-6-resumed-a.jpg",
+    "6-resumed-b": "shots\\mini-mart-6-resumed-b.jpg",
+    "8-how-to-play": "shots\\mini-mart-8-how-to-play.jpg",
+    "phone": "shots\\mini-mart-9-phone.jpg"
+   },
+   "phone": {
+    "over": false,
+    "small": [],
+    "smallN": 0,
+    "tiny": [],
+    "tinyN": 0,
+    "cv": null,
+    "dpr": 3,
+    "dom": 15,
+    "shot": "shots\\mini-mart-9-phone.jpg"
+   },
+   "t": {
+    "frameLoad": 337,
+    "ready": 46
+   },
+   "gl": [],
+   "seconds": 18
+  },
+  {
+   "id": "claire-pip",
+   "title": "Claire's Big Life",
+   "cat": "sim",
+   "genre": "life-sim",
+   "tier": "2D-HD",
+   "frozen": false,
+   "ownerActive": false,
+   "ext": false,
+   "render": "dom",
+   "sdk": true,
+   "harness": "",
+   "animating": true,
+   "checks": {
+    "U01": {
+     "s": "PASS",
+     "note": "The game reports its title scene."
+    },
+    "U02": {
+     "s": "PASS",
+     "note": "The arcade Help button opened 4 steps inside the game."
+    },
+    "U03": {
+     "s": "PASS",
+     "note": "Keyboard and touch controls written."
+    },
+    "U04": {
+     "s": "FAIL",
+     "note": "the picture kept moving while paused (12.24% of pixels changed)"
+    },
+    "U05": {
+     "s": "FAIL",
+     "note": "the game clock is 391 ms out after resume"
+    },
+    "U06": {
+     "s": "PASS",
+     "note": "Restarted without reloading."
+    },
+    "U07": {
+     "s": "PASS",
+     "note": "Exit to title handled by the game, in place."
+    },
+    "U08": {
+     "s": "PASS",
+     "note": "Mute silenced 1 sound source(s) and is remembered."
+    },
+    "U09": {
+     "s": "PASS",
+     "note": "Sound switch from the arcade."
+    },
+    "U10": {
+     "s": "PASS",
+     "note": "5 tips; the pause menu shows one."
+    },
+    "U11": {
+     "s": "REVIEW",
+     "note": "Described in meta: Star Catch ends with a Time's up card (stars, best, Play again); Paw Match ends with an All matched card"
+    },
+    "U12": {
+     "s": "PASS",
+     "note": "Progress saved under claire_pip_save_v2."
+    },
+    "U13": {
+     "s": "PASS",
+     "note": "No sideways scroll; DOM text and buttons are big enough."
+    },
+    "U14": {
+     "s": "PASS",
+     "note": "No errors and no failed requests."
+    },
+    "U15": {
+     "s": "PASS",
+     "note": "First picture within 1 s; frame loaded in 0.5 s, SDK ready 0.2 s after Play."
+    },
+    "U16": {
+     "s": "PASS",
+     "note": "Respects prefers-reduced-motion."
+    },
+    "U17": {
+     "s": "PASS",
+     "note": "Ready, and the game declares what it supports."
+    },
+    "U18": {
+     "s": "PASS",
+     "note": "Complete."
+    },
+    "H01": {
+     "s": "PASS",
+     "note": "The arcade asked for the tutorial and the game replayed it."
+    },
+    "H02": {
+     "s": "PASS",
+     "note": "Hint: \"Today's gift is waiting: tap 🎁.\""
+    },
+    "H03": {
+     "s": "PASS",
+     "note": "Age bands (Ages 4–6, 7–9, 10–12 and 13+) set how hard the Homework questions are and how many stars they pay; pick one on the title card or in Settings > Age."
+    },
+    "C01": {
+     "s": "PASS",
+     "note": "All 4 codes accepted; a wrong code is refused."
+    },
+    "G01": {
+     "s": "REVIEW",
+     "note": "Life / farm / world sim: all 4 features described; a person should confirm them."
+    },
+    "T01": {
+     "s": "N/A",
+     "note": "Only board-sports games need a trick list."
+    },
+    "X01": {
+     "s": "REVIEW",
+     "note": "No canvas on the phone screen (DOM game); a person should judge the art."
+    },
+    "P01": {
+     "s": "REVIEW",
+     "note": "Saw: saves claire_pip_save_v2 (written); reports scene; no goals described in meta.progression. REVIEW until the goals (levels, worlds, unlocks, stars, upgrades) are confirmed real."
+    }
+   },
+   "shots": {
+    "1-first-second": "shots\\claire-pip-1-first-second.jpg",
+    "2-playing-a": "shots\\claire-pip-2-playing-a.jpg",
+    "2-playing-b": "shots\\claire-pip-2-playing-b.jpg",
+    "4-paused": "shots\\claire-pip-4-paused.jpg",
+    "5-paused-later": "shots\\claire-pip-5-paused-later.jpg",
+    "6-resumed-a": "shots\\claire-pip-6-resumed-a.jpg",
+    "6-resumed-b": "shots\\claire-pip-6-resumed-b.jpg",
+    "8-how-to-play": "shots\\claire-pip-8-how-to-play.jpg",
+    "phone": "shots\\claire-pip-9-phone.jpg"
+   },
+   "phone": {
+    "over": false,
+    "small": [],
+    "smallN": 0,
+    "tiny": [],
+    "tinyN": 0,
+    "cv": null,
+    "dpr": 3,
+    "dom": 20,
+    "shot": "shots\\claire-pip-9-phone.jpg"
+   },
+   "t": {
+    "frameLoad": 487,
+    "ready": 210
+   },
+   "gl": [],
+   "seconds": 20
+  },
+  {
+   "id": "claire-farm",
+   "title": "Claire's Farm",
+   "cat": "sim",
+   "genre": "life-sim",
+   "tier": "3D-S",
+   "frozen": false,
+   "ownerActive": false,
+   "ext": false,
+   "render": "three-3d",
+   "sdk": true,
+   "harness": "",
+   "animating": true,
+   "checks": {
+    "U01": {
+     "s": "PASS",
+     "note": "The game reports its title scene."
+    },
+    "U02": {
+     "s": "PASS",
+     "note": "The arcade Help button opened 4 steps inside the game."
+    },
+    "U03": {
+     "s": "PASS",
+     "note": "Keyboard and touch controls written."
+    },
+    "U04": {
+     "s": "PASS",
+     "note": "Pause froze picture, clock and audio, menu showed a tip; P pauses."
+    },
+    "U05": {
+     "s": "PASS",
+     "note": "Resumed where it stopped: no time jump (1 ms), and the picture moves again."
+    },
+    "U06": {
+     "s": "PASS",
+     "note": "Restarted without reloading."
+    },
+    "U07": {
+     "s": "PASS",
+     "note": "Exit to title handled by the game, in place."
+    },
+    "U08": {
+     "s": "PASS",
+     "note": "Mute silenced 3 sound source(s) and is remembered."
+    },
+    "U09": {
+     "s": "PASS",
+     "note": "Sound switch from the arcade; graphics quality: Settings: Graphics quality Auto, High, Medium or Low."
+    },
+    "U10": {
+     "s": "PASS",
+     "note": "6 tips; the pause menu shows one."
+    },
+    "U11": {
+     "s": "REVIEW",
+     "note": "Described in meta: Level-up card (coins, gems, what unlocked), chapter-complete card, welcome-back card and the Lantern Fair finale card each show what you earned, with one tap to keep playing"
+    },
+    "U12": {
+     "s": "PASS",
+     "note": "Progress saved under claireFarm.save."
+    },
+    "U13": {
+     "s": "PASS",
+     "note": "No sideways scroll; DOM text and buttons are big enough."
+    },
+    "U14": {
+     "s": "FAIL",
+     "note": "10 failed request(s): net::ERR_ABORTED ClaireFarm/models/pip.glb | net::ERR_ABORTED ClaireFarm/models/city.glb"
+    },
+    "U15": {
+     "s": "PASS",
+     "note": "First picture within 1 s; frame loaded in 0.5 s, SDK ready 0.2 s after Play."
+    },
+    "U16": {
+     "s": "PASS",
+     "note": "Respects prefers-reduced-motion."
+    },
+    "U17": {
+     "s": "PASS",
+     "note": "Ready, and the game declares what it supports."
+    },
+    "U18": {
+     "s": "PASS",
+     "note": "Complete."
+    },
+    "H01": {
+     "s": "PASS",
+     "note": "The arcade asked for the tutorial and the game replayed it."
+    },
+    "H02": {
+     "s": "PASS",
+     "note": "Hint: \"Tap an empty field, pick a seed and drag over more fields to plant them.\""
+    },
+    "H03": {
+     "s": "PASS",
+     "note": "A relaxed farm with no fail state and no pressure timers. Crops and animals wait for you; progress never disappears. The pace scales with your level from 1 to 50, and Settings lets you fix the time of day and weather and pick the graphics quality."
+    },
+    "C01": {
+     "s": "PASS",
+     "note": "All 4 codes accepted; a wrong code is refused."
+    },
+    "G01": {
+     "s": "REVIEW",
+     "note": "Life / farm / world sim: all 4 features described; a person should confirm them."
+    },
+    "T01": {
+     "s": "N/A",
+     "note": "Only board-sports games need a trick list."
+    },
+    "X01": {
+     "s": "REVIEW",
+     "note": "3D-S: renders in 3D (three-3d); the stylised 3D bar needs a person."
+    },
+    "P01": {
+     "s": "REVIEW",
+     "note": "Saw: saves claireFarm.save (written); reports scene, level, stars; goals: Levels 1 to 50 with an XP curve, new crops, animals, workshops and recipes at set levels, expansion fields, decorations, wardrobe cosmetics, a critter album, awards and a daily gift streak. REVIEW until the goals (levels, worlds, unlocks, stars, upgrades) are confirmed real."
+    }
+   },
+   "shots": {
+    "1-first-second": "shots\\claire-farm-1-first-second.jpg",
+    "2-playing-a": "shots\\claire-farm-2-playing-a.jpg",
+    "2-playing-b": "shots\\claire-farm-2-playing-b.jpg",
+    "4-paused": "shots\\claire-farm-4-paused.jpg",
+    "5-paused-later": "shots\\claire-farm-5-paused-later.jpg",
+    "6-resumed-a": "shots\\claire-farm-6-resumed-a.jpg",
+    "6-resumed-b": "shots\\claire-farm-6-resumed-b.jpg",
+    "8-how-to-play": "shots\\claire-farm-8-how-to-play.jpg",
+    "phone": "shots\\claire-farm-9-phone.jpg"
+   },
+   "phone": {
+    "over": false,
+    "small": [],
+    "smallN": 0,
+    "tiny": [],
+    "tinyN": 0,
+    "cv": {
+     "w": 312,
+     "h": 675,
+     "cw": 390,
+     "ch": 844,
+     "area": 329160
+    },
+    "dpr": 3,
+    "dom": 10,
+    "shot": "shots\\claire-farm-9-phone.jpg"
+   },
+   "t": {
+    "frameLoad": 539,
+    "ready": 184
+   },
+   "gl": [
+    {
+     "type": "webgl2",
+     "w": 300,
+     "h": 150
+    },
+    {
+     "type": "2d",
+     "w": 256,
+     "h": 128
+    },
+    {
+     "type": "2d",
+     "w": 128,
+     "h": 64
+    },
+    {
+     "type": "2d",
+     "w": 64,
+     "h": 64
+    },
+    {
+     "type": "2d",
+     "w": 200,
+     "h": 200
+    }
+   ],
+   "seconds": 55
+  },
+  {
+   "id": "crumb-crown",
+   "title": "Crumb & Crown",
+   "cat": "idle",
+   "genre": "idle",
+   "tier": "2D-HD",
+   "frozen": false,
+   "ownerActive": false,
+   "ext": false,
+   "render": "canvas-2d",
+   "sdk": true,
+   "harness": "",
+   "animating": true,
+   "checks": {
+    "U01": {
+     "s": "REVIEW",
+     "note": "Something is on screen; a person should confirm it is a title with a clear Play button."
+    },
+    "U02": {
+     "s": "PASS",
+     "note": "The arcade Help button opened 5 steps inside the game."
+    },
+    "U03": {
+     "s": "PASS",
+     "note": "Keyboard and touch controls written."
+    },
+    "U04": {
+     "s": "PASS",
+     "note": "Pause froze picture, clock and audio, menu showed a tip; P and Esc pause."
+    },
+    "U05": {
+     "s": "PASS",
+     "note": "Resumed where it stopped: no time jump (1 ms), and the picture moves again."
+    },
+    "U06": {
+     "s": "FAIL",
+     "note": "Restart falls back to reloading the game (add ArcadeSDK onRestart)."
+    },
+    "U07": {
+     "s": "FAIL",
+     "note": "Exit to title falls back to reloading the game (add ArcadeSDK onExit)."
+    },
+    "U08": {
+     "s": "REVIEW",
+     "note": "Mute works, but the game made no sound in the scripted session."
+    },
+    "U09": {
+     "s": "PASS",
+     "note": "Sound switch from the arcade."
+    },
+    "U10": {
+     "s": "PASS",
+     "note": "5 tips; the pause menu shows one."
+    },
+    "U11": {
+     "s": "FAIL",
+     "note": "No results scene reported (ArcadeSDK.state({scene:\"over\"})) and none described in meta."
+    },
+    "U12": {
+     "s": "PASS",
+     "note": "Progress saved under cc_save_v1, cc_rec."
+    },
+    "U13": {
+     "s": "FAIL",
+     "note": "5 text run(s) under 12 px, e.g. 1 (11.5px); 10 (11.5px); 100 (11.5px); 4 tap target(s) under 40 px, e.g. 1 25x23; 10 31x23; 100 38x23"
+    },
+    "U14": {
+     "s": "PASS",
+     "note": "No errors and no failed requests."
+    },
+    "U15": {
+     "s": "PASS",
+     "note": "First picture within 1 s; frame loaded in 0.3 s, SDK ready 0.1 s after Play."
+    },
+    "U16": {
+     "s": "FAIL",
+     "note": "Ignores the reduced-motion setting (screen shake and flashes stay on)."
+    },
+    "U17": {
+     "s": "PASS",
+     "note": "Ready, and the game declares what it supports."
+    },
+    "U18": {
+     "s": "PASS",
+     "note": "Complete."
+    },
+    "H01": {
+     "s": "FAIL",
+     "note": "The game does not offer a tutorial replay (ArcadeSDK onTutorial)."
+    },
+    "H02": {
+     "s": "N/A",
+     "note": "Recommended, not required, for Idle / tycoon games."
+    },
+    "H03": {
+     "s": "PASS",
+     "note": "No modes: one long curve. Each building costs 15% more than the last of its kind, upgrades multiply what they make, and Legacy resets the run for permanent Golden Dough — the genre-standard prestige loop."
+    },
+    "C01": {
+     "s": "FAIL",
+     "note": "0 codes written in meta; 3 needed."
+    },
+    "G01": {
+     "s": "REVIEW",
+     "note": "Idle / tycoon: all 4 features described; a person should confirm them."
+    },
+    "T01": {
+     "s": "N/A",
+     "note": "Only board-sports games need a trick list."
+    },
+    "X01": {
+     "s": "PASS",
+     "note": "Crisp: canvas 780px wide for 390 CSS px at DPR 3."
+    },
+    "P01": {
+     "s": "REVIEW",
+     "note": "Saw: saves cc_save_v1, cc_rec (written); reports scene; no goals described in meta.progression. REVIEW until the goals (levels, worlds, unlocks, stars, upgrades) are confirmed real."
+    }
+   },
+   "shots": {
+    "1-first-second": "shots\\crumb-crown-1-first-second.jpg",
+    "2-playing-a": "shots\\crumb-crown-2-playing-a.jpg",
+    "2-playing-b": "shots\\crumb-crown-2-playing-b.jpg",
+    "4-paused": "shots\\crumb-crown-4-paused.jpg",
+    "5-paused-later": "shots\\crumb-crown-5-paused-later.jpg",
+    "6-resumed-a": "shots\\crumb-crown-6-resumed-a.jpg",
+    "6-resumed-b": "shots\\crumb-crown-6-resumed-b.jpg",
+    "8-how-to-play": "shots\\crumb-crown-8-how-to-play.jpg",
+    "phone": "shots\\crumb-crown-9-phone.jpg"
+   },
+   "phone": {
+    "over": false,
+    "small": [
+     "1 (11.5px)",
+     "10 (11.5px)",
+     "100 (11.5px)",
+     "MAX (11.5px)",
+     "Upgrades (10.5px)"
+    ],
+    "smallN": 5,
+    "tiny": [
+     "1 25x23",
+     "10 31x23",
+     "100 38x23",
+     "MAX 45x23"
+    ],
+    "tinyN": 4,
+    "cv": {
+     "w": 780,
+     "h": 1047,
+     "cw": 390,
+     "ch": 523.265625,
+     "area": 204073.59375
+    },
+    "dpr": 3,
+    "dom": 9,
+    "shot": "shots\\crumb-crown-9-phone.jpg"
+   },
+   "t": {
+    "frameLoad": 252,
+    "ready": 64
+   },
+   "gl": [
+    {
+     "type": "2d",
+     "w": 300,
+     "h": 150
+    },
+    {
+     "type": "2d",
+     "w": 460,
+     "h": 460
+    }
+   ],
+   "seconds": 25
+  },
+  {
+   "id": "my-mini-mart",
+   "title": "My Mini Mart",
+   "cat": "idle",
+   "genre": "management",
+   "tier": "2D-HD",
+   "frozen": false,
+   "ownerActive": false,
+   "ext": false,
+   "render": "canvas-2d",
+   "sdk": true,
+   "harness": "",
+   "animating": true,
+   "checks": {
+    "U01": {
+     "s": "REVIEW",
+     "note": "Something is on screen; a person should confirm it is a title with a clear Play button."
+    },
+    "U02": {
+     "s": "PASS",
+     "note": "The arcade Help button opened 4 steps inside the game."
+    },
+    "U03": {
+     "s": "PASS",
+     "note": "Keyboard and touch controls written."
+    },
+    "U04": {
+     "s": "PASS",
+     "note": "Pause froze picture, clock and audio, menu showed a tip; P and Esc pause."
+    },
+    "U05": {
+     "s": "PASS",
+     "note": "Resumed where it stopped: no time jump (0 ms), and the picture moves again."
+    },
+    "U06": {
+     "s": "FAIL",
+     "note": "Restart falls back to reloading the game (add ArcadeSDK onRestart)."
+    },
+    "U07": {
+     "s": "FAIL",
+     "note": "Exit to title falls back to reloading the game (add ArcadeSDK onExit)."
+    },
+    "U08": {
+     "s": "PASS",
+     "note": "Mute silenced 1 sound source(s) and is remembered."
+    },
+    "U09": {
+     "s": "PASS",
+     "note": "Sound switch from the arcade."
+    },
+    "U10": {
+     "s": "PASS",
+     "note": "5 tips; the pause menu shows one."
+    },
+    "U11": {
+     "s": "FAIL",
+     "note": "No results scene reported (ArcadeSDK.state({scene:\"over\"})) and none described in meta."
+    },
+    "U12": {
+     "s": "PASS",
+     "note": "Progress saved under ***, mmm_rec."
+    },
+    "U13": {
+     "s": "FAIL",
+     "note": "8 text run(s) under 12 px, e.g. Sells for $12 — stock co (11px); Auto-checks customers at (11px); Restocks empty shelves f (11px); 3 tap target(s) under 40 px, e.g. 🔊 Sound 117x30; 📸 Share card 117x30; ♻ Reset save 117x30"
+    },
+    "U14": {
+     "s": "PASS",
+     "note": "No errors and no failed requests."
+    },
+    "U15": {
+     "s": "PASS",
+     "note": "First picture within 1 s; frame loaded in 0.2 s, SDK ready 0.0 s after Play."
+    },
+    "U16": {
+     "s": "FAIL",
+     "note": "Ignores the reduced-motion setting (screen shake and flashes stay on)."
+    },
+    "U17": {
+     "s": "PASS",
+     "note": "Ready, and the game declares what it supports."
+    },
+    "U18": {
+     "s": "PASS",
+     "note": "Complete."
+    },
+    "H01": {
+     "s": "PASS",
+     "note": "The arcade asked for the tutorial and the game replayed it."
+    },
+    "H02": {
+     "s": "N/A",
+     "note": "Recommended, not required, for Management / shop / shift games."
+    },
+    "H03": {
+     "s": "PASS",
+     "note": "No difficulty modes — one endless store. Pressure comes from the product tiers you unlock and the shopper rate Marketing brings in; a bad minute costs reputation stars but never progress."
+    },
+    "C01": {
+     "s": "FAIL",
+     "note": "0 codes written in meta; 3 needed."
+    },
+    "G01": {
+     "s": "REVIEW",
+     "note": "Management / shop / shift: all 4 features described; a person should confirm them."
+    },
+    "T01": {
+     "s": "N/A",
+     "note": "Only board-sports games need a trick list."
+    },
+    "X01": {
+     "s": "PASS",
+     "note": "Crisp: canvas 960px wide for 390 CSS px at DPR 3."
+    },
+    "P01": {
+     "s": "REVIEW",
+     "note": "Saw: saves ***, mmm_rec (written); reports scene; no goals described in meta.progression. REVIEW until the goals (levels, worlds, unlocks, stars, upgrades) are confirmed real."
+    }
+   },
+   "shots": {
+    "1-first-second": "shots\\my-mini-mart-1-first-second.jpg",
+    "2-playing-a": "shots\\my-mini-mart-2-playing-a.jpg",
+    "2-playing-b": "shots\\my-mini-mart-2-playing-b.jpg",
+    "4-paused": "shots\\my-mini-mart-4-paused.jpg",
+    "5-paused-later": "shots\\my-mini-mart-5-paused-later.jpg",
+    "6-resumed-a": "shots\\my-mini-mart-6-resumed-a.jpg",
+    "6-resumed-b": "shots\\my-mini-mart-6-resumed-b.jpg",
+    "8-how-to-play": "shots\\my-mini-mart-8-how-to-play.jpg",
+    "phone": "shots\\my-mini-mart-9-phone.jpg"
+   },
+   "phone": {
+    "over": false,
+    "small": [
+     "Sells for $12 — stock co (11px)",
+     "Auto-checks customers at (11px)",
+     "Restocks empty shelves f (11px)",
+     "Adds 2 big shelves in th (11px)",
+     "More shoppers visit per  (11px)",
+     "Each restock box holds 4 (11px)",
+     "Shelves hold 8 → 12 item (11px)",
+     "Scan time 0.90s → 0.70s (11px)"
+    ],
+    "smallN": 8,
+    "tiny": [
+     "🔊 Sound 117x30",
+     "📸 Share card 117x30",
+     "♻ Reset save 117x30"
+    ],
+    "tinyN": 3,
+    "cv": {
+     "w": 960,
+     "h": 720,
+     "cw": 390,
+     "ch": 292.5,
+     "area": 114075
+    },
+    "dpr": 3,
+    "dom": 5,
+    "shot": "shots\\my-mini-mart-9-phone.jpg"
+   },
+   "t": {
+    "frameLoad": 209,
+    "ready": 25
+   },
+   "gl": [
+    {
+     "type": "2d",
+     "w": 960,
+     "h": 720
+    }
+   ],
+   "seconds": 24
+  }
+ ]
+}
