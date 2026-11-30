@@ -123,6 +123,23 @@ both. WebKit: shelf renders offline, High Nest boots to its title screen with
 a live canvas, no page errors. Cold offline boot takes ~9 s because
 navigations are network-first; the screenshots are in `qa/offline-live/`.
 
+**Save offline (explicit download).** `tools/build_offline_manifests.py` walks
+every phone-ready local cabinet and writes `assets/offline-manifest.json`
+(34 games, 69 MB total, largest Summit Line 12.8 MB). The play page has a
+**Save offline** button: it fetches the package into the `ca-games-v1` cache,
+shows `Saving n/total`, verifies every file, then says `Saved offline` and
+records size and date. Tapping a saved game removes the copy; a missing copy
+reads `Save again`. The cache name deliberately avoids `arcade-*` because the
+portal worker deletes those on activation. `offline-check.mjs` proves the
+whole path: save High Nest, stop the server, reload the play page, iframe
+boots with a live canvas. Live WebKit run on 2026-12-01: button `Save offline`
+→ `Saved offline`, one cached entry, record written, no page errors.
+
+**Nistar is not offered for download on purpose.** Its own service worker
+deletes every cache on the origin when it activates, so the portal cannot
+promise a saved copy survives a Nistar session. Scoping that cleanup to `hg-*`
+is a one-line fix but NISTAR is on the owner's do-not-touch list; ask first.
+
 **Install tip on the shelf.** Safari never fires `beforeinstallprompt`, so a
 first visit from an iPhone now shows one dismissible line at the bottom
 ("Keep the arcade one tap away") pointing at `install.html`. Dismissal is
