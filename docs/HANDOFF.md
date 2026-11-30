@@ -79,3 +79,59 @@ Independent critics (reports in `docs/handoff-reports/crit_C1..C5.md`) scored th
 - Do not run several browsers at once on a small machine; queue them.
 - A game's `qa/standard/meta/<id>.json` change does nothing until `game_meta.py` and `build_catalog.py` are re-run.
 - A Pages deploy on `main` re-runs CI on every push to a PR branch; batch your pushes.
+
+## Round 2026-12-01 — the install path, and games that would not start in WebKit
+
+Owner asked for the games to be playable and testable on an iPhone, and for
+Claire's game to be included. What shipped (commits `fd6dcbb`..`a9c205a`):
+
+**Install path.** `install.html` (live at
+<https://calebhomwe.github.io/arcade/install.html>) gives iPhone / Android /
+desktop steps, an installed-state banner, a QR code, copy-link and an honest
+offline note. It is linked from the chips, the rail and the footer through
+`tools/portal_shell.py`, so a catalog rebuild keeps it. `sw.js` is
+`arcade-v15-install` and precaches the page, its CSS and the QR. A shareable
+card is at `../install-card.png` (not in the repo).
+
+**Games that died on one line.** Critter Rush, Critter Rush 2D, Neon Dash and
+My Mini Mart built `new AudioContext()` unguarded during init. This box's
+WebKit has no audio device, the constructor threw, and the throw aborted the
+rest of setup, so the title screen never became playable. All four now build
+the context in a try/catch and run silently without it. In `arcade-hub`, the
+same guard (`safeAC()`) went into 14 games and is deployed; colour switch,
+merge blocks and sudoku were NO and are now READY.
+
+**My Mini Mart on a phone.** It was a 1280 px desk stage (960 canvas + 320
+panel) clipped at 390 px. It now stacks: canvas on top, store manager below,
+toast and hint clear of the HUD.
+
+**Claire's Farm is listed.** It was complete but commented out of the catalog
+pending a look pass. Now `claire-farm` is in the catalogue, featured and new,
+with its world labels clamped inside the viewport (Chicken coop projected to
+x=-84 on a 390 px screen). WebKit iPhone 13: READY, loads in 184 ms, plays,
+no errors, no overflow.
+
+**Verified numbers.** `qa/iphone-results/iphone.json` (WebKit, iPhone 13):
+107 games with a result, **100 READY, 0 CHECK, 7 NO**. The seven NOs are the
+six Godot engine builds and Bloxburg's Unity build: heavy engine exports,
+labelled "Best on a computer", deliberately not on the iPhone shelf.
+`catalog.js`: 113 games, 100 iPhone-ready.
+
+**Offline proof.** `qa/harness/offline-check.mjs` serves the repo on
+localhost, loads the shelf, opens High Nest, stops the server and reloads
+both. WebKit: shelf renders offline, High Nest boots to its title screen with
+a live canvas, no page errors. Cold offline boot takes ~9 s because
+navigations are network-first; the screenshots are in `qa/offline-live/`.
+
+**Still open.** No physical iPhone has run this (the harness is Playwright's
+WebKit). PR #11 (per-game offline downloads, 99 packages) is still open and
+still unverified in a browser; it bundles ~99 MB and needs the three sibling
+PRs deployed first. The Godot/Unity builds need asset cuts before they belong
+on a phone. The install page claims only what was measured: shell offline,
+visited games offline, the largest 3D builds need a connection first.
+
+**New tool.** `qa/harness/probe.mjs <path> <outdir> [seconds] [--tap=sel]`
+loads one page in WebKit at iPhone 13 size, reports page errors, failed
+requests, overflow and every clipped `#ui` element, and writes before/after
+screenshots. It found the Claire label and measure My Mini Mart.
+
