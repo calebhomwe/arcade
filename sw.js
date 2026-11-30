@@ -11,8 +11,8 @@
    GETs are cache-first with a background refresh. Games on the other live
    sites are cross-origin and are left to the network (their own sites cache
    them if they choose to). */
-const VERSION = 'arcade-v18-nav';
-const SHELL = ['./', 'index.html', 'install.html', 'play.html', 'catalog.js', 'assets/site.css?v=prog-4', 'assets/playroom.css?v=prog-4', 'assets/profile.css?v=prog-4', 'assets/install.css', 'assets/install-qr.png', 'assets/feature-kingdom.webp', 'assets/feature-neon.webp', 'assets/feature-claire.webp', 'assets/game-meta.json', 'assets/offline-manifest.json', 'assets/profile-core.js?v=prog-4', 'assets/profile-art.js?v=prog-4', 'assets/profile-ui.js?v=prog-4', 'assets/site.js?v=prog-4', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'assets/fonts/fredoka.woff2', 'assets/fonts/nunito.woff2'];
+const VERSION = 'arcade-v19-saved';
+const SHELL = ['./', 'index.html', 'install.html', 'play.html', 'catalog.js', 'assets/site.css?v=prog-5', 'assets/playroom.css?v=prog-5', 'assets/profile.css?v=prog-5', 'assets/install.css', 'assets/install-qr.png', 'assets/feature-kingdom.webp', 'assets/feature-neon.webp', 'assets/feature-claire.webp', 'assets/game-meta.json', 'assets/offline-manifest.json', 'assets/profile-core.js?v=prog-5', 'assets/profile-art.js?v=prog-5', 'assets/profile-ui.js?v=prog-5', 'assets/site.js?v=prog-5', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'assets/fonts/fredoka.woff2', 'assets/fonts/nunito.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });

@@ -134,12 +134,26 @@ function fillTiles(container, list, make, after) {
   };
   chunk(24);
 }
+const SAVED_PREFIX = 'ca_saved_';
+let savedCache = null;
+function savedIds() {
+  if (savedCache) return savedCache;
+  const out = new Set();
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.indexOf(SAVED_PREFIX) === 0) out.add(k.slice(SAVED_PREFIX.length));
+    }
+  } catch (e) {}
+  savedCache = out;
+  return out;
+}
 function tile(g, o = {}) {
   const d = document.createElement('div');
   d.className = 'tile' + (o.size ? ' ' + o.size : '') + (o.caption ? ' captioned' : '') + (o.labeled ? ' labeled' : '');
   d.dataset.id = g.id;
   const best = bestOf(g), f = isFav(g.id);
-  const flag = o.rank ? '<span class="flag hot">' + ico('flame') + '#' + o.rank + '</span>' : g.new ? '<span class="flag">New</span>' : (o.hot && g.pop && g.pop <= 8) ? '<span class="flag hot">' + ico('flame') + 'Hot</span>' : (isApple && g.iphone === 'no') ? '<span class="flag desk">Best on a computer</span>' : '';
+  const flag = savedIds().has(g.id) ? '<span class="flag off">' + ico('download') + 'Saved</span>' : o.rank ? '<span class="flag hot">' + ico('flame') + '#' + o.rank + '</span>' : g.new ? '<span class="flag">New</span>' : (o.hot && g.pop && g.pop <= 8) ? '<span class="flag hot">' + ico('flame') + 'Hot</span>' : (isApple && g.iphone === 'no') ? '<span class="flag desk">Best on a computer</span>' : '';
   d.innerHTML = '<a href="' + playHref(g) + '"><div class="art"><img alt="' + esc(g.title) + '" src="' + ((o.size && g.thumb2x) ? g.thumb2x : g.thumb) + '"' + (!o.size && g.thumb2x ? ' srcset="' + g.thumb + ' 480w, ' + g.thumb2x + ' 960w" sizes="(min-width:761px) 240px, 50vw"' : '') + ' width="480" height="300" decoding="async"' + (o.hi ? ' fetchpriority="high"' : o.eager ? '' : ' loading="lazy"') + '>' +
     '<div class="cap" aria-hidden="true">' + esc(g.title) + '<small>' + esc(catName(g.cat)) + '</small></div></div>' +
     '<div class="under" aria-hidden="true">' + esc(g.title) + '<small>' + esc(catName(g.cat)) + (best != null ? ' · ' + esc(g.label || 'best') + ' ' + best : '') + '</small></div></a>' + flag +
@@ -433,6 +447,11 @@ function home() {
     else if (v === 'iphone') {
       const l = iphoneList(); frag.appendChild(phead({ icon: 'phone', title: 'Plays on iPhone', desc: 'Checked on an iPhone-sized touch screen: loads cleanly, fits the screen, starts with a tap and has touch controls. Tip: Share, then Add to Home Screen, to keep the arcade one tap away.', count: l.length }));
       frag.appendChild(gridOf(l));
+    }
+    else if (v === 'offline') {
+      const l = sortList(CATALOG.filter(g => savedIds().has(g.id)), 'featured');
+      frag.appendChild(phead({ icon: 'download', title: 'Saved offline', desc: 'Downloaded and checked on this device. Open any game page and tap Save offline to add another.', count: l.length }));
+      frag.appendChild(l.length ? gridOf(l) : emptyBox('download', 'Nothing saved yet', 'Open a game and tap Save offline. The button only says Saved offline after every file is on the device.', '<a class="chip on" href="./?view=iphone">' + ico('phone') + 'Browse phone-ready games</a>'));
     }
     else if (v === 'recent') {
       const l = recentList(); frag.appendChild(phead({ icon: 'clock', title: 'Recently played', desc: 'Pick up where you left off. This list lives on this device only.', count: l.length }));

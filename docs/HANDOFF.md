@@ -143,6 +143,12 @@ back to the cached play document with `ignoreSearch`, so any saved game opens
 from the shelf offline. The check drops the exact play URL from the cache
 before going offline to prove the fallback rather than the cache entry.
 
+Downloads are visible in the shelf: saved games carry a green **Saved**
+badge, the chips/rail have a **Saved** view (`?view=offline`) listing them
+with a count, and the empty state explains the button. Removing a copy
+from its game page updates both. Verified in WebKit: empty state → save
+High Nest → one tile with badge → remove → empty again.
+
 The largest local package was exercised too: Summit Line, 59 files and
 13.4 MB, saved in 6.7 s and booted offline to its title screen with a live
 canvas (qa/offline-live/summit-offline.jpg).

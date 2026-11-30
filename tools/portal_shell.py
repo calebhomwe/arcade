@@ -94,6 +94,7 @@ def rail(G, CATS):
         extra = '<span class="n">%d</span>' % len(G) if key == 'all' else ''
         out.append('  <a href="%s" data-view="%s" title="%s"><span class="dot">%s</span><span>%s</span>%s</a>' % (href, key, label, ico(icon), label, extra))
     out.append('  <a href="install.html" title="Install on iPhone"><span class="dot">%s</span><span>Install on iPhone</span></a>' % ico('download'))
+    out.append('  <a href="./?view=offline" data-view="offline" title="Saved offline"><span class="dot">%s</span><span>Saved offline</span></a>' % ico('download'))
     out.append('  <hr><h4>Categories</h4>')
     for cid, name, icon, _ in CATS:
         out.append('  <a href="./?cat=%s" data-cat="%s" data-c style="--cc:var(--c-%s)" title="%s"><span class="dot">%s</span><span>%s</span><span class="n">%d</span></a>'
@@ -110,6 +111,7 @@ def chips(G, CATS):
            '  <a class="chip" href="./?view=popular" data-view="popular" style="--cc:var(--c-hyper)">%s Popular</a>' % ico('flame'),
            '  <a class="chip" href="./?view=iphone" data-view="iphone">%s iPhone</a>' % ico('phone'),
            '  <a class="chip" href="install.html" style="--cc:var(--c-learning)">%s Install</a>' % ico('download'),
+           '  <a class="chip" href="./?view=offline" data-view="offline" style="--cc:var(--good)">%s Saved</a>' % ico('download'),
            '  <a class="chip" href="./?view=trophies" data-view="trophies" style="--cc:var(--c-idle)">%s Trophies</a>' % ico('trophy')]
     for cid, name, icon, _ in CATS:
         out.append('  <a class="chip" href="./?cat=%s" data-cat="%s" style="--cc:var(--c-%s)">%s %s</a>' % (cid, cid, cid, ico(icon), html.escape(name)))
