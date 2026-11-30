@@ -450,7 +450,9 @@ function home() {
     }
     else if (v === 'offline') {
       const l = sortList(CATALOG.filter(g => savedIds().has(g.id)), 'featured');
-      frag.appendChild(phead({ icon: 'download', title: 'Saved offline', desc: 'Downloaded and checked on this device. Open any game page and tap Save offline to add another.', count: l.length }));
+      const bytes = [...savedIds()].reduce((n, id) => { try { return n + (JSON.parse(localStorage.getItem(SAVED_PREFIX + id) || '{}').bytes || 0); } catch (e) { return n; } }, 0);
+      const howBig = bytes ? ' · ' + (bytes < 1048576 ? Math.max(1, Math.round(bytes / 1024)) + ' KB' : (bytes / 1048576).toFixed(bytes < 10 * 1048576 ? 1 : 0) + ' MB') + ' on this device' : '';
+      frag.appendChild(phead({ icon: 'download', title: 'Saved offline', desc: 'Downloaded and checked on this device' + howBig + '. Open any game page and tap Save offline to add another.', count: l.length }));
       frag.appendChild(l.length ? gridOf(l) : emptyBox('download', 'Nothing saved yet', 'Open a game and tap Save offline. The button only says Saved offline after every file is on the device.', '<a class="chip on" href="./?view=iphone">' + ico('phone') + 'Browse phone-ready games</a>'));
     }
     else if (v === 'recent') {
@@ -819,6 +821,10 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
   var KEY = 'ca_saved_';
   var entry = null, busy = false;
   var lbl = btn.querySelector('.lbl');
+  function size(n) {
+    if (!n) return '';
+    return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(n < 10 * 1048576 ? 1 : 0) + ' MB';
+  }
 
   function href(f) { return new URL(f, document.baseURI).href; }
   function read() { try { return JSON.parse(localStorage.getItem(KEY + id) || 'null'); } catch (e) { return null; } }
@@ -846,9 +852,9 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
         if (!entry) return;
         btn.hidden = false;
         var r = read();
-        if (!r) { label('Save offline'); btn.title = 'Download this game so it plays without signal'; return; }
+        if (!r) { label('Save ' + size(entry.bytes)); btn.title = 'Download this game (' + size(entry.bytes) + ') so it plays without signal'; return; }
         return missing(entry.files).then(function (miss) {
-          if (!miss.length) { label('Saved offline', 'saved'); btn.title = 'Saved on this device — tap to remove'; }
+          if (!miss.length) { label('Saved offline', 'saved'); btn.title = 'Saved on this device (' + size(entry.bytes) + ') — tap to remove'; }
           else { label('Save again'); btn.title = 'The saved copy was cleared; save it again'; }
         }).catch(function () { label('Save offline'); });
       })

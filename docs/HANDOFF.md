@@ -143,6 +143,11 @@ back to the cached play document with `ignoreSearch`, so any saved game opens
 from the shelf offline. The check drops the exact play URL from the cache
 before going offline to prove the fallback rather than the cache entry.
 
+The button quotes the package before a byte moves - `Save 13 MB` - and the
+Saved view totals what is on disk (`- 40 KB on this device`). Verified in
+WebKit: High Nest reads `Save 40 KB`, Summit Line `Save 13 MB`, and after
+saving the view header reports the total.
+
 Downloads are visible in the shelf: saved games carry a green **Saved**
 badge, the chips/rail have a **Saved** view (`?view=offline`) listing them
 with a count, and the empty state explains the button. Removing a copy
