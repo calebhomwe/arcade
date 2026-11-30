@@ -555,3 +555,11 @@ dialog.sheet::backdrop{background:var(--scrim);backdrop-filter:blur(4px)}
 @keyframes itrise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.install-tip{animation:none}}
 @media (max-width:380px){.install-tip .it-tx{font-size:12px}.install-tip .it-go{padding:0 10px}}
+
+/* Save for offline: the button reports progress and a verified saved state. */
+#saveoff.saved{box-shadow:inset 0 0 0 2px var(--good);color:var(--good)}
+#saveoff.saved .i{color:var(--good)}
+#saveoff.saving{opacity:.85}
+/* The one toolbar action a phone player must be able to read: keep its label. */
+@media (max-width:900px){.acts #saveoff .lbl{display:inline}}
+@media (max-width:380px){.acts #saveoff .lbl{font-size:11px}}

@@ -786,3 +786,108 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
     else show();
   } catch (e) {}
 })();
+
+/* Save this game for offline. The manifest lists every runtime file for the
+   local cabinets; this fetches them into a cache the service worker already
+   answers from, then verifies the copy is complete and says so. Games hosted
+   on the sibling sites have no manifest entry and keep the button hidden. */
+(function () {
+  var btn = document.getElementById('saveoff');
+  if (!btn) return;
+  var id = new URLSearchParams(location.search).get('g');
+  if (!id) return;
+  var CACHE = 'ca-games-v1';           // not "arcade-*", so a shell update never deletes it
+  var KEY = 'ca_saved_';
+  var entry = null, busy = false;
+  var lbl = btn.querySelector('.lbl');
+
+  function href(f) { return new URL(f, document.baseURI).href; }
+  function read() { try { return JSON.parse(localStorage.getItem(KEY + id) || 'null'); } catch (e) { return null; } }
+  function write(v) { try { v ? localStorage.setItem(KEY + id, JSON.stringify(v)) : localStorage.removeItem(KEY + id); } catch (e) {} }
+  function label(text, cls) {
+    lbl.textContent = text;
+    btn.classList.toggle('saved', cls === 'saved');
+    btn.classList.toggle('saving', cls === 'saving');
+    btn.setAttribute('aria-pressed', cls === 'saved' ? 'true' : 'false');
+  }
+
+  function missing(list) {
+    return caches.open(CACHE).then(function (c) {
+      return list.reduce(function (p, f) {
+        return p.then(function (acc) { return c.match(href(f)).then(function (hit) { if (!hit) acc.push(f); return acc; }); });
+      }, Promise.resolve([]));
+    });
+  }
+
+  function refresh() {
+    return fetch('assets/offline-manifest.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (m) {
+        entry = m && m.games ? m.games[id] : null;
+        if (!entry) return;
+        btn.hidden = false;
+        var r = read();
+        if (!r) { label('Save offline'); btn.title = 'Download this game so it plays without signal'; return; }
+        return missing(entry.files).then(function (miss) {
+          if (!miss.length) { label('Saved offline', 'saved'); btn.title = 'Saved on this device — tap to remove'; }
+          else { label('Save again'); btn.title = 'The saved copy was cleared; save it again'; }
+        }).catch(function () { label('Save offline'); });
+      })
+      .catch(function () {});
+  }
+
+  function save() {
+    var total = entry.files.length, done = 0, bytes = 0;
+    btn.disabled = true; btn.classList.add('saving');
+    label('Saving 0/' + total, 'saving');
+    return caches.open(CACHE).then(function (c) {
+      return entry.files.reduce(function (p, f) {
+        return p.then(function () {
+          var u = href(f);
+          return c.match(u).then(function (hit) {
+            if (hit) { done++; return; }
+            return fetch(u, { cache: 'no-store' }).then(function (res) {
+              if (!res.ok) throw new Error(res.status + ' ' + f);
+              bytes += +(res.headers.get('content-length') || 0);
+              return c.put(u, res);
+            }).then(function () {
+              done++;
+              if (done % 3 === 0 || done === total) label('Saving ' + done + '/' + total, 'saving');
+            });
+          });
+        });
+      }, Promise.resolve());
+    }).then(function () {
+      return missing(entry.files);
+    }).then(function (miss) {
+      if (miss.length) throw new Error(miss.length + ' files did not cache');
+      write({ bytes: bytes || entry.bytes, files: total, at: Date.now() });
+      label('Saved offline', 'saved');
+      btn.title = 'Saved on this device — tap to remove';
+    }).catch(function () {
+      label('Save failed — retry');
+      btn.title = 'Could not finish the download. Tap to try again.';
+    }).then(function () {
+      btn.disabled = false; btn.classList.remove('saving');
+    });
+  }
+
+  function remove() {
+    return caches.open(CACHE).then(function (c) {
+      return Promise.all(entry.files.map(function (f) { return c.delete(href(f)); }));
+    }).then(function () {
+      write(null);
+      label('Save offline');
+      btn.title = 'Download this game so it plays without signal';
+    });
+  }
+
+  btn.addEventListener('click', function () {
+    if (busy || !entry) return;
+    busy = true;
+    var p = read() ? remove() : save();
+    p.then(function () { busy = false; });
+  });
+
+  refresh();
+})();

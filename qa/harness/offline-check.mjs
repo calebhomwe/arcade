@@ -40,7 +40,7 @@ page.on('pageerror', e => errors.push(String(e.message || e).slice(0, 160)));
 const step = async (name, fn) => {
   const t0 = Date.now();
   try { const v = await fn(); console.log(`PASS ${name} (${Date.now() - t0}ms)`, v === undefined ? '' : JSON.stringify(v)); return true; }
-  catch (e) { console.log(`FAIL ${name}: ${String(e.message).split('\n')[0].slice(0, 150)}`); return false; }
+  catch (e) { console.log(`FAIL ${name}: ${String(e.message).split('\n')[0].slice(0, 900)}`); return false; }
 };
 
 let ok = true;
@@ -62,6 +62,25 @@ ok = await step('online: visit a game so its files enter the cache', async () =>
   return { title: await page.title() };
 }) && ok;
 
+ok = await step('online: the Save offline button downloads and verifies the package', async () => {
+  await page.goto(new URL('play.html?g=high-nest', base).href, { waitUntil: 'load', timeout: 45000 });
+  await page.waitForTimeout(1800);
+  const visible = await page.locator('#saveoff').isVisible();
+  if (!visible) throw new Error('#saveoff hidden for a local game');
+  await page.locator('#saveoff').tap();
+  await page.waitForFunction(() => {
+    const b = document.getElementById('saveoff');
+    return b && /Saved offline/.test(b.textContent || '');
+  }, null, { timeout: 30000 });
+  const saved = await page.evaluate(async () => ({
+    entries: (await (await caches.open('ca-games-v1')).keys()).length,
+    record: JSON.parse(localStorage.getItem('ca_saved_high-nest') || 'null'),
+  }));
+  await page.screenshot({ path: path.join(out, 'saved-button.jpg'), type: 'jpeg', quality: 70 });
+  if (!saved.entries) throw new Error('no cache entries after save');
+  return saved;
+}) && ok;
+
 // The network really goes away now: close the listener, then reload.
 await new Promise(r => server.close(r));
 console.log('-- server stopped --');
@@ -75,13 +94,37 @@ ok = await step('offline: shelf still renders', async () => {
   return { text: txt };
 }) && ok;
 
-ok = await step('offline: the game still boots', async () => {
-  await page.goto(new URL('HighNest/index.html', base).href, { waitUntil: 'load', timeout: 30000 });
-  await page.waitForTimeout(2500);
-  const hasCanvas = await page.evaluate(() => !!document.querySelector('canvas'));
-  if (!hasCanvas) throw new Error('no canvas offline');
+ok = await step('offline: the saved game boots from the play page', async () => {
+  await page.goto(new URL('play.html?g=high-nest', base).href, { waitUntil: 'load', timeout: 30000 });
+  await page.waitForTimeout(2000);
+  // The play page shows its own preview first; a player taps Play to mount the game.
+  const play = page.locator('button, a').filter({ hasText: /^\s*Play\s*$/ }).first();
+  if (await play.count().catch(() => 0)) {
+    const box = await play.boundingBox().catch(() => null);
+    if (box) await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2).catch(() => {});
+  }
+  await page.waitForTimeout(9000);
+  const diag = await page.evaluate(async () => {
+    const f = document.getElementById('frame');
+    const keys = await (await caches.open('ca-games-v1')).keys();
+    return {
+      src: f ? f.getAttribute('src') : null,
+      hasSrc: f && f.src ? !!(await caches.match(f.src)) : null,
+      keys: keys.map(r => new URL(r.url).pathname),
+    };
+  }).catch(e => ({ error: String(e).slice(0, 100) }));
+  const frame = page.frames().find(f => f !== page.mainFrame());
+  const boot = frame ? await frame.evaluate(() => ({ canvas: !!document.querySelector('canvas'), title: document.title })).catch(e => ({ error: String(e).slice(0, 80) })) : { error: 'no iframe' };
+  if (!boot.canvas) {
+    const probe = await page.evaluate(async () => {
+      try { const r = await fetch('HighNest/index.html'); return { status: r.status, len: (await r.text()).length }; }
+      catch (e) { return { err: String(e).slice(0, 90) }; }
+    }).catch(e => ({ eval: String(e).slice(0, 80) }));
+    throw new Error('game frame did not boot offline: ' + JSON.stringify({ boot, diag, probe, frameUrl: frame && frame.url() }));
+  }
+  const state = await page.evaluate(() => ({ text: document.getElementById('saveoff').innerText.trim() }));
   await page.screenshot({ path: path.join(out, 'offline-game.jpg'), type: 'jpeg', quality: 70 });
-  return { canvas: hasCanvas, title: await page.title() };
+  return { ...boot, button: state.text };
 }) && ok;
 
 console.log('\npage errors:', errors.length ? errors.slice(0, 6) : 'none');
