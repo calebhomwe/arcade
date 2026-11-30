@@ -158,6 +158,15 @@ The largest local package was exercised too: Summit Line, 59 files and
 13.4 MB, saved in 6.7 s and booted offline to its title screen with a live
 canvas (qa/offline-live/summit-offline.jpg).
 
+**Saved copies can go stale, and now say so.** The manifest gained a content
+`stamp` per game (SHA-1 over path + bytes). A saved record stores the stamp it
+was downloaded at; when a deployment changes a game, the button reads
+**Update offline copy** instead of "Saved offline" and a tap re-downloads the
+package (cache hits are skipped on a first save, forced on an update).
+Verified in WebKit by injecting a new stamp: the label flips, the tap
+re-downloads and the record takes the new stamp. Records saved before stamps
+existed are treated as current, not stale.
+
 **Nistar is not offered for download on purpose.** Its own service worker
 deletes every cache on the origin when it activates, so the portal cannot
 promise a saved copy survives a Nistar session. Scoping that cleanup to `hg-*`
@@ -231,8 +240,14 @@ are concentrated in the two newest cabinets:
   Its quantity buttons were 23 px tall with 11.5 px labels — now 44x40 with
   12.5 px text, and the "Upgrades" label is 12 px, so U13 passes.
 - My Mini Mart: same restart/exit/results gaps.
-Those are feature work, not layout. Everything else sampled passed, including
-every pause/how-to/controls check on the older cabinets.
+Both were then brought to **0 FAIL**: real `onRestart`/`onExit`/`onTutorial`
+hooks that act in place (restart refreshes the room / reopens the store, exit
+shows a title card), three working cheat codes each (Crumb: GOLDENRUSH,
+SUGARHIGH, FRESHBATCH; Mart: BIGTIP, RESTOCK, RUSH), a
+`prefers-reduced-motion` block in both, and `features.results` in meta
+explaining why neither has an "over" scene (U11 stays REVIEW, the honest
+verdict for an endless game). My Mini Mart's footer buttons went 30 → 40 px
+and its 11 px labels to 12 px. Everything else sampled was already green.
 
 
 **New tool.** `qa/harness/probe.mjs <path> <outdir> [seconds] [--tap=sel]`

@@ -849,6 +849,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
     });
   }
 
+  function stale(r) { return !!(r && entry && entry.stamp && r.stamp && r.stamp !== entry.stamp); }
   function refresh() {
     return fetch('assets/offline-manifest.json', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -859,14 +860,15 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
         var r = read();
         if (!r) { label('Save ' + size(entry.bytes)); btn.title = 'Download this game (' + size(entry.bytes) + ') so it plays without signal'; return; }
         return missing(entry.files).then(function (miss) {
-          if (!miss.length) { label('Saved offline', 'saved'); btn.title = 'Saved on this device (' + size(entry.bytes) + ') — tap to remove'; }
+          if (stale(r)) { label('Update offline copy'); btn.title = 'This game changed since you saved it — tap to download the new version'; }
+          else if (!miss.length) { label('Saved offline', 'saved'); btn.title = 'Saved on this device (' + size(entry.bytes) + ') — tap to remove'; }
           else { label('Save again'); btn.title = 'The saved copy was cleared; save it again'; }
         }).catch(function () { label('Save offline'); });
       })
       .catch(function () {});
   }
 
-  function save() {
+  function save(force) {
     var total = entry.files.length, done = 0, bytes = 0;
     btn.disabled = true; btn.classList.add('saving');
     label('Saving 0/' + total, 'saving');
@@ -874,7 +876,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
       return entry.files.reduce(function (p, f) {
         return p.then(function () {
           var u = href(f);
-          return c.match(u).then(function (hit) {
+          return (force ? Promise.resolve(null) : c.match(u)).then(function (hit) {
             if (hit) { done++; return; }
             return fetch(u, { cache: 'no-store' }).then(function (res) {
               if (!res.ok) throw new Error(res.status + ' ' + f);
@@ -891,9 +893,9 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
       return missing(entry.files);
     }).then(function (miss) {
       if (miss.length) throw new Error(miss.length + ' files did not cache');
-      write({ bytes: bytes || entry.bytes, files: total, at: Date.now() });
+      write({ bytes: bytes || entry.bytes, files: total, at: Date.now(), stamp: entry.stamp });
       label('Saved offline', 'saved');
-      btn.title = 'Saved on this device — tap to remove';
+      btn.title = 'Saved on this device (' + size(entry.bytes) + ') — tap to remove';
     }).catch(function () {
       label('Save failed — retry');
       btn.title = 'Could not finish the download. Tap to try again.';
@@ -915,7 +917,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
   btn.addEventListener('click', function () {
     if (busy || !entry) return;
     busy = true;
-    var p = read() ? remove() : save();
+    var r = read();
+    var p = (r && !stale(r)) ? remove() : save(!!r);
     p.then(function () { busy = false; });
   });
 

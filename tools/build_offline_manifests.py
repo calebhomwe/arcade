@@ -10,6 +10,7 @@ the sibling sites have their own origins and cannot be cached from here.
 Run after adding, removing or editing a local game:
     python tools/build_offline_manifests.py
 """
+import hashlib
 import json
 import pathlib
 import re
@@ -78,12 +79,21 @@ def build():
         if not files:
             continue
         size = sum(n for _, n in files)
+        # A content stamp so a saved copy can tell it is out of date. Sizes
+        # alone would miss an edit that keeps the byte count.
+        h = hashlib.sha1()
+        for f, _ in files:
+            h.update(f.encode())
+            with open(ROOT / f, "rb") as fh:
+                for chunk in iter(lambda: fh.read(1 << 20), b""):
+                    h.update(chunk)
         games[g["id"]] = {
             "title": g.get("title") or g["id"],
             "dir": folder.relative_to(ROOT).as_posix(),
             "entry": src,
             "files": [f for f, _ in files],
             "bytes": size,
+            "stamp": h.hexdigest()[:16],
         }
         total += size
     doc = {
