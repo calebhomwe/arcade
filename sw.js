@@ -11,8 +11,8 @@
    GETs are cache-first with a background refresh. Games on the other live
    sites are cross-origin and are left to the network (their own sites cache
    them if they choose to). */
-const VERSION = 'arcade-v14-prog3';
-const SHELL = ['./', 'index.html', 'play.html', 'catalog.js', 'assets/site.css?v=prog-3', 'assets/playroom.css?v=prog-3', 'assets/profile.css?v=prog-3', 'assets/feature-kingdom.webp', 'assets/feature-neon.webp', 'assets/feature-claire.webp', 'assets/game-meta.json', 'assets/profile-core.js?v=prog-3', 'assets/profile-art.js?v=prog-3', 'assets/profile-ui.js?v=prog-3', 'assets/site.js?v=prog-3', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'assets/fonts/fredoka.woff2', 'assets/fonts/nunito.woff2'];
+const VERSION = 'arcade-v15-install';
+const SHELL = ['./', 'index.html', 'install.html', 'play.html', 'catalog.js', 'assets/site.css?v=prog-3', 'assets/playroom.css?v=prog-3', 'assets/profile.css?v=prog-3', 'assets/install.css', 'assets/install-qr.png', 'assets/feature-kingdom.webp', 'assets/feature-neon.webp', 'assets/feature-claire.webp', 'assets/game-meta.json', 'assets/profile-core.js?v=prog-3', 'assets/profile-art.js?v=prog-3', 'assets/profile-ui.js?v=prog-3', 'assets/site.js?v=prog-3', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'assets/fonts/fredoka.woff2', 'assets/fonts/nunito.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });

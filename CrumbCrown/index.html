@@ -1222,6 +1222,9 @@ window.__cc = {
 if(window.ArcadeSDK) ArcadeSDK.init({
   theme:{ bg:'#20150a', ink:'#f6e3b8', accent:'#d9a441', font:'Fredoka, sans-serif' },
 });
+/* An idle bakery is live from the first frame; tell the portal so the pause
+   button and play timer are wired the moment the page is up. */
+if(window.ArcadeSDK) ArcadeSDK.state({scene:'play'});
 </script>
 </body>
 </html>

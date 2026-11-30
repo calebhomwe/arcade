@@ -357,7 +357,8 @@ cv.addEventListener('touchend', e=>{ e.preventDefault();
 
 // ---------- audio (WebAudio, procedural) ----------
 let actx=null, musicNode=null, masterGain=null, musicTimer=0, musicStep=0;
-function initAudio(){ if(actx) return; actx=new (window.AudioContext||window.webkitAudioContext)();
+function initAudio(){ if(actx) return; const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+  try{ actx=new AC(); }catch(e){ actx=null; return; }
   masterGain=actx.createGain(); masterGain.gain.value=0.9; masterGain.connect(actx.destination); }
 function tone(freq,dur,type='square',vol=0.2,slideTo){
   if(!actx||muted) return; const o=actx.createOscillator(),g=actx.createGain();

@@ -41,7 +41,10 @@ async function routeExternal(ctx) {
   await ctx.route(/^https:\/\/calebhomwe\.github\.io\/([^/]+)\/(.*)$/, async route => {
     const m = route.request().url().match(/^https:\/\/calebhomwe\.github\.io\/([^/]+)\/(.*)$/);
     const dir = m[1] === 'arcade' ? root : path.join(extRoot, m[1]);
-    const p = fss.existsSync(dir) ? fileFor(dir, '/' + m[2]) : null;
+    // No sibling checkout: let the real GitHub Pages request through, so a
+    // clone of this repo alone can still audit the external cabinets.
+    if (!fss.existsSync(dir)) return route.continue();
+    const p = fileFor(dir, '/' + m[2]);
     if (!p) return route.fulfill({ status: 404, body: 'not found' });
     route.fulfill({ status: 200, body: await fs.readFile(p), headers: { 'content-type': TYPES[path.extname(p).toLowerCase()] || 'application/octet-stream' } });
   });

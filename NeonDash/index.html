@@ -901,7 +901,9 @@
         let masterGain = null;
         function initAudio() {
             if (audioCtx) return;
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            try { audioCtx = new AC(); } catch (e) { audioCtx = null; return; }
             masterGain = audioCtx.createGain();
             masterGain.gain.value = 0.5;
             masterGain.connect(audioCtx.destination);

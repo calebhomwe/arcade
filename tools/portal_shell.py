@@ -93,6 +93,7 @@ def rail(G, CATS):
                                    ('trophies', 'Trophy room', 'trophy', './?view=trophies'), ('all', 'All games', 'grid', './?view=all')):
         extra = '<span class="n">%d</span>' % len(G) if key == 'all' else ''
         out.append('  <a href="%s" data-view="%s" title="%s"><span class="dot">%s</span><span>%s</span>%s</a>' % (href, key, label, ico(icon), label, extra))
+    out.append('  <a href="install.html" title="Install on iPhone"><span class="dot">%s</span><span>Install on iPhone</span></a>' % ico('download'))
     out.append('  <hr><h4>Categories</h4>')
     for cid, name, icon, _ in CATS:
         out.append('  <a href="./?cat=%s" data-cat="%s" data-c style="--cc:var(--c-%s)" title="%s"><span class="dot">%s</span><span>%s</span><span class="n">%d</span></a>'
@@ -108,6 +109,7 @@ def chips(G, CATS):
            '  <a class="chip" href="./?view=new" data-view="new" style="--cc:var(--c-learning)">%s New</a>' % ico('spark'),
            '  <a class="chip" href="./?view=popular" data-view="popular" style="--cc:var(--c-hyper)">%s Popular</a>' % ico('flame'),
            '  <a class="chip" href="./?view=iphone" data-view="iphone">%s iPhone</a>' % ico('phone'),
+           '  <a class="chip" href="install.html" style="--cc:var(--c-learning)">%s Install</a>' % ico('download'),
            '  <a class="chip" href="./?view=trophies" data-view="trophies" style="--cc:var(--c-idle)">%s Trophies</a>' % ico('trophy')]
     for cid, name, icon, _ in CATS:
         out.append('  <a class="chip" href="./?cat=%s" data-cat="%s" style="--cc:var(--c-%s)">%s %s</a>' % (cid, cid, cid, ico(icon), html.escape(name)))
@@ -123,10 +125,10 @@ def foot(G, CATS):
     return '\n'.join([
       '<footer class="foot">', '  <div class="in">',
       '    <div><a class="brand" href="./" aria-label="Caleb\'s Arcade home"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><span class="word">Caleb\'s Arcade<small>GOOD GAMES. ZERO ADS.</small></span></a>',
-      '      <p>%d free games you can play right now in the browser: arcade, puzzle, learning, sims and more. No downloads, no sign-ups, nothing to install.</p>' % len(G),
+      '      <p>%d free games you can play right now in the browser: arcade, puzzle, learning, sims and more. No ads, no sign-ups, no account. Add it to your Home Screen and it opens full screen like an app.</p>' % len(G),
       '      <div class="perks"><span>%s No ads</span><span>%s No accounts</span><span>%s Saves on your device</span></div></div>' % (ico('check'), ico('shield'), ico('offline')),
       '    <div><h2 class="fh">Categories</h2><ul>%s</ul></div>' % cats,
-      '    <div><h2 class="fh">Explore</h2><ul><li><a href="./?view=new">New games</a></li><li><a href="./?view=popular">Popular</a></li><li><a href="./?view=iphone">Plays on iPhone</a></li><li><a href="./?view=all">All %d games</a></li><li><a href="play.html?g=random">Surprise me</a></li><li><a href="./?view=recent">Recently played</a></li><li><a href="./?view=favourites">Favourites</a></li></ul></div>' % len(G),
+      '    <div><h2 class="fh">Explore</h2><ul><li><a href="./?view=new">New games</a></li><li><a href="./?view=popular">Popular</a></li><li><a href="./?view=iphone">Plays on iPhone</a></li><li><a href="install.html">Install on iPhone</a></li><li><a href="./?view=all">All %d games</a></li><li><a href="play.html?g=random">Surprise me</a></li><li><a href="./?view=recent">Recently played</a></li><li><a href="./?view=favourites">Favourites</a></li></ul></div>' % len(G),
       '    <div><h2 class="fh">Your arcade</h2><ul><li><button type="button" data-open-profile>My profile</button></li><li><a href="./?view=trophies">Trophy room</a></li><li><button type="button" data-open-prefs>Settings &amp; theme</button></li><li><button type="button" data-open-profile="backup">Back up your progress</button></li><li><button type="button" data-open-prefs="report">Tester report for Caleb</button></li><li><a href="sitemap.xml">Sitemap</a></li></ul></div>',
       '    <div class="base"><span>© %d Caleb\'s Arcade. Every game here was made by Caleb.</span><span class="keys"><span><kbd class="kbd">/</kbd> search</span><span><kbd class="kbd">S</kbd> surprise me</span><span><kbd class="kbd">,</kbd> settings</span></span></div>' % year,
       '  </div>', '</footer>'])
