@@ -123,12 +123,29 @@ both. WebKit: shelf renders offline, High Nest boots to its title screen with
 a live canvas, no page errors. Cold offline boot takes ~9 s because
 navigations are network-first; the screenshots are in `qa/offline-live/`.
 
+**Install tip on the shelf.** Safari never fires `beforeinstallprompt`, so a
+first visit from an iPhone now shows one dismissible line at the bottom
+("Keep the arcade one tap away") pointing at `install.html`. Dismissal is
+stored under `ca_install_tip`; installed launches and `play.html` never show
+it. Verified in WebKit at iPhone 13: appears, 370 px wide, no overflow,
+dismiss persists across reload, absent on the play page, no page errors.
+
 **Still open.** No physical iPhone has run this (the harness is Playwright's
 WebKit). PR #11 (per-game offline downloads, 99 packages) is still open and
 still unverified in a browser; it bundles ~99 MB and needs the three sibling
 PRs deployed first. The Godot/Unity builds need asset cuts before they belong
 on a phone. The install page claims only what was measured: shell offline,
 visited games offline, the largest 3D builds need a connection first.
+
+**Two traps added this round.** (1) A blind `safeAC()` insert at the top of a
+game's first inline script broke the `importmap` in 14 arcade-hub games and
+blanked every three.js scene until repaired; script injection must target a
+real `<script>` tag, and import maps must be parsed in a check.
+(2) Playwright's WebKit is unreliable at capturing WebGL frames on this host
+(rendered one run, flat the next, same page). Verdicts are unaffected; visual
+judgement of 3D needs `probe.mjs` or Chromium. Measurements and ruled-out
+causes are in `qa/harness/README.md`.
+
 
 **New tool.** `qa/harness/probe.mjs <path> <outdir> [seconds] [--tap=sel]`
 loads one page in WebKit at iPhone 13 size, reports page errors, failed

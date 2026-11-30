@@ -751,3 +751,38 @@ function suggest() {
 shellInit(); home(); play();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
+
+/* iPhone first visit: say once that this thing installs. Safari has no
+   beforeinstallprompt, so the only honest prompt is a line pointing at the
+   three-step page. Dismissal is remembered; installed launches never see it. */
+(function () {
+  try {
+    var ua = navigator.userAgent;
+    var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var standalone = false;
+    try { standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
+    if (!ios || standalone) return;
+    if (/\/(play|install)\.html$/.test(location.pathname)) return;
+    if (localStorage.getItem('ca_install_tip') === '1') return;
+    function show() {
+      if (document.querySelector('.install-tip')) return;
+      var el = document.createElement('div');
+      el.className = 'install-tip';
+      el.setAttribute('role', 'note');
+      el.innerHTML = '<span class="it-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5M5 20h14"/></svg></span>' +
+        '<span class="it-tx"><b>Keep the arcade one tap away</b>Add it to your Home Screen — it opens full screen.</span>' +
+        '<a class="it-go" href="install.html">Show me</a>' +
+        '<button class="it-x" type="button" aria-label="Not now">&times;</button>';
+      document.body.appendChild(el);
+      el.querySelector('.it-x').addEventListener('click', function () {
+        try { localStorage.setItem('ca_install_tip', '1'); } catch (e) {}
+        el.remove();
+      });
+      el.querySelector('.it-go').addEventListener('click', function () {
+        try { localStorage.setItem('ca_install_tip', '1'); } catch (e) {}
+      });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show);
+    else show();
+  } catch (e) {}
+})();
