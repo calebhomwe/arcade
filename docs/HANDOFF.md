@@ -135,6 +135,14 @@ whole path: save High Nest, stop the server, reload the play page, iframe
 boots with a live canvas. Live WebKit run on 2026-12-01: button `Save offline`
 → `Saved offline`, one cached entry, record written, no page errors.
 
+One offline dead end was found and fixed the same day: `play.html?g=<id>` is
+a different URL for every game, so after the first session (when the SW did
+not yet control the navigation) an uncached play URL fell through to
+`index.html` and dropped the player on the shelf. `arcade-v18-nav` now falls
+back to the cached play document with `ignoreSearch`, so any saved game opens
+from the shelf offline. The check drops the exact play URL from the cache
+before going offline to prove the fallback rather than the cache entry.
+
 **Nistar is not offered for download on purpose.** Its own service worker
 deletes every cache on the origin when it activates, so the portal cannot
 promise a saved copy survives a Nistar session. Scoping that cleanup to `hg-*`

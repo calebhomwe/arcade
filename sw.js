@@ -11,7 +11,7 @@
    GETs are cache-first with a background refresh. Games on the other live
    sites are cross-origin and are left to the network (their own sites cache
    them if they choose to). */
-const VERSION = 'arcade-v17-saveoff';
+const VERSION = 'arcade-v18-nav';
 const SHELL = ['./', 'index.html', 'install.html', 'play.html', 'catalog.js', 'assets/site.css?v=prog-4', 'assets/playroom.css?v=prog-4', 'assets/profile.css?v=prog-4', 'assets/install.css', 'assets/install-qr.png', 'assets/feature-kingdom.webp', 'assets/feature-neon.webp', 'assets/feature-claire.webp', 'assets/game-meta.json', 'assets/offline-manifest.json', 'assets/profile-core.js?v=prog-4', 'assets/profile-art.js?v=prog-4', 'assets/profile-ui.js?v=prog-4', 'assets/site.js?v=prog-4', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'assets/fonts/fredoka.woff2', 'assets/fonts/nunito.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -24,7 +24,17 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); return r; })
-      .catch(() => caches.match(req).then(r => r || caches.match('index.html'))));
+      .catch(async () => {
+        // Offline: play.html?g=<id> is the same document for every game, and the
+        // query is read at runtime, so an uncached game URL must match the
+        // cached play.html with its search ignored. Falling straight to
+        // index.html would silently dump the player on the shelf instead.
+        const exact = await caches.match(req);
+        if (exact) return exact;
+        const samePage = await caches.match(req, { ignoreSearch: true });
+        if (samePage) return samePage;
+        return caches.match('index.html');
+      }));
     return;
   }
   // Offline + never-cached cover art: answer with an inline placeholder so the

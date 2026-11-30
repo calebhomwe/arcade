@@ -78,7 +78,20 @@ ok = await step('online: the Save offline button downloads and verifies the pack
   }));
   await page.screenshot({ path: path.join(out, 'saved-button.jpg'), type: 'jpeg', quality: 70 });
   if (!saved.entries) throw new Error('no cache entries after save');
-  return saved;
+  // Simulate a play URL the browser never visited online, which is the case on
+  // the very first session: the SW must serve play.html from the shell with
+  // its search ignored rather than falling back to the shelf.
+  const dropped = await page.evaluate(async () => {
+    let n = 0;
+    for (const k of await caches.keys()) {
+      const c = await caches.open(k);
+      for (const r of await c.keys()) {
+        if (r.url.includes('play.html?g=high-nest')) { await c.delete(r); n++; }
+      }
+    }
+    return n;
+  });
+  return { ...saved, exactPlayUrlsDropped: dropped };
 }) && ok;
 
 // The network really goes away now: close the listener, then reload.
