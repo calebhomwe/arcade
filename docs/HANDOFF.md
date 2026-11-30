@@ -140,6 +140,21 @@ deletes every cache on the origin when it activates, so the portal cannot
 promise a saved copy survives a Nistar session. Scoping that cleanup to `hg-*`
 is a one-line fix but NISTAR is on the owner's do-not-touch list; ask first.
 
+**Look pass, 2026-12-01.** All 100 ready cabinets were captured in Chromium at
+iPhone 13 size (218 frames; sheets 1-4 and `stats.json` are in
+`qa/look-chromium/`). WebKit cannot be trusted for WebGL stills on this host,
+so Chromium carried the visual review with WebKit carrying the verdicts. No
+blank or dead canvas appeared in the set. What the sheets did show:
+- Clipping that looked broken at 390x664 (browser-chrome height) disappears at
+  390x844 (installed height): checked hangman and merge blocks, zero elements
+  past the viewport.
+- **Claire & Pip** overflows 14 px to the right at 390x844; its fixed
+  420x760 stage and decorative children sit proud of the visual viewport by
+  half a scrollbar. Left unfixed: the stage's absolute geometry is
+  hand-positioned throughout and shrinking it risks more than it repairs.
+- `sneaker-drop` and `summit-line` produced 0-byte screenshots in the Chromium
+  sweep while their verdicts were READY; recapture before judging those two.
+
 **Install tip on the shelf.** Safari never fires `beforeinstallprompt`, so a
 first visit from an iPhone now shows one dismissible line at the bottom
 ("Keep the arcade one tap away") pointing at `install.html`. Dismissal is
