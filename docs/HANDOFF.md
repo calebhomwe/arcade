@@ -143,6 +143,10 @@ back to the cached play document with `ignoreSearch`, so any saved game opens
 from the shelf offline. The check drops the exact play URL from the cache
 before going offline to prove the fallback rather than the cache entry.
 
+The largest local package was exercised too: Summit Line, 59 files and
+13.4 MB, saved in 6.7 s and booted offline to its title screen with a live
+canvas (qa/offline-live/summit-offline.jpg).
+
 **Nistar is not offered for download on purpose.** Its own service worker
 deletes every cache on the origin when it activates, so the portal cannot
 promise a saved copy survives a Nistar session. Scoping that cleanup to `hg-*`
