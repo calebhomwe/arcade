@@ -148,12 +148,18 @@ blank or dead canvas appeared in the set. What the sheets did show:
 - Clipping that looked broken at 390x664 (browser-chrome height) disappears at
   390x844 (installed height): checked hangman and merge blocks, zero elements
   past the viewport.
-- **Claire & Pip** overflows 14 px to the right at 390x844; its fixed
-  420x760 stage and decorative children sit proud of the visual viewport by
-  half a scrollbar. Left unfixed: the stage's absolute geometry is
-  hand-positioned throughout and shrinking it risks more than it repairs.
+- **Claire & Pip** was 30 px wider than a phone. Two causes: `#fit` was a
+  shrinking flex item while its 420 px stage was not, and `fitStage()` was
+  only ever called on resize, so a page that never resized showed the stage
+  unscaled. Fixed with `flex:none`, an initial `fitStage()` call and a `load`
+  listener. WebKit at 390x664 and 390x844: overflow 0, READY.
+- **The harness was measuring overflow wrong.** It took
+  `max(html.scrollWidth, body.scrollWidth)`, but `body.scrollWidth` reports a
+  transformed child's *pre-transform* layout box: a 420 px stage scaled to 390
+  read as a 30 px overflow. It now uses `documentElement.scrollWidth` only,
+  which is the surface that actually scrolls.
 - `sneaker-drop` and `summit-line` produced 0-byte screenshots in the Chromium
-  sweep while their verdicts were READY; recapture before judging those two.
+  sweep while their verdicts were READY; recaptured cleanly in round 3.
 
 **Install tip on the shelf.** Safari never fires `beforeinstallprompt`, so a
 first visit from an iPhone now shows one dismissible line at the bottom

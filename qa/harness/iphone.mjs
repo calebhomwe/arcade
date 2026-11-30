@@ -127,7 +127,11 @@ async function checkGame(g, browser, landscape) {
     // A landscape game asks a phone held upright to turn: test it the way a player would, sideways.
     if (!landscape && await page.locator('#arcade-sdk-rotate').isVisible().catch(() => false)) { await ctx.close().catch(() => {}); return checkGame(g, browser, true); }
     const scenes = () => page.evaluate(() => window.ArcadeSDK ? ArcadeSDK.debug().events.filter(e => e.name === 'scene').map(e => e.data && e.data.scene) : []).catch(() => []);
-    r.overflow = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body ? document.body.scrollWidth : 0) - innerWidth).catch(() => null);
+    // Only the document scrolls; body.scrollWidth counts the pre-transform
+    // layout box of a stage that scales itself to fit, which reads as a false
+    // 30 px overflow on a 420 px stage scaled to 390.
+    const ovf = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth).catch(() => null);
+    r.overflow = await ovf();
     // Playwright's WebKit poisons a page's WebGL compositor the moment it takes
     // a screenshot: every later canvas frame captures as one flat colour. So in
     // WebKit the title shot is taken AFTER the play shot, on a fresh load.
@@ -174,7 +178,7 @@ async function checkGame(g, browser, landscape) {
     // empty world for a beat after scene=play, which is not a broken render.
     if (r.playAfterTap) await wait(2500);
     await fs.writeFile(path.join(out, 'shots', g.id + '-2-play.jpg'), await page.screenshot({ type: 'jpeg', quality: 60, timeout: 20000 }).catch(() => Buffer.alloc(0)));
-    r.overflowPlay = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body ? document.body.scrollWidth : 0) - innerWidth).catch(() => null);
+    r.overflowPlay = await ovf();
     if (ENGINE === 'webkit') {
       // Fresh load, same game, for the title frame (the shot above would be poisoned).
       await page.goto(urlFor(g), { waitUntil: 'load', timeout: heavy(g) ? 180000 : 45000 }).catch(() => {});

@@ -34,7 +34,7 @@
     user-select:none; -webkit-user-select:none; touch-action:manipulation;
   }
   h1,h2,.btn,.tab,.pill,.hn,.qq,.big,#startBtn,.gbtn{font-family:var(--display);}
-  #fit{position:relative; width:var(--stageW); height:var(--stageH); transform-origin:center center;
+  #fit{position:relative; width:var(--stageW); height:var(--stageH); transform-origin:center center; flex:none;
     border-radius:34px; box-shadow:0 24px 50px rgba(120,60,110,.35);}
   #stage{
     position:absolute; inset:0; width:var(--stageW); height:var(--stageH);
@@ -1298,7 +1298,16 @@
     })();
   }
 
-  function fitStage(){ const W=420,H=760; const s=Math.min(window.innerWidth/W, window.innerHeight/H); $("fit").style.transform="scale("+s+")"; }
+  function fitStage(){
+    const W=420,H=760;
+    const vw=(document.documentElement.clientWidth||window.innerWidth), vh=(document.documentElement.clientHeight||window.innerHeight);
+    const s=Math.min(vw/W, vh/H);
+    $("fit").style.transform="scale("+s+")";
+  }
+  // Apply on load, not only after a resize: a page that never fires resize
+  // showed the 420 px stage unscaled and scrolled 30 px sideways on a phone.
+  fitStage();
+  window.addEventListener("load",fitStage);
   window.addEventListener("resize",fitStage);
   window.addEventListener("orientationchange",fitStage);
 
