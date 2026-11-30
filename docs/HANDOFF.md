@@ -207,6 +207,15 @@ real `<script>` tag, and import maps must be parsed in a check.
 judgement of 3D needs `probe.mjs` or Chromium. Measurements and ruled-out
 causes are in `qa/harness/README.md`.
 
+**Suite receipts, 2026-12-01 (WebKit, iPhone 13).**
+`profile-test.mjs`: **155 passed** — profile, XP, streak, quests, badges,
+backup codes, trophy room, play-time heartbeats, cheat blocking, reduced
+motion, zero page or console errors. `sdk-test.mjs`: **all passed** — pause
+freezes frames/timers/clocks/animations, resume without a jump, mute, audio
+missing, pause keys, landscape rotate card and "Play anyway", 44 px pause
+button. `pwa-check.mjs`: 0 failures. Live: `arcade-v20-size`,
+`Save 13 MB` on Summit Line, service worker controlling.
+
 
 **New tool.** `qa/harness/probe.mjs <path> <outdir> [seconds] [--tap=sel]`
 loads one page in WebKit at iPhone 13 size, reports page errors, failed
