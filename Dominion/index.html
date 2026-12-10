@@ -1413,7 +1413,8 @@ function drawVignette(g){
 
 /* ---- resize ---- */
 let VIEW_SCALE=1;
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);
+function resize(){if(!cv||!ctx)return; /* a resize event can fire before the load handler assigns cv/ctx (phones settling the address bar) */
+  DPR=Math.min(2,window.devicePixelRatio||1);
   // Cover the viewport so a fixed 16:9 stage never letterboxes to a strip on phones
   // (was Math.min -> 390x219 inside an 844px screen). Overflows evenly and is clipped.
   const scale=Math.max(window.innerWidth/VW,window.innerHeight/VH); VIEW_SCALE=scale;
