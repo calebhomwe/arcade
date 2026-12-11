@@ -34,6 +34,10 @@
   .screen{position:fixed;inset:0;display:none;place-items:center;padding:20px;z-index:10;
           background:rgba(244,234,216,.9);pointer-events:auto}
   .screen.on{display:grid}
+  /* On a phone held sideways the menu panel (about 600 px) is taller than the screen: let the screen scroll, and centre the panel only
+     while it fits (auto margins collapse to zero on overflow, so the top stays reachable instead of being cut off). */
+  .screen{overflow-y:auto;overscroll-behavior:contain}
+  .screen>.panel{margin:auto}
   .panel{width:min(460px,100%);text-align:center}
   .kicker{font-size:.75rem;letter-spacing:.3em;text-transform:uppercase;color:var(--rust);font-weight:700}
   .title{font-family:var(--display);font-size:clamp(2.4rem,10vw,3.8rem);line-height:.92;
