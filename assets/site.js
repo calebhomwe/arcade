@@ -134,12 +134,26 @@ function fillTiles(container, list, make, after) {
   };
   chunk(24);
 }
+const SAVED_PREFIX = 'ca_saved_';
+let savedCache = null;
+function savedIds() {
+  if (savedCache) return savedCache;
+  const out = new Set();
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.indexOf(SAVED_PREFIX) === 0) out.add(k.slice(SAVED_PREFIX.length));
+    }
+  } catch (e) {}
+  savedCache = out;
+  return out;
+}
 function tile(g, o = {}) {
   const d = document.createElement('div');
   d.className = 'tile' + (o.size ? ' ' + o.size : '') + (o.caption ? ' captioned' : '') + (o.labeled ? ' labeled' : '');
   d.dataset.id = g.id;
   const best = bestOf(g), f = isFav(g.id);
-  const flag = o.rank ? '<span class="flag hot">' + ico('flame') + '#' + o.rank + '</span>' : g.new ? '<span class="flag">New</span>' : (o.hot && g.pop && g.pop <= 8) ? '<span class="flag hot">' + ico('flame') + 'Hot</span>' : (isApple && g.iphone === 'no') ? '<span class="flag desk">Best on a computer</span>' : '';
+  const flag = savedIds().has(g.id) ? '<span class="flag off">' + ico('download') + 'Saved</span>' : o.rank ? '<span class="flag hot">' + ico('flame') + '#' + o.rank + '</span>' : g.new ? '<span class="flag">New</span>' : (o.hot && g.pop && g.pop <= 8) ? '<span class="flag hot">' + ico('flame') + 'Hot</span>' : (isApple && g.iphone === 'no') ? '<span class="flag desk">Best on a computer</span>' : '';
   d.innerHTML = '<a href="' + playHref(g) + '"><div class="art"><img alt="' + esc(g.title) + '" src="' + ((o.size && g.thumb2x) ? g.thumb2x : g.thumb) + '"' + (!o.size && g.thumb2x ? ' srcset="' + g.thumb + ' 480w, ' + g.thumb2x + ' 960w" sizes="(min-width:761px) 240px, 50vw"' : '') + ' width="480" height="300" decoding="async"' + (o.hi ? ' fetchpriority="high"' : o.eager ? '' : ' loading="lazy"') + '>' +
     '<div class="cap" aria-hidden="true">' + esc(g.title) + '<small>' + esc(catName(g.cat)) + '</small></div></div>' +
     '<div class="under" aria-hidden="true">' + esc(g.title) + '<small>' + esc(catName(g.cat)) + (best != null ? ' · ' + esc(g.label || 'best') + ' ' + best : '') + '</small></div></a>' + flag +
@@ -381,7 +395,11 @@ function home() {
     const intro = document.createElement('div'); intro.className = 'welcome';
     intro.innerHTML = '<div><div class="eyebrow">YOUR NEXT GOOD TIME</div><h1>Find your next favourite.</h1><p>Little breaks. Big adventures. Just press play.</p></div><a class="library-count" href="./?view=all">' + CATALOG.length + ' games to explore ' + ico('right') + '</a>';
     frag.appendChild(intro);
-    if (PU) frag.appendChild(PU.homeCard());
+    // A phone's first screen should offer a game, not a profile panel: the
+    // card is tall enough to push every tile below the fold. On narrow
+    // screens it moves under the featured shelf instead.
+    const narrow = (() => { try { return matchMedia('(max-width: 760px)').matches; } catch (e) { return false; } })();
+    if (PU && !narrow) frag.appendChild(PU.homeCard());
     const feature = document.createElement('section'); feature.className = 'feature-layout'; feature.setAttribute('aria-label', 'Featured games');
     feature.innerHTML = '<a class="feature-lead" href="' + playHref(lead) + '"><img class="feature-image" src="assets/feature-kingdom.webp" alt="A castle surrounded by forests in Kingdom Defense" fetchpriority="high" width="960" height="600"><div class="feature-copy"><span class="feature-kicker">IN THE SPOTLIGHT · STRATEGY</span><h2>Build your kingdom.<br>Hold your ground.</h2><p>Command your army. Defend the castle.<br>Make every move count.</p><span class="feature-cta">' + ico('play') + ' Play Kingdom Defense</span></div><span class="feature-index">FEATURED</span></a><div class="feature-picks"></div>';
     const picks = $('.feature-picks', feature);
@@ -391,6 +409,7 @@ function home() {
       picks.appendChild(a);
     }
     frag.appendChild(feature);
+    if (PU && narrow) frag.appendChild(PU.homeCard());
     const moods = document.createElement('nav'); moods.className = 'mood-nav'; moods.setAttribute('aria-label','Choose a category');
     moods.innerHTML = CATS.map(c => '<a href="./?cat=' + c.id + '">' + ico(c.icon) + '<span>' + esc(c.name.replace('Hyper-Casual','Quick play')) + '</span></a>').join('');
     frag.appendChild(moods);
@@ -433,6 +452,13 @@ function home() {
     else if (v === 'iphone') {
       const l = iphoneList(); frag.appendChild(phead({ icon: 'phone', title: 'Plays on iPhone', desc: 'Checked on an iPhone-sized touch screen: loads cleanly, fits the screen, starts with a tap and has touch controls. Tip: Share, then Add to Home Screen, to keep the arcade one tap away.', count: l.length }));
       frag.appendChild(gridOf(l));
+    }
+    else if (v === 'offline') {
+      const l = sortList(CATALOG.filter(g => savedIds().has(g.id)), 'featured');
+      const bytes = [...savedIds()].reduce((n, id) => { try { return n + (JSON.parse(localStorage.getItem(SAVED_PREFIX + id) || '{}').bytes || 0); } catch (e) { return n; } }, 0);
+      const howBig = bytes ? ' · ' + (bytes < 1048576 ? Math.max(1, Math.round(bytes / 1024)) + ' KB' : (bytes / 1048576).toFixed(bytes < 10 * 1048576 ? 1 : 0) + ' MB') + ' on this device' : '';
+      frag.appendChild(phead({ icon: 'download', title: 'Saved offline', desc: 'Downloaded and checked on this device' + howBig + '. Open any game page and tap Save offline to add another.', count: l.length }));
+      frag.appendChild(l.length ? gridOf(l) : emptyBox('download', 'Nothing saved yet', 'Open a game and tap Save offline. The button only says Saved offline after every file is on the device.', '<a class="chip on" href="./?view=iphone">' + ico('phone') + 'Browse phone-ready games</a>'));
     }
     else if (v === 'recent') {
       const l = recentList(); frag.appendChild(phead({ icon: 'clock', title: 'Recently played', desc: 'Pick up where you left off. This list lives on this device only.', count: l.length }));
@@ -750,4 +776,151 @@ function suggest() {
 
 shellInit(); home(); play();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+
+/* iPhone first visit: say once that this thing installs. Safari has no
+   beforeinstallprompt, so the only honest prompt is a line pointing at the
+   three-step page. Dismissal is remembered; installed launches never see it. */
+(function () {
+  try {
+    var ua = navigator.userAgent;
+    var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var standalone = false;
+    try { standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
+    if (!ios || standalone) return;
+    if (/\/(play|install)\.html$/.test(location.pathname)) return;
+    if (localStorage.getItem('ca_install_tip') === '1') return;
+    function show() {
+      if (document.querySelector('.install-tip')) return;
+      var el = document.createElement('div');
+      el.className = 'install-tip';
+      el.setAttribute('role', 'note');
+      el.innerHTML = '<span class="it-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5M5 20h14"/></svg></span>' +
+        '<span class="it-tx"><b>Keep the arcade one tap away</b>Add it to your Home Screen — it opens full screen.</span>' +
+        '<a class="it-go" href="install.html">Show me</a>' +
+        '<button class="it-x" type="button" aria-label="Not now">&times;</button>';
+      document.body.appendChild(el);
+      el.querySelector('.it-x').addEventListener('click', function () {
+        try { localStorage.setItem('ca_install_tip', '1'); } catch (e) {}
+        el.remove();
+      });
+      el.querySelector('.it-go').addEventListener('click', function () {
+        try { localStorage.setItem('ca_install_tip', '1'); } catch (e) {}
+      });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show);
+    else show();
+  } catch (e) {}
+})();
+
+/* Save this game for offline. The manifest lists every runtime file for the
+   local cabinets; this fetches them into a cache the service worker already
+   answers from, then verifies the copy is complete and says so. Games hosted
+   on the sibling sites have no manifest entry and keep the button hidden. */
+(function () {
+  var btn = document.getElementById('saveoff');
+  if (!btn) return;
+  var id = new URLSearchParams(location.search).get('g');
+  if (!id) return;
+  var CACHE = 'ca-games-v1';           // not "arcade-*", so a shell update never deletes it
+  var KEY = 'ca_saved_';
+  var entry = null, busy = false;
+  var lbl = btn.querySelector('.lbl');
+  function size(n) {
+    if (!n) return '';
+    return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(n < 10 * 1048576 ? 1 : 0) + ' MB';
+  }
+
+  function href(f) { return new URL(f, document.baseURI).href; }
+  function read() { try { return JSON.parse(localStorage.getItem(KEY + id) || 'null'); } catch (e) { return null; } }
+  function write(v) { try { v ? localStorage.setItem(KEY + id, JSON.stringify(v)) : localStorage.removeItem(KEY + id); } catch (e) {} }
+  function label(text, cls) {
+    lbl.textContent = text;
+    btn.classList.toggle('saved', cls === 'saved');
+    btn.classList.toggle('saving', cls === 'saving');
+    btn.setAttribute('aria-pressed', cls === 'saved' ? 'true' : 'false');
+  }
+
+  function missing(list) {
+    return caches.open(CACHE).then(function (c) {
+      return list.reduce(function (p, f) {
+        return p.then(function (acc) { return c.match(href(f)).then(function (hit) { if (!hit) acc.push(f); return acc; }); });
+      }, Promise.resolve([]));
+    });
+  }
+
+  function stale(r) { return !!(r && entry && entry.stamp && r.stamp && r.stamp !== entry.stamp); }
+  function refresh() {
+    return fetch('assets/offline-manifest.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (m) {
+        entry = m && m.games ? m.games[id] : null;
+        if (!entry) return;
+        btn.hidden = false;
+        var r = read();
+        if (!r) { label('Save ' + size(entry.bytes)); btn.title = 'Download this game (' + size(entry.bytes) + ') so it plays without signal'; return; }
+        return missing(entry.files).then(function (miss) {
+          if (stale(r)) { label('Update offline copy'); btn.title = 'This game changed since you saved it — tap to download the new version'; }
+          else if (!miss.length) { label('Saved offline', 'saved'); btn.title = 'Saved on this device (' + size(entry.bytes) + ') — tap to remove'; }
+          else { label('Save again'); btn.title = 'The saved copy was cleared; save it again'; }
+        }).catch(function () { label('Save offline'); });
+      })
+      .catch(function () {});
+  }
+
+  function save(force) {
+    var total = entry.files.length, done = 0, bytes = 0;
+    btn.disabled = true; btn.classList.add('saving');
+    label('Saving 0/' + total, 'saving');
+    return caches.open(CACHE).then(function (c) {
+      return entry.files.reduce(function (p, f) {
+        return p.then(function () {
+          var u = href(f);
+          return (force ? Promise.resolve(null) : c.match(u)).then(function (hit) {
+            if (hit) { done++; return; }
+            return fetch(u, { cache: 'no-store' }).then(function (res) {
+              if (!res.ok) throw new Error(res.status + ' ' + f);
+              bytes += +(res.headers.get('content-length') || 0);
+              return c.put(u, res);
+            }).then(function () {
+              done++;
+              if (done % 3 === 0 || done === total) label('Saving ' + done + '/' + total, 'saving');
+            });
+          });
+        });
+      }, Promise.resolve());
+    }).then(function () {
+      return missing(entry.files);
+    }).then(function (miss) {
+      if (miss.length) throw new Error(miss.length + ' files did not cache');
+      write({ bytes: bytes || entry.bytes, files: total, at: Date.now(), stamp: entry.stamp });
+      label('Saved offline', 'saved');
+      btn.title = 'Saved on this device (' + size(entry.bytes) + ') — tap to remove';
+    }).catch(function () {
+      label('Save failed — retry');
+      btn.title = 'Could not finish the download. Tap to try again.';
+    }).then(function () {
+      btn.disabled = false; btn.classList.remove('saving');
+    });
+  }
+
+  function remove() {
+    return caches.open(CACHE).then(function (c) {
+      return Promise.all(entry.files.map(function (f) { return c.delete(href(f)); }));
+    }).then(function () {
+      write(null);
+      label('Save offline');
+      btn.title = 'Download this game so it plays without signal';
+    });
+  }
+
+  btn.addEventListener('click', function () {
+    if (busy || !entry) return;
+    busy = true;
+    var r = read();
+    var p = (r && !stale(r)) ? remove() : save(!!r);
+    p.then(function () { busy = false; });
+  });
+
+  refresh();
 })();

@@ -15,6 +15,9 @@ export class Labels {
     if (o.html !== it.last) { it.el.innerHTML = o.html; it.last = o.html; }
     it.el.className = 'wl ' + (o.cls || '');
     if (o.label) it.el.setAttribute('aria-label', o.label);
+    // A bubble that projects past the edge of a phone screen has to be pulled
+    // back inside it, or half the name sits off-screen. Measure once per html.
+    it.w = it.el.offsetWidth || 0;
     it.hide = false;
     return it;
   }
@@ -29,7 +32,10 @@ export class Labels {
       const vis = this.v.z < 1 && x > -40 && x < W + 40 && y > -40 && y < H + 40;
       if (!vis) { it.el.style.display = 'none'; continue; }
       it.el.style.display = '';
-      it.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
+      // Keep the whole bubble on screen: titles and pennants sit near the edges.
+      const bw = it.w || 96, m = 6;
+      const cx = bw >= W - 2 * m ? W / 2 : Math.min(Math.max(x, bw / 2 + m), W - bw / 2 - m);
+      it.el.style.transform = `translate(${cx.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
     }
   }
   clear() { for (const it of this.items.values()) it.el.remove(); this.items.clear(); }

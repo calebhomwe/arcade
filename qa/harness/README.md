@@ -33,3 +33,19 @@ curve and its docs table, XP for play time and rounds, cheat blocking, the strea
 badges, cosmetics, export/import (code and JSON, hostile input), pace with simulated children, and storage that fails. Then it
 opens the real portal with a game and checks the whole path (SDK heartbeat, score, award, badge, cheat code, toasts, profile sheet,
 Trophy room, reduced motion). `LOGIC_ONLY=1` skips the browser part; `ENGINE=webkit` runs it in Safari's engine.
+
+## WebKit screenshots of WebGL are not trustworthy on this host
+
+Measured 2026-12-01 on Windows: Playwright's WebKit sometimes captures a WebGL canvas as one flat colour. The same page, same
+build, renders correctly in a manual Playwright run and in Chromium; repeated captures of the same game alternate between a
+rendered frame and a blank one. It is a headless-compositor artefact, not a game defect. What was ruled out: the audio stub, the
+external-route handler, `response.body()` draining, the SDK polling loop, locator taps, a screenshot before the tap, a 3.5 s
+settle, and one browser per game.
+
+Consequences:
+- **Verdicts stay valid.** Loading, page errors, overflow, tap-to-start, touch and download size are real observations.
+- **Do not judge a 3D cabinet from the JPEG alone.** Cross-check a suspect frame with `probe.mjs` (a second run usually renders)
+  or Chromium, and look at the same game live.
+- `probe.mjs <path> <outdir> [seconds] [--tap=selector]` (`PROBE_ROOT=...` to serve another repo) reports page errors, failed
+  requests, overflow and clipped `#ui` elements, and writes before/after shots.
+

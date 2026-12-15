@@ -181,7 +181,10 @@
         const soundCache = {};
         function initAudio() {
             if (audioCtx) return;
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const AC = window.AudioContext || window.webkitAudioContext;
+            // Some iOS power modes and embedded browsers withhold Web Audio. That must not stop the game.
+            if (!AC) return;
+            try { audioCtx = new AC(); } catch (e) { audioCtx = null; return; }
             const bufferSize = audioCtx.sampleRate * 0.5;
             const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
             const data = buffer.getChannelData(0);

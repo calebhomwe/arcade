@@ -41,7 +41,10 @@ async function routeExternal(ctx) {
   await ctx.route(/^https:\/\/calebhomwe\.github\.io\/([^/]+)\/(.*)$/, async route => {
     const m = route.request().url().match(/^https:\/\/calebhomwe\.github\.io\/([^/]+)\/(.*)$/);
     const dir = m[1] === 'arcade' ? root : path.join(extRoot, m[1]);
-    const p = fss.existsSync(dir) ? fileFor(dir, '/' + m[2]) : null;
+    // No sibling checkout: let the real GitHub Pages request through, so a
+    // clone of this repo alone can still audit the external cabinets.
+    if (!fss.existsSync(dir)) return route.continue();
+    const p = fileFor(dir, '/' + m[2]);
     if (!p) return route.fulfill({ status: 404, body: 'not found' });
     route.fulfill({ status: 200, body: await fs.readFile(p), headers: { 'content-type': TYPES[path.extname(p).toLowerCase()] || 'application/octet-stream' } });
   });
@@ -124,8 +127,15 @@ async function checkGame(g, browser, landscape) {
     // A landscape game asks a phone held upright to turn: test it the way a player would, sideways.
     if (!landscape && await page.locator('#arcade-sdk-rotate').isVisible().catch(() => false)) { await ctx.close().catch(() => {}); return checkGame(g, browser, true); }
     const scenes = () => page.evaluate(() => window.ArcadeSDK ? ArcadeSDK.debug().events.filter(e => e.name === 'scene').map(e => e.data && e.data.scene) : []).catch(() => []);
-    r.overflow = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body ? document.body.scrollWidth : 0) - innerWidth).catch(() => null);
-    await fs.writeFile(path.join(out, 'shots', g.id + '-1-title.jpg'), await page.screenshot({ type: 'jpeg', quality: 60, timeout: 20000 }).catch(() => Buffer.alloc(0)));
+    // Only the document scrolls; body.scrollWidth counts the pre-transform
+    // layout box of a stage that scales itself to fit, which reads as a false
+    // 30 px overflow on a 420 px stage scaled to 390.
+    const ovf = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth).catch(() => null);
+    r.overflow = await ovf();
+    // Playwright's WebKit poisons a page's WebGL compositor the moment it takes
+    // a screenshot: every later canvas frame captures as one flat colour. So in
+    // WebKit the title shot is taken AFTER the play shot, on a fresh load.
+    if (ENGINE !== 'webkit') await fs.writeFile(path.join(out, 'shots', g.id + '-1-title.jpg'), await page.screenshot({ type: 'jpeg', quality: 60, timeout: 20000 }).catch(() => Buffer.alloc(0)));
     // Tap to start: the declared start button if it is a selector, else the middle of the screen.
     const vp = page.viewportSize();
     const start = meta.start || '';
@@ -164,8 +174,17 @@ async function checkGame(g, browser, landscape) {
     r.tapped = tapped;
     r.playAfterTap = after.includes('play');
     r.scenes = after.slice(-4);
+    // Let the first level build before judging the frame: several games show an
+    // empty world for a beat after scene=play, which is not a broken render.
+    if (r.playAfterTap) await wait(2500);
     await fs.writeFile(path.join(out, 'shots', g.id + '-2-play.jpg'), await page.screenshot({ type: 'jpeg', quality: 60, timeout: 20000 }).catch(() => Buffer.alloc(0)));
-    r.overflowPlay = await page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body ? document.body.scrollWidth : 0) - innerWidth).catch(() => null);
+    r.overflowPlay = await ovf();
+    if (ENGINE === 'webkit') {
+      // Fresh load, same game, for the title frame (the shot above would be poisoned).
+      await page.goto(urlFor(g), { waitUntil: 'load', timeout: heavy(g) ? 180000 : 45000 }).catch(() => {});
+      await wait(900);
+      await fs.writeFile(path.join(out, 'shots', g.id + '-1-title.jpg'), await page.screenshot({ type: 'jpeg', quality: 60, timeout: 20000 }).catch(() => Buffer.alloc(0)));
+    }
   }
   await ctx.close().catch(() => {});
   // Verdict
@@ -191,9 +210,15 @@ const ids = process.env.GAME_IDS ? process.env.GAME_IDS.split(',') : null;
 const games = Object.entries(META.games).map(([id, v]) => ({ id, ...v })).filter(g => !g.frozen && (!ids || ids.includes(g.id)));
 const results = []; let next = 0;
 const worker = async () => {
-  let browser = await launch();
+  // WebKit's headless GPU process leaks a WebGL context per page: after the
+  // first 3D game, later canvases composite as a flat colour and every
+  // screenshot is a false blank. A fresh browser per game costs ~1 s and makes
+  // the visual evidence trustworthy. Chromium is fine with one browser.
+  const perGame = ENGINE === 'webkit';
+  let browser = perGame ? null : await launch();
   while (next < games.length) {
     const g = games[next++];
+    if (perGame) browser = await launch();
     let r;
     try {
       r = await checkGame(g, browser);
@@ -201,10 +226,11 @@ const worker = async () => {
       if ((r.errors || []).some(e => /Page crashed|Target (page, context or browser )?has been closed/.test(e))) { await browser.close().catch(() => {}); browser = await launch(); r = await checkGame(g, browser); r.retried = true; }
     }
     catch (e) { await browser.close().catch(() => {}); browser = await launch(); r = { id: g.id, title: g.title, verdict: 'NO', problems: ['check crashed: ' + e.message.slice(0, 100)] }; }
+    if (perGame) { await browser.close().catch(() => {}); browser = null; }
     results.push(r);
     console.log(r.verdict.padEnd(6), g.id.padEnd(28), (r.problems || []).join('; '));
   }
-  await browser.close().catch(() => {});
+  if (browser) await browser.close().catch(() => {});
 };
 await Promise.all(Array.from({ length: +(process.env.WORKERS || 3) }, worker));
 server.close();
