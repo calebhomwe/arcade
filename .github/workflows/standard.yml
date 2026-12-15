@@ -33,7 +33,7 @@ env:
 jobs:
   sdk:
     # Unit tests for assets/arcade-sdk.js: timers, clocks and pause keys. Fails the check on any failure.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -43,7 +43,7 @@ jobs:
       - run: cd qa/harness && npx playwright install --with-deps chromium
       - run: node qa/harness/sdk-test.mjs
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     strategy:
       fail-fast: false

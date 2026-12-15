@@ -52,8 +52,10 @@
   #grown{display:none;left:50%;top:50%;transform:translate(-50%,-50%);width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;padding:16px 18px;box-sizing:border-box;color:var(--kl-ink)}
   #grown.show{display:block}
   /* DOM progression strip: keep level, stars, maps and the daily goal readable over the canvas */
-  #qtprog{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:9;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;
-    font:700 13px Fredoka,system-ui,sans-serif;pointer-events:none;max-width:calc(100vw - 16px)}
+  #qtprog{position:fixed;top:6px;left:0;right:0;padding:0 8px;box-sizing:border-box;z-index:9;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;
+    font:700 13px Fredoka,system-ui,sans-serif;pointer-events:none}   /* left/right 0, not left:50%: that halved its width, so it wrapped onto the logo */
+  @media (max-height:480px){#qtprog{top:3px;gap:4px;font-size:11px}#qtprog span{padding:1px 8px}}
+  @media (max-height:480px) and (max-width:720px){#qtprog{gap:3px;font-size:10px}#qtprog span{padding:1px 6px}}
   #qtprog span{background:rgba(24,14,8,.82);border:1px solid rgba(230,200,140,.45);border-radius:14px;padding:3px 10px;color:#ffe7a0;white-space:nowrap}
   #grown h2{margin:0 0 4px;color:#a03a10;font-size:22px}
   .lk-p{margin:6px 0;color:var(--kl-ink2);font-size:14px;font-weight:700}
@@ -85,19 +87,19 @@
    ═══════════════════════════════════════════════════════════════════════ */
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 let W=1100;const H=640;   /* the view is 640 tall and as wide as the screen allows (1100..1400), so a phone held sideways is filled */
-let SCALE=1,TMIN=14;
+let SCALE=1,TMIN=14,CSSS=1,STRIPB=0;   /* CSSS: css px per canvas unit; STRIPB: bottom of the DOM progress strip in canvas units */
 const TAU=Math.PI*2;
 function fit(){
   const ar=innerWidth/Math.max(1,innerHeight);
   W=Math.round(clamp(H*ar,1100,1400));
-  const s=Math.min(innerWidth/W,innerHeight/H);
+  const s=Math.min(innerWidth/W,innerHeight/H);CSSS=s||1;
   let d=Math.min(devicePixelRatio||1,2);
   /* never ask a huge screen for a huge backing store: cap it at about 2.7 million pixels */
   const px=W*s*d*(H*s*d);if(px>2.7e6)d*=Math.sqrt(2.7e6/px);
   cv.style.width=Math.round(W*s)+'px';cv.style.height=Math.round(H*s)+'px';
   const bw=Math.round(W*s*d),bh=Math.round(H*s*d);
   if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh;}
-  SCALE=bw/W;
+  SCALE=bw/W;measureStrip();
   TMIN=Math.min(30,Math.ceil(14/Math.max(.3,s)));   /* no text smaller than 14 CSS px, whatever the phone's scale */
   if(typeof KL!=='undefined')KL.dpr(SCALE);
   if(typeof resetSprites==='function')resetSprites();
@@ -732,6 +734,15 @@ function meta(){
 /* the drawing code reads a cached copy, so a frame never touches localStorage */
 const mc=()=>_mc||(_mc=meta());
 const totalStars=m=>Object.values((m||meta()).best).reduce((a,b)=>a+(+b||0),0);
+/* where the DOM progress strip ends, in canvas units, so the title can start below it */
+function measureStrip(){
+  const el=document.getElementById('qtprog'),c=document.getElementById('cv')||cv;
+  if(!el||!c){STRIPB=0;return;}
+  const r=el.getBoundingClientRect(),cr=c.getBoundingClientRect();
+  STRIPB=r.height?Math.max(0,(r.bottom-cr.top)/(CSSS||1)):0;
+}
+/* one fingertip (44 css px) in canvas units: on a phone held sideways the 640-tall view is shrunk, so a "58 px" button is only ~35 css px */
+const touchH=()=>Math.ceil(44/(CSSS||1));
 /* DOM progression strip: repainted only when its text changes */
 function paintProg(){
   const el=document.getElementById('qtprog');if(!el)return;
@@ -739,7 +750,7 @@ function paintProg(){
   const open=MAPS.filter((_,i)=>totalStars(m)>=UNLOCK[i]).length;
   const txt='Keep level '+Math.floor(totalStars(m)/3)+' of 5|⭐ '+(m.stars||0)+' stars|🗺️ '+open+' of '+MAPS.length+' maps unlocked|Daily goal '+Math.min(m.daily.n,DAILY_GOAL)+'/'+DAILY_GOAL+(m.daily.got?' 🎁':'')+'|🃏 Golem cards '+(m.cards?m.cards.length:0)+' of '+CARDS.length+'|🔥 Streak '+m.streak.n+' day'+(m.streak.n===1?'':'s');
   if(el.dataset.t===txt)return;el.dataset.t=txt;
-  el.innerHTML=txt.split('|').map(s=>'<span>'+s+'</span>').join('');
+  el.innerHTML=txt.split('|').map(s=>'<span>'+s+'</span>').join('');measureStrip();
 }
 
 /* ═══════════ layout and maps ═══════════ */
@@ -1554,7 +1565,8 @@ function para(s,x,y,maxW,px,minPx,maxLines,col,align,mode){
   lines.forEach((l,i)=>T(l,x,y0+i*lh,f,col,align||'center',700,mode));
   return f;
 }
-function hit(x,y,w,h,fn,id){hits.push({x:x,y:y,w:w,h:h,fn:fn,id:id||''});}
+let HOY=0;   /* vertical shift applied to the title screen, so its tap zones follow what is drawn */
+function hit(x,y,w,h,fn,id){hits.push({x:x,y:y+HOY,w:w,h:h,fn:fn,id:id||''});}
 const panelC=(kind,x,y,w,h,o)=>KL.drawPanel(ctx,kind,x,y,Math.ceil(w/8)*8,Math.ceil(h/8)*8,o);
 function btn(id,x,y,w,h,tone,label,fn,size,dim){
   hit(x,y,w,h+5,fn,id);const pressed=pressId===id&&G.time-pressT<.14;
@@ -1873,6 +1885,14 @@ function mapCard(i,x,y,w,h){
 function drawMenu(){
   const m=mc();
   menuBackdrop();
+  /* touch size: buttons grow to a 44 css px fingertip, and the title starts below the DOM progress strip */
+  const oy=Math.min(56,Math.max(0,Math.ceil(STRIPB+4)-10));
+  const lay=T=>{const bg=T>58,mh=Math.max(64,T),bh=Math.max(52,T),hh=Math.max(58,T),modeY=bg?106:112,bandY=modeY+mh+(bg?6:10),mapY=bandY+bh+(bg?8:12),noteY=mapY+128+(bg?4:6),goY=bg?noteY+40:430,goH=bg?74:84,howY=goY+goH+(bg?8:14);
+    return{mh,bh,hh,modeY,bandY,mapY,noteY,goY,goH,howY,sideY:bg?goY-4:432,end:howY+hh};};
+  let TH=clamp(touchH(),44,80),L=lay(TH);
+  while(TH>44&&L.end+oy>H-6){TH-=2;L=lay(TH);}   /* a wrapped strip leaves less room: shrink the buttons toward their old size rather than push them off the screen */
+  const {mh,bh,hh,modeY,bandY,mapY,noteY,goY,goH,howY,sideY}=L;
+  ctx.save();ctx.translate(0,oy);HOY=oy;
   /* title sign */
   const sw=Math.min(W-520,600),sx=W/2-sw/2;
   panelC('wood',sx,10,sw,84,{r:20,gold:true});
@@ -1885,35 +1905,36 @@ function drawMenu(){
   chip(12,62,190,44);T('Streak '+m.streak.n+' day'+(m.streak.n===1?'':'s'),107,85,20,GOLDT,'center',700);
   /* mode */
   const mw=250,mx=W/2-mw-8;
-  [['math','Maths'],['spell','Spelling']].forEach((o,i)=>btn('mode_'+o[0],mx+i*(mw+16),112,mw,64,G.mode===o[0]?'gold':'cream',o[1],()=>{G.mode=o[0];kitSfx('button',{volume:.4});},32));
+  [['math','Maths'],['spell','Spelling']].forEach((o,i)=>btn('mode_'+o[0],mx+i*(mw+16),modeY,mw,mh,G.mode===o[0]?'gold':'cream',o[1],()=>{G.mode=o[0];kitSfx('button',{volume:.4});},32));
   /* age band */
   const cur=LK.bandIndex(),bw=196,bx0=W/2-(bw*3+16)/2;
-  LK.BANDS.forEach((b,i)=>btn('band'+i,bx0+i*(bw+8),186,bw,52,i===cur?'gold':'wood',b.label,()=>{LK.setBand(b.id);kitSfx('button',{volume:.4});},22));
+  LK.BANDS.forEach((b,i)=>btn('band'+i,bx0+i*(bw+8),bandY,bw,bh,i===cur?'gold':'wood',b.label,()=>{LK.setBand(b.id);kitSfx('button',{volume:.4});},22));
   /* maps */
   const cw=Math.min(206,(W-60-4*12)/5),mx0=W/2-(cw*5+48)/2;
-  for(let i=0;i<MAPS.length;i++)mapCard(i,mx0+i*(cw+12),250,cw,128);
-  if(G.menuNoteT>0&&G.menuNote){panelC('parch',W/2-300,384,600,40,{r:14,shadow:false});T(G.menuNote,W/2,404,fitPx(G.menuNote,570,22,15),'#a03a10','center',700,'engrave');}
+  for(let i=0;i<MAPS.length;i++)mapCard(i,mx0+i*(cw+12),mapY,cw,128);
+  if(G.menuNoteT>0&&G.menuNote){panelC('parch',W/2-300,noteY,600,40,{r:14,shadow:false});T(G.menuNote,W/2,noteY+20,fitPx(G.menuNote,570,22,15),'#a03a10','center',700,'engrave');}
   /* start */
   const unlockedSel=totalStars(m)>=UNLOCK[G.menuMap];
-  btn('go',W/2-190,430,380,84,'green','Defend the castle!',()=>{AU.init();if(unlockedSel){G.map=G.menuMap;startGame(G.mode,G.menuMap);}else{G.menuNote='Pick an open map first.';G.menuNoteT=2.5;}},34);
+  btn('go',W/2-190,goY,380,goH,'green','Defend the castle!',()=>{AU.init();if(unlockedSel){G.map=G.menuMap;startGame(G.mode,G.menuMap);}else{G.menuNote='Pick an open map first.';G.menuNoteT=2.5;}},34);
   /* daily goal and cards */
   const sideW=Math.min(268,W/2-190-30);
-  panelC('parch',18,432,sideW,100,{r:16,gold:true});
-  T('Daily goal',18+sideW/2,456,24,'#a03a10','center',700,'engrave');
-  const dk=clamp(m.daily.n/DAILY_GOAL,0,1);ctx.fillStyle='rgba(110,70,26,.32)';KL.rp(ctx,32,472,sideW-28,18,9);ctx.fill();
-  if(dk>0){ctx.fillStyle=m.daily.got?'#e8b02a':'#6cc060';KL.rp(ctx,32,472,Math.max(18,(sideW-28)*dk),18,9);ctx.fill();}
-  T(Math.min(DAILY_GOAL,m.daily.n)+' / '+DAILY_GOAL+(m.daily.got?'  done':''),18+sideW/2,512,22,INK,'center',700,'engrave');
+  panelC('parch',18,sideY,sideW,100,{r:16,gold:true});
+  T('Daily goal',18+sideW/2,sideY+24,24,'#a03a10','center',700,'engrave');
+  const dk=clamp(m.daily.n/DAILY_GOAL,0,1);ctx.fillStyle='rgba(110,70,26,.32)';KL.rp(ctx,32,sideY+40,sideW-28,18,9);ctx.fill();
+  if(dk>0){ctx.fillStyle=m.daily.got?'#e8b02a':'#6cc060';KL.rp(ctx,32,sideY+40,Math.max(18,(sideW-28)*dk),18,9);ctx.fill();}
+  T(Math.min(DAILY_GOAL,m.daily.n)+' / '+DAILY_GOAL+(m.daily.got?'  done':''),18+sideW/2,sideY+80,22,INK,'center',700,'engrave');
   const rx=W-18-sideW;
-  hit(rx,432,sideW,100,()=>{G.phase='cards';kitSfx('button',{volume:.4});},'cardsCard');
-  panelC('parch',rx,432,sideW,100,{r:16,gold:true});
-  T('Golem cards',rx+sideW/2,456,24,'#a03a10','center',700,'engrave');
-  T(m.cards.length+' / '+CARDS.length+' collected',rx+sideW/2,486,22,INK,'center',700,'engrave');
-  T('Tap to see them',rx+sideW/2,514,18,INK2,'center',700,'engrave');
+  hit(rx,sideY,sideW,100,()=>{G.phase='cards';kitSfx('button',{volume:.4});},'cardsCard');
+  panelC('parch',rx,sideY,sideW,100,{r:16,gold:true});
+  T('Golem cards',rx+sideW/2,sideY+24,24,'#a03a10','center',700,'engrave');
+  T(m.cards.length+' / '+CARDS.length+' collected',rx+sideW/2,sideY+54,22,INK,'center',700,'engrave');
+  T('Tap to see them',rx+sideW/2,sideY+82,18,INK2,'center',700,'engrave');
   /* helpers */
   const hw=226,hx=W/2-hw-8;
-  btn('how',hx,528,hw,58,'wood','How to play',()=>{coachStart();},24);
-  btn('grown',hx+hw+16,528,hw,58,'wood','For grown-ups',()=>{openGrown();},24);
+  btn('how',hx,howY,hw,hh,'wood','How to play',()=>{coachStart();},24);
+  btn('grown',hx+hw+16,howY,hw,hh,'wood','For grown-ups',()=>{openGrown();},24);
   if(!touchUI)T('Keys: Enter start, 1 or 2 mode, M map, B age',W/2,606,18,'#f3e8c8','center',600);
+  ctx.restore();HOY=0;
 }
 function drawCards(){
   const m=mc();menuBackdrop();ctx.fillStyle='rgba(8,4,16,.42)';ctx.fillRect(0,0,W,H);
@@ -1990,8 +2011,18 @@ function drawEnd(){
 function drawGrid(){}   /* the map has no grid: pads and roads only */
 
 /* one frame */
+let stripHidden=false;
+/* the DOM progress strip sits on top of the canvas; during a run it would hide the Wave / HP / gold HUD, so it only shows off the battlefield */
+function syncStrip(){
+  const hide=G.phase==='playing'||G.phase==='shop';
+  if(hide===stripHidden)return;
+  stripHidden=hide;
+  const el=document.getElementById('qtprog');if(el)el.style.display=hide?'none':'';
+  measureStrip();
+}
 function draw(){
   hits=[];
+  syncStrip();
   ctx.setTransform(SCALE,0,0,SCALE,0,0);
   if(G.phase==='menu'){drawMenu();return;}
   if(G.phase==='cards'){drawCards();return;}

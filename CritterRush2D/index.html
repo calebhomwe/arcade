@@ -12,6 +12,15 @@
   #ui { position:fixed; inset:0; pointer-events:none; overflow:hidden; }
   .screen { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
             background:rgba(20,40,70,0.45); backdrop-filter:blur(3px); pointer-events:auto; text-align:center; }
+  /* Short phones (iPhone SE class): the title/results card is taller than the screen. Let it scroll instead of
+     clipping the RACE button off the bottom, keep it centred when it fits, and pin RACE on touch screens. */
+  .screen { overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; justify-content:flex-start; }
+  .screen > :first-child { margin-top:auto; }
+  .screen > :last-child { margin-bottom:auto; }
+  .screen > * { flex-shrink:0; }
+  @media (pointer:coarse) {
+    #title #play, #results #restart { position:sticky; bottom:calc(12px + env(safe-area-inset-bottom,0px)); z-index:5; }
+  }
   h1.logo { font-size:clamp(40px,9vw,110px); color:#ffd23e; letter-spacing:3px; transform:rotate(-3deg);
             -webkit-text-stroke:4px #3a2a12; text-shadow:0 8px 0 #e07b00, 0 12px 14px rgba(0,0,0,.35); margin-bottom:6px; }
   .tag { color:#fff; font-size:clamp(14px,2.4vw,22px); -webkit-text-stroke:1px #24406a; margin-bottom:18px; letter-spacing:1px; }
