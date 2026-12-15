@@ -1,56 +1,65 @@
-# Mobile offline release
+# Mobile offline play
 
-The existing 112-game catalogue and game URLs stay intact. The new `offline.html` page offers explicit downloads for the **99 entries already marked for phone play**: 31 local cabinets, 37 Pocket Arcade games, 25 Neon games and six Playables. This eligibility flag is inherited metadata, not a new physical-device certification. Thirteen desktop/engine or separately maintained builds retain their existing launch links and an explicit limitation. Nistar, Chef Chloe and the owner's Kingdom Defense/Summit Line gameplay code are not edited. Nistar’s existing worker receives only a cache-cleanup isolation hook: its old activation deleted every cache on the shared origin, including other installed games. Legacy `hg-*` caches are preserved; cleanup can only remove explicitly `nistar-*` names. A separate regression executes that real legacy worker and verifies the other applications’ caches survive activation.
+A player can save any phone-ready game and play it with no signal. Every game page has one **Save offline** button.
+It works for the arcade's own cabinets and for the games hosted on the sibling sites (Pocket Arcade, Neon and
+Playables). 102 of the 113 catalogue entries can be saved. The other 11 are Godot or Unity exports and separately
+maintained builds, which keep their normal launch links.
 
-## Install path after deployment
+## How a player uses it
 
-Open the existing [Caleb's Arcade](https://calebhomwe.github.io/arcade/) HTTPS site and choose **Offline games** (mobile category chips or desktop sidebar).
+1. Install the arcade on the phone: open https://calebhomwe.github.io/arcade/install.html and follow its steps for
+   Safari on iPhone or Chrome on Android.
+2. While online, open a game and tap **Save offline**. The button counts the files as they download and only says
+   **Saved offline** once every file is on the device.
+3. With no signal, open the installed arcade. Saved games show a **Saved** badge and appear on the **Saved offline**
+   shelf, and they start as usual.
 
-- **iPhone:** open in Safari, Share → Add to Home Screen; enable **Open as Web App** if offered. Open the installed icon online and use Offline games there.
-- **Android:** Chrome → ⋮ → Install and create shortcut → Install (older versions may show Add to home screen), or use the Install arcade button when offered. Open the installed icon online.
-- Download each desired game and wait for its **Ready offline** state. Close the app, enable airplane mode, reopen the installed icon, launch a downloaded game and check that progress survives a second close/reopen.
+When a saved game changes, its button says **Update offline copy**.
 
-Installing the icon prepares the catalogue; it does not download every game. Each game has an exact byte count and verifies its own complete package. Browser eviction or clearing site data can remove downloads; readiness checks detect missing files. Progress remains in the same storage keys on the same origin/game URLs. Use the existing profile backup before intentionally clearing site data.
+## How it works
 
-## Coordinated rollout
+All of this account's GitHub Pages sites share one origin, `https://calebhomwe.github.io`, so they share Cache
+Storage. Each site's service worker only controls its own path.
 
-Deploy the `arcade-hub`, `neon-game-arcade` (default `master`) and `playables` PRs first, then the `arcade` PR. Each sibling owns a root `sw.js`, `offline-manifest.js`, `offline-worker.js`, and a checked-in package map. The portal registers a sibling's worker only on the player's explicit download. GitHub Pages' project paths share `calebhomwe.github.io` as an origin, but each worker has its own path scope and cache namespace. No CORS/opaque CDN caching is relied upon.
+- **The arcade's own cabinets** (34): `assets/site.js` reads `assets/offline-manifest.json`, which
+  `tools/build_offline_manifests.py` builds. It downloads every file into the `ca-games-v1` cache and checks that each
+  one is present. The arcade worker (`sw.js`) answers from that cache offline. The cache name does not start with
+  `arcade-`, so a shell update never deletes it.
+- **Sibling-site games** (68: 37 Pocket Arcade, 25 Neon, 6 Playables): `offline-catalog.json` says which games each
+  sibling site packages and how big each package is. The same button registers that site's own worker
+  (`../<site>/sw.js`) and asks it to download the game with `OFFLINE_DOWNLOAD`. The worker fetches every file,
+  checks its size and SHA-256, and keeps it in that site's own caches. Offline, the arcade's `play.html` is served by
+  the arcade worker, and the game frame (`../<site>/...`) is served by the sibling worker. These downloads have no
+  remove action. They stay until the browser's site data for the arcade is cleared, and the button says so.
+- **Shared-origin rule**: no worker may delete another site's caches. `Nistar/sw.js` now evicts only `nistar-*`
+  caches. Before that, opening Nistar wiped every saved game. `qa/offline/legacy-workers.test.cjs` proves the fix.
 
-The siblings bundle an exact copy of the existing arcade SDK plus its 31 sound-kit files under `assets/offline-sdk/`. The 68 game-page edits only replace the remote-looking SDK URL with its local relative path; a byte-for-byte reconstruction of each original page verified that the gameplay body was unchanged. The SDK's storage keys and gameplay hooks remain identical. Sync this SDK snapshot deliberately when the canonical SDK changes.
+## Rollout order
 
-The worker downloads only manifest-listed same-origin assets and validates byte size and SHA-256. Shared files use immutable digest keys in one per-repository asset pool; a single metadata write commits each game. Incomplete downloads are retryable and never count as ready. Previous complete package versions remain usable through a shell update. Existing opportunistic `arcade-v14-prog3` downloads are an offline fallback during migration, without being counted as newly verified packages. Cache cleanup touches only its own obsolete shell caches; no worker accesses localStorage or IndexedDB. The user applies waiting updates after finishing open games. Audio supports full and partial byte-range requests for Safari seeking.
+Merge and deploy the sibling sites first: `arcade-hub`, `neon-game-arcade` (default branch `master`) and
+`playables`, each on branch `offline/mobile-downloads-20261028`. Then merge this one. Until a sibling site is
+deployed with its worker, saving one of its games fails with "Save failed — retry" and nothing else breaks.
 
-All 99 packages together contain about 99 MB of unique assets across the four scopes; individual downloads share those assets. The initial portal shell is approximately 6 MB, including covers and local fonts. Retained old releases can consume additional space. The separate Heaven's Grace PR supplies its complete approximately 33 MB rhythm-game package; it is not silently substituted for the existing Nistar build.
+## Keeping it up to date
 
-## Build and verify
-
-In each repository, after changing a shipped game or common asset:
+After a sibling site changes its offline packages, regenerate the catalogue, with the sibling repositories checked
+out beside this one or in a folder you name:
 
 ```sh
-python3 tools/build-mobile-offline.py
-python3 tools/build-mobile-offline.py --check
-node tools/check-mobile-offline.cjs
-node --test qa/offline/worker.test.cjs
-npm ci --prefix qa/offline
-cd qa/offline && npx playwright install --with-deps chromium webkit
-cd ../..
-NODE_PATH=./qa/offline/node_modules node tools/test-mobile-offline.cjs
+python3 tools/aggregate-mobile-offline.py --siblings ..
 ```
 
-With all four sibling checkouts beside each other, regenerate the portal's download sizes and eligibility snapshot, then its shell:
+CI (`.github/workflows/mobile-offline.yml`) runs the Nistar test and the PWA gate, and checks that
+`offline-catalog.json` lists exactly the catalogue's games.
+
+The full check saves one game from each source, shuts the server down and reopens each game cold:
 
 ```sh
-python3 tools/aggregate-mobile-offline.py
-python3 tools/build-mobile-offline.py
+PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs node qa/offline/saves-e2e.mjs <folder holding arcade, arcade-hub, neon-game-arcade and playables> qa/offline-results
 ```
 
-`GAME_IDS=high-nest,market-merge` narrows the browser test; `ENGINE=webkit` or `ENGINE=chromium` selects the engine. Each repository's CI checks all its listed offline packages. The browser harness installs and downloads online, closes the document, disables networking, launches a fresh game document with no HTTP-cache fallback (`no-store` server), performs source-authored start input and touch/keyboard actions, captures screenshots, and checks save values across reload. Reports explicitly label this **offline boot/input smoke**, not complete gameplay certification. Real media is not stubbed.
+## What has not been tested
 
-## Verification limits in this change
-
-- Eleven worker regression cases pass locally: complete/missing-file readiness, failed/stale/quota-limited installs, deferred activation and isolated cleanup, cold navigation and query variants, audio ranges, atomic game downloads, retry, shared-asset deduplication/eviction, and legacy-download migration.
-- All 99 package inventories pass local file/digest/size/entry checks. The existing portal PWA check passes with zero failures; its seven existing unreferenced cover-art files remain a report-only warning.
-- Local browser execution is blocked: the managed preview daemon/mailbox is unavailable. The new Heaven's Grace Chromium and WebKit Actions jobs completed with no runner assigned and no steps executed. That is **no browser result**, not a gameplay failure or pass. Consult actual workflow logs and artifacts before approving release; no billing/settings changes were attempted.
-- No physical iPhone or Android phone has been tested. Check standalone airplane-mode cold launch, audible audio/unlock, multi-touch/drag and hold behavior, GPU/context memory pressure, background/resume timing, Bluetooth latency, storage eviction, and save retention after a device restart. The large Godot/Unity exports and separately maintained builds need their own mobile work; they are not relabeled ready by this release.
-
-References: [Apple web-app installation](https://support.apple.com/guide/iphone/iphea86e5236/ios), [Chrome Android web apps](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid&hl=en).
+- No physical iPhone or Android phone has been tested. The end-to-end check runs in Chromium at phone size.
+- WebKit (Safari's engine) runs only in the sibling sites' CI, not in this end-to-end check.
+- Storage eviction under memory pressure, and audio unlock after a cold offline start.

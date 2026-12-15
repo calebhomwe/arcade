@@ -816,7 +816,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
 /* Save this game for offline. The manifest lists every runtime file for the
    local cabinets; this fetches them into a cache the service worker already
    answers from, then verifies the copy is complete and says so. Games hosted
-   on the sibling sites have no manifest entry and keep the button hidden. */
+   on the sibling sites are saved by that site's own worker (see sibling()). */
 (function () {
   var btn = document.getElementById('saveoff');
   if (!btn) return;
@@ -855,7 +855,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (m) {
         entry = m && m.games ? m.games[id] : null;
-        if (!entry) return;
+        if (!entry) return sibling();
         btn.hidden = false;
         var r = read();
         if (!r) { label('Save ' + size(entry.bytes)); btn.title = 'Download this game (' + size(entry.bytes) + ') so it plays without signal'; return; }
@@ -914,11 +914,117 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
     });
   }
 
+  /* A game from a sibling site (Pocket Arcade, Neon, Playables) is packaged by
+     that site's own service worker, which downloads every file, checks its size
+     and SHA-256 and keeps it in that site's own caches. offline-catalog.json says
+     which games it has and how big each one is. The worker answers OFFLINE_STATUS
+     and OFFLINE_DOWNLOAD; it has no removal, so a saved copy stays until the
+     browser's site data is cleared, and the button says so. */
+  var sib = null;
+  function sibScope() { return new URL('../' + sib.repo + '/', location.href).href; }
+  function sibScript() { return sibScope() + 'sw.js'; }
+  function talk(worker, msg, onProgress) {
+    return new Promise(function (resolve, reject) {
+      var ch = new MessageChannel(), timer;
+      function done(err, val) { clearTimeout(timer); ch.port1.close(); if (err) reject(err); else resolve(val); }
+      function arm() { clearTimeout(timer); timer = setTimeout(function () { done(new Error('timeout')); }, 120000); }
+      ch.port1.onmessage = function (e) {
+        var d = e.data || {};
+        arm();
+        if (d.type === 'OFFLINE_PROGRESS') { if (onProgress) onProgress(d); return; }
+        if (d.type === 'error') done(new Error(d.message || 'error')); else if (d.type === 'status') done(null, d);
+      };
+      arm();
+      worker.postMessage(msg, [ch.port2]);
+    });
+  }
+  function activated(reg) {
+    if (reg.active && !reg.installing) return Promise.resolve(reg);
+    var w = reg.installing || reg.waiting;
+    if (!w) return Promise.reject(new Error('no worker'));
+    return new Promise(function (resolve, reject) {
+      var t = setTimeout(function () { reject(new Error('timeout')); }, 120000);
+      w.addEventListener('statechange', function () {
+        if (w.state === 'activated') { clearTimeout(t); resolve(reg); }
+        else if (w.state === 'redundant') { clearTimeout(t); reject(new Error('redundant')); }
+      });
+    });
+  }
+  // Only look at an existing registration while browsing; register on a tap.
+  function sibReg(create) {
+    return navigator.serviceWorker.getRegistration(sibScope()).then(function (reg) {
+      if (reg && reg.active && reg.active.scriptURL === sibScript()) return reg;
+      if (!create) return null;
+      return navigator.serviceWorker.register(sibScript(), { scope: sibScope(), updateViaCache: 'none' }).then(activated);
+    });
+  }
+  function sibSaved(st) {
+    write({ bytes: sib.bytes, files: 0, at: Date.now(), stamp: st.revision || '' });
+    label('Saved offline', 'saved');
+    btn.title = 'Saved on this device (' + size(sib.bytes) + '). It stays until you clear this site\'s data in your browser.';
+  }
+  function sibShow() {
+    return sibReg(false).then(function (reg) {
+      if (!reg) { if (read()) write(null); return; }
+      if (reg.waiting) { label('Update offline copy'); btn.title = 'A newer version of this game is ready — tap to download it'; return; }
+      return talk(reg.active, { type: 'OFFLINE_STATUS', id: id }).then(function (st) {
+        if (st.ready) sibSaved(st);
+        else if (read()) { write(null); label('Save again'); btn.title = 'The saved copy was cleared; save it again'; }
+      });
+    }).catch(function () {});
+  }
+  function sibSave() {
+    btn.disabled = true;
+    label('Saving…', 'saving');
+    return sibReg(true).then(function (reg) {
+      if (!reg.waiting) return reg;
+      // A newer worker is waiting: let it take over, then download its version.
+      var w = reg.waiting;
+      return new Promise(function (resolve) {
+        w.addEventListener('statechange', function () { if (w.state === 'activated' || w.state === 'redundant') resolve(reg); });
+        w.postMessage({ type: 'SKIP_WAITING' });
+        setTimeout(function () { resolve(reg); }, 10000);
+      });
+    }).then(function (reg) {
+      return talk(reg.active, { type: 'OFFLINE_DOWNLOAD', id: id }, function (p) { label('Saving ' + p.completed + '/' + p.total, 'saving'); });
+    }).then(function (st) {
+      if (!st.ready) throw new Error('incomplete');
+      sibSaved(st);
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+    }).catch(function (e) {
+      label(/storage/i.test(e && e.message || '') ? 'Not enough space' : 'Save failed — retry');
+      btn.title = (e && /storage/i.test(e.message)) ? e.message : 'Could not finish the download. Tap to try again.';
+    }).then(function () {
+      btn.disabled = false; btn.classList.remove('saving');
+    });
+  }
+  function sibling() {
+    if (!('serviceWorker' in navigator) || !window.isSecureContext || !window.MessageChannel) return;
+    return fetch('offline-catalog.json', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (list) {
+        var g = (list || []).filter(function (x) { return x.id === id; })[0];
+        if (!g || !g.supported || g.repo === 'arcade' || !/^[a-z0-9-]+$/.test(g.repo)) return;
+        sib = { repo: g.repo, bytes: g.bytes };
+        btn.hidden = false;
+        label('Save ' + size(sib.bytes));
+        btn.title = 'Download this game (' + size(sib.bytes) + ') so it plays without signal';
+        return sibShow();
+      })
+      .catch(function () {});
+  }
+
   btn.addEventListener('click', function () {
-    if (busy || !entry) return;
+    if (busy || !(entry || sib)) return;
     busy = true;
-    var r = read();
-    var p = (r && !stale(r)) ? remove() : save(!!r);
+    var p;
+    if (sib) {
+      // Saved and current: nothing to remove here, so just re-check it.
+      p = btn.classList.contains('saved') ? sibShow() : sibSave();
+    } else {
+      var r = read();
+      p = (r && !stale(r)) ? remove() : save(!!r);
+    }
     p.then(function () { busy = false; });
   });
 
