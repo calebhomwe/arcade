@@ -25,7 +25,9 @@ await new Promise((res) => server.listen(0, '127.0.0.1', res));
 origin = 'http://127.0.0.1:' + server.address().port;
 const goOffline = () => new Promise((res) => { for (const s of sockets) s.destroy(); server.close(res); });
 
-const GAMES = (process.env.GAMES || 'math-miner,hub-flappy-flight,neon-neon-blast,pl-bridge-rush').split(',');
+// One game from each source by default: a local cabinet, Pocket Arcade, Neon and Playables.
+const GAMES = (process.env.GAMES || 'market-merge,hub-dino-dash,game-arcade-7,bridge-rush').split(',');
+const OFFLINE = JSON.parse(fs.readFileSync(path.join(STACK, 'arcade', 'offline-catalog.json'), 'utf8'));
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
 const errors = [];
@@ -75,3 +77,22 @@ try {
 } catch (e) { out.shelf = 'failed: ' + e.message.split('\n')[0]; }
 await browser.close();
 console.log(JSON.stringify(out, null, 1));
+
+// Fail on anything a player would notice: a save that did not finish, a game that did not open
+// offline or opened as another page, a missing shelf entry, or a page error.
+const failures = [];
+for (const id of GAMES) {
+  const g = OFFLINE.find((x) => x.id === id);
+  if (!g) { failures.push(`${id}: not in offline-catalog.json`); continue; }
+  const save = out.saves[id] || {};
+  if (!save.after || save.after.text !== 'Saved offline') failures.push(`${id}: save ended as ${JSON.stringify(save.after || save.before)}`);
+  const off = out.offline[id] || {};
+  if (off.nav !== 200) failures.push(`${id}: offline page load gave ${off.nav}`);
+  if (!off.button || off.button.text !== 'Saved offline') failures.push(`${id}: offline button shows ${JSON.stringify(off.button)}`);
+  const want = '/' + g.repo + '/' + g.entry;
+  if (!off.frame || off.frame.error || !off.frame.url || !off.frame.url.endsWith(want) || !off.frame.nodes) failures.push(`${id}: offline game frame ${JSON.stringify(off.frame)}, expected ${want}`);
+  if (!Array.isArray(out.shelf) || !out.shelf.includes(id)) failures.push(`${id}: missing from the Saved offline shelf`);
+}
+if (errors.length) failures.push('page errors: ' + errors.join(' | '));
+if (failures.length) { console.error('FAIL\n' + failures.join('\n')); process.exit(1); }
+console.log(`PASS ${GAMES.length} games saved, reopened offline and listed on the shelf`);

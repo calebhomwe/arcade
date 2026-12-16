@@ -31,8 +31,12 @@ Storage. Each site's service worker only controls its own path.
   checks its size and SHA-256, and keeps it in that site's own caches. Offline, the arcade's `play.html` is served by
   the arcade worker, and the game frame (`../<site>/...`) is served by the sibling worker. These downloads have no
   remove action. They stay until the browser's site data for the arcade is cleared, and the button says so.
-- **Shared-origin rule**: no worker may delete another site's caches. `Nistar/sw.js` now evicts only `nistar-*`
-  caches. Before that, opening Nistar wiped every saved game. `qa/offline/legacy-workers.test.cjs` proves the fix.
+- **Shared-origin rule**: no worker may delete another site's caches. The arcade worker clears only its own
+  `arcade-v*` shell caches, so Pocket Arcade's `arcade-hub-mobile-*` packages and `ca-games-v1` survive a portal
+  update.
+- **Known issue, left for the owner:** `Nistar/sw.js` deletes every cache except its own when it activates, so
+  opening Nistar can wipe every saved game on this origin. AGENTS.md says not to touch NISTAR, so this branch does
+  not change it. The one-line fix, evicting only Nistar's own caches, is described in issue #15.
 
 ## Rollout order
 
@@ -49,10 +53,11 @@ out beside this one or in a folder you name:
 python3 tools/aggregate-mobile-offline.py --siblings ..
 ```
 
-CI (`.github/workflows/mobile-offline.yml`) runs the Nistar test and the PWA gate, and checks that
-`offline-catalog.json` lists exactly the catalogue's games.
+CI (`.github/workflows/mobile-offline.yml`) runs the PWA gate and checks that `offline-catalog.json` lists exactly
+the catalogue's games.
 
-The full check saves one game from each source, shuts the server down and reopens each game cold:
+The full check saves one game from each source, shuts the server down, reopens each game cold, and exits non-zero
+if any save, offline launch, shelf entry or page fails:
 
 ```sh
 PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs node qa/offline/saves-e2e.mjs <folder holding arcade, arcade-hub, neon-game-arcade and playables> qa/offline-results

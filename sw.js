@@ -17,7 +17,10 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('arcade-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  // Only this portal's own shell caches (arcade-v3 ... arcade-v23) are cleared. Every Pages site here
+  // shares one Cache Storage: Pocket Arcade's arcade-hub-mobile-* packages and the saved games in
+  // ca-games-v1 must survive a portal update.
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => /^arcade-v\d/.test(k) && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const req = e.request;

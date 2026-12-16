@@ -958,25 +958,45 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
       return navigator.serviceWorker.register(sibScript(), { scope: sibScope(), updateViaCache: 'none' }).then(activated);
     });
   }
+  // While online, ask whether the sibling site has shipped a newer worker, and let it finish
+  // installing, so the status and any download use the current release. Offline, use what is here.
+  function fresh(reg) {
+    if (!reg || !navigator.onLine) return Promise.resolve(reg);
+    return Promise.resolve(reg.update()).catch(function () {}).then(function () {
+      var w = reg.installing;
+      if (!w) return reg;
+      return new Promise(function (resolve) {
+        var t = setTimeout(function () { resolve(reg); }, 30000);
+        w.addEventListener('statechange', function () { if (w.state !== 'installing') { clearTimeout(t); resolve(reg); } });
+      });
+    });
+  }
+  function sibUpdate() {
+    label('Update offline copy');
+    btn.title = 'A newer version of this game is out, or part of the saved copy is gone. Tap to download it again.';
+  }
   function sibSaved(st) {
     write({ bytes: sib.bytes, files: 0, at: Date.now(), stamp: st.revision || '' });
     label('Saved offline', 'saved');
     btn.title = 'Saved on this device (' + size(sib.bytes) + '). It stays until you clear this site\'s data in your browser.';
   }
   function sibShow() {
-    return sibReg(false).then(function (reg) {
+    return sibReg(false).then(fresh).then(function (reg) {
+      // No worker for that site any more: its saved copies went with the site data.
       if (!reg) { if (read()) write(null); return; }
-      if (reg.waiting) { label('Update offline copy'); btn.title = 'A newer version of this game is ready — tap to download it'; return; }
+      // The worker keeps serving the copy it has until a newer one is downloaded, so a saved game
+      // that is out of date stays on the shelf and offers the update instead of being forgotten.
+      if (reg.waiting) { if (read()) sibUpdate(); else { label('Update offline copy'); btn.title = 'A newer version of this game is ready. Tap to download it.'; } return; }
       return talk(reg.active, { type: 'OFFLINE_STATUS', id: id }).then(function (st) {
         if (st.ready) sibSaved(st);
-        else if (read()) { write(null); label('Save again'); btn.title = 'The saved copy was cleared; save it again'; }
+        else if (read()) sibUpdate();
       });
     }).catch(function () {});
   }
   function sibSave() {
     btn.disabled = true;
     label('Saving…', 'saving');
-    return sibReg(true).then(function (reg) {
+    return sibReg(true).then(fresh).then(function (reg) {
       if (!reg.waiting) return reg;
       // A newer worker is waiting: let it take over, then download its version.
       var w = reg.waiting;

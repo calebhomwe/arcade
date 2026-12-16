@@ -13,9 +13,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # Nistar shares Cache Storage with every other game on calebhomwe.github.io;
-      # its worker must only ever evict its own nistar-* caches.
-      - run: node --test qa/offline/legacy-workers.test.cjs
       - run: node qa/_qwen/pwa-check.mjs
       # Every game offline-catalog.json offers for saving must still be in the catalogue.
       - run: |
