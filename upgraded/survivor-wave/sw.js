@@ -2,8 +2,9 @@
    - Every file is saved on the first visit, so the whole game (4.3 MB) plays with no signal.
    - The page and its scripts load network-first, so a new version always wins when online.
    - Images, sounds and fonts are served from the cache.
+   - Range requests (Safari asks for media in pieces) get a 206 slice of the cached file, so music plays offline.
    The claude.ai viewer refuses service workers; this matters on GitHub Pages or any normal host. */
-const CACHE = 'survivor-9eb87d8c6e';
+const CACHE = 'survivor-298e1fbc89';
 const PRECACHE = ["./", "./assets/fonts/LICENSE.txt", "./assets/fonts/baloo2-latin.woff2", "./assets/fonts/dmsans-latin.woff2", "./assets/fonts/fraunces-latin.woff2", "./assets/fonts/fredoka.woff2", "./assets/fonts/luckiestguy.woff2", "./assets/fonts/nunito.woff2", "./assets/icons/icon-180.png", "./assets/icons/icon-192.png", "./assets/icons/icon-512.png", "./assets/music/theme.mp3", "./assets/particles/dust.png", "./assets/particles/ember.png", "./assets/particles/puff.png", "./assets/particles/smoke.png", "./assets/particles/spark.png", "./assets/particles/star.png", "./assets/sfx/MANIFEST.json", "./assets/sfx/boom.wav", "./assets/sfx/buzz.wav", "./assets/sfx/coin.wav", "./assets/sfx/hit.wav", "./assets/sfx/jump.wav", "./assets/sfx/levelup.wav", "./assets/sfx/lose.wav", "./assets/sfx/pop.wav", "./assets/sfx/tap.wav", "./assets/sfx/tick.wav", "./assets/sfx/whoosh.wav", "./assets/sfx/win.wav", "./assets/sfx2/boom.mp3", "./assets/sfx2/buzz.mp3", "./assets/sfx2/coin.mp3", "./assets/sfx2/hit.mp3", "./assets/sfx2/jump.mp3", "./assets/sfx2/levelup.mp3", "./assets/sfx2/lose.mp3", "./assets/sfx2/pop.mp3", "./assets/sfx2/tap.mp3", "./assets/sfx2/tick.mp3", "./assets/sfx2/whoosh.mp3", "./assets/sfx2/win.mp3", "./assets/survivor/grass.png", "./assets/survivor/hero.png", "./assets/survivor/hero2.png", "./assets/survivor/hero_engi.png", "./assets/survivor/hero_medic.png", "./assets/survivor/hero_scout.png", "./assets/survivor/hero_scout2.png", "./assets/survivor/hero_soldier.png", "./assets/survivor/hero_soldier2.png", "./index.html"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(PRECACHE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
@@ -11,15 +12,30 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k.startsWith('survivor-')).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+// A media element (Safari always) asks for byte ranges; answer from the cached full file with a 206 slice.
+const rangeReply = (req, res) => res.blob().then(b => {
+  const m = /bytes=(\d*)-(\d*)/.exec(req.headers.get('range') || '');
+  let s = 0, en = b.size - 1;
+  if (m && m[1] !== '') { s = +m[1]; if (m[2] !== '') en = Math.min(+m[2], b.size - 1); }
+  else if (m && m[2] !== '') s = Math.max(0, b.size - +m[2]);
+  if (s >= b.size || s > en) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + b.size } });
+  return new Response(b.slice(s, en + 1), { status: 206, statusText: 'Partial Content', headers: {
+    'Content-Type': res.headers.get('Content-Type') || b.type || 'application/octet-stream',
+    'Content-Range': 'bytes ' + s + '-' + en + '/' + b.size, 'Content-Length': String(en - s + 1), 'Accept-Ranges': 'bytes' } });
+});
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   const path = new URL(req.url).pathname;
+  if (req.headers.has('range')) {
+    e.respondWith(caches.match(req.url, { ignoreSearch: true }).then(m => m ? rangeReply(req, m) : fetch(req)).catch(() => fetch(req)));
+    return;
+  }
   const isCode = req.mode === 'navigate' || /\.(html|js|json|webmanifest)$/.test(path);
   if (isCode) {
-    e.respondWith(fetch(req).then(r => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return r; })
+    e.respondWith(fetch(req).then(r => { if (r.status === 200) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return r; })
       .catch(() => caches.match(req, { ignoreSearch: true }).then(m => m || caches.match('./index.html'))));
     return;
   }
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then(m => m || fetch(req).then(r => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return r; })));
+  e.respondWith(caches.match(req, { ignoreSearch: true }).then(m => m || fetch(req).then(r => { if (r.status === 200) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return r; })));
 });
