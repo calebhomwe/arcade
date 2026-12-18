@@ -235,5 +235,32 @@ rep("function drawPlayer(){\n", GEM_HELPER + "function drawPlayer(){\n")
 i0,i1=cut("  /* gems */\n  for(const g of gems){\n    if(!onScreen(g,20))continue;", "  /* pickups */")
 s=s[:i0]+GEM_JS+s[i1:]
 
+# 3. Weapon VFX: cached energy streaks, no changes to projectile physics.
+WEAPON_HELPER = r"""
+const _weaponStreaks={};
+function weaponStreak(col){
+  if(_weaponStreaks[col])return _weaponStreaks[col];
+  const c=document.createElement('canvas');c.width=128;c.height=32;
+  const g=c.getContext('2d'),grad=g.createLinearGradient(0,0,128,0);
+  grad.addColorStop(0,col+'00');grad.addColorStop(.65,col+'99');grad.addColorStop(1,col);
+  g.fillStyle=grad;g.beginPath();g.moveTo(0,16);g.quadraticCurveTo(90,0,124,10);
+  g.quadraticCurveTo(132,16,124,22);g.quadraticCurveTo(90,32,0,16);g.fill();
+  g.fillStyle='#ffffffdd';g.beginPath();g.moveTo(48,16);g.lineTo(119,12);
+  g.lineTo(127,16);g.lineTo(119,20);g.closePath();g.fill();
+  return _weaponStreaks[col]=c;
+}
+function drawWeaponStreak(p,col,len,width){
+  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));
+  ctx.drawImage(weaponStreak(col),-len,-width/2,len+5,width);ctx.restore();
+}
+"""
+rep("function drawPlayer(){\n", WEAPON_HELPER+"function drawPlayer(){\n")
+i0,i1=cut("    }else if(p.kind==='laser'){\n      ctx.strokeStyle=", "    }else if(p.kind==='rocket'){")
+s=s[:i0]+"""    }else if(p.kind==='laser'){
+      drawWeaponStreak(p,'#67e8f9',Math.max(18,Math.hypot(p.vx,p.vy)*0.035),12);
+"""+s[i1:]
+rep("      const fl=ctx.createLinearGradient(-26,0,0,0);", """      ctx.drawImage(weaponStreak('#fb923c'),-45,-8,39,16);
+      const fl=ctx.createLinearGradient(-26,0,0,0);""")
+
 open(path, 'w', encoding='utf-8').write(s)
 print('30_heroes: applied (heroes and XP gems)')
