@@ -196,5 +196,44 @@ rep("function hurtFx(){\n  spawnParticles(player.x,player.y,'#f87171',8,1);",
 # a crisper contact shadow, sized to the new hero
 rep("  drawShadow(px,py+13,player.moving?16:15,0.36);", "  drawShadow(px,py+11,player.moving?18:17,0.42);")
 
+# 2. XP gems: cached faceted artwork, curved collection without changing XP values.
+rep("      g.x+=(dx/d)*sp*dt;g.y+=(dy/d)*sp*dt;", r"""      const step=Math.min(d,sp*dt);
+      const bend=Math.min(0.38,Math.max(0,(d-24)/180))*Math.sin(g.ph);
+      g.x+=(dx/d-dy/d*bend)*step;g.y+=(dy/d+dx/d*bend)*step;""")
+GEM_JS = r"""
+  /* gems: cached faceted crystals, one blit per visible gem */
+  for(const g of gems){
+    if(!onScreen(g,20))continue;
+    const bob=Math.sin(g.ph)*2, size=g.r*3.4;
+    const tier=g.xp>=5?2:g.xp>=4?1:0;
+    ctx.drawImage(heroGemSprite(tier),g.x-size/2,g.y-size/2+bob,size,size);
+  }
+
+"""
+GEM_HELPER = r"""
+const _heroGemSprites=[];
+function heroGemSprite(tier){
+  if(_heroGemSprites[tier])return _heroGemSprites[tier];
+  const c=document.createElement('canvas');c.width=c.height=96;
+  const g=c.getContext('2d');
+  const p=[['#14643e','#35c976','#a5ffd1'],['#1559a1','#39bdf8','#c1f3ff'],['#7139a6','#c084fc','#f5ddff']][tier];
+  const halo=g.createRadialGradient(48,48,8,48,48,46);
+  halo.addColorStop(0,p[1]+'55');halo.addColorStop(1,p[1]+'00');
+  g.fillStyle=halo;g.fillRect(0,0,96,96);
+  g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(48,74,19,6,0,0,Math.PI*2);g.fill();
+  function face(col,pts){g.fillStyle=col;g.beginPath();pts.forEach((v,i)=>i?g.lineTo(...v):g.moveTo(...v));g.closePath();g.fill();}
+  face(p[0],[[48,15],[69,39],[65,59],[48,76],[31,59],[27,39]]);
+  face(p[1],[[48,15],[48,43],[27,39]]);
+  face(p[2],[[48,15],[69,39],[48,43]]);
+  face(p[1],[[27,39],[48,43],[48,76],[31,59]]);
+  face(p[0],[[48,43],[69,39],[65,59],[48,76]]);
+  face('#ffffffaa',[[48,19],[54,33],[48,40],[42,33]]);
+  _heroGemSprites[tier]=c;return c;
+}
+"""
+rep("function drawPlayer(){\n", GEM_HELPER + "function drawPlayer(){\n")
+i0,i1=cut("  /* gems */\n  for(const g of gems){\n    if(!onScreen(g,20))continue;", "  /* pickups */")
+s=s[:i0]+GEM_JS+s[i1:]
+
 open(path, 'w', encoding='utf-8').write(s)
-print('30_heroes: applied (heroes)')
+print('30_heroes: applied (heroes and XP gems)')
