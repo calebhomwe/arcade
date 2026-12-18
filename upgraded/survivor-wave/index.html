@@ -1505,7 +1505,9 @@ function killEnemy(e){
     addFloater(e.x,e.y-30,'ELITE DOWN','#fba74a',1.2,20);
     for(let i=0;i<6;i++)dropGem(e.x+(Math.random()-0.5)*50,e.y+(Math.random()-0.5)*50,4);
     for(let i=0;i<3;i++)pickups.push({kind:'coin',x:e.x+(Math.random()-0.5)*60,y:e.y+(Math.random()-0.5)*60,r:8,v:8});
-    pickups.push({kind:'chest',x:e.x,y:e.y,r:14});
+    /*CHEST-PACING: a chest from the 1st elite, then every 3rd; bosses always drop one; the other elites pay gold*/
+    if(eliteCount===1||eliteCount%3===1)pickups.push({kind:'chest',x:e.x,y:e.y,r:14});
+    else for(let i=0;i<3;i++)pickups.push({kind:'coin',x:e.x+(Math.random()-0.5)*70,y:e.y+(Math.random()-0.5)*70,r:8,v:10});
     sfx('boom');
   }else{
     dropGem(e.x,e.y,e.xp);
@@ -1945,6 +1947,8 @@ function update(dt){
         addFloater(player.x,player.y-26,'+'+(pk.v||5)+' GOLD','#ffd23f',0.8,14);
         sfx('coin');
       }else if(pk.kind==='chest'){
+        /*CHEST-LOOPFIX: drop the opened chest before leaving the loop; it used to stay in the list and re-open every frame*/
+        sweep(pickups,p=>!p.dead);
         sfx('levelup');
         openChest();
         return;
