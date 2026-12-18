@@ -19,7 +19,11 @@ He plays on an iPhone, often offline from the home-screen icon.
 - **Fewer chests.** Chests now come from the first elite, then every third elite. Bosses always drop one; the other elites drop gold instead.
 - **Surviv Royale removed from `upgraded/`.** Its folder holds a worker that clears the saved copy on phones that had it.
 
-## On this branch, not live: the overhaul as patch scripts
+## Shipped 19 Dec (commit f105262): wave 1 is live
+
+All patches below plus `15_spawn.py` (runs start in a park plaza beside the crossing) are now applied to `upgraded/survivor-wave/index.html` on `main`. **Do not re-run the patches on the live file** — edit it directly from now on. The scripts stay for reference.
+
+## The overhaul patch scripts (already applied)
 
 The patches are in `tools/survivor-overhaul/`. Each one edits `upgraded/survivor-wave/index.html` by exact string replacement and fails loudly if an anchor is missing. Apply them in this order:
 
