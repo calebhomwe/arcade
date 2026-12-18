@@ -1,0 +1,72 @@
+# Handover: Survivor Wave overhaul (work in progress, 18 Dec 2026)
+
+For GPT / Copilot. Claude wrote this on 18 Dec 2026 when the owner (Caleb) ran low on credits. Read `AGENTS.md` and `docs/HANDOVER_GPT_2026-12-18.md` first; their rules still apply.
+
+## What Caleb wants
+
+Survivor Wave in `upgraded/survivor-wave/` should look top tier: HD, clean and fun. He asked for:
+- more maps and a better starting map
+- better enemies, heroes, weapons, animations and XP gems
+- better sound and working volume sliders
+- a better chest screen with a skip option
+- anime-style attacks and a squad and pets system, as wave 2
+
+He plays on an iPhone, often offline from the home-screen icon.
+
+## Live now (on `main`, deployed)
+
+- **Chest loop fixed (commit 7a8efc1).** A picked-up chest was never removed, so it reopened every frame forever. It is now swept before the chest screen opens.
+- **Fewer chests.** Chests now come from the first elite, then every third elite. Bosses always drop one; the other elites drop gold instead.
+- **Surviv Royale removed from `upgraded/`.** Its folder holds a worker that clears the saved copy on phones that had it.
+
+## On this branch, not live: the overhaul as patch scripts
+
+The patches are in `tools/survivor-overhaul/`. Each one edits `upgraded/survivor-wave/index.html` by exact string replacement and fails loudly if an anchor is missing. Apply them in this order:
+
+```bash
+cp -r upgraded/survivor-wave /tmp/sw && cd tools/survivor-overhaul
+for p in 00_core 10_maps 20_enemies 30_heroes 40_sound; do python3 $p.py /tmp/sw/index.html; done
+```
+
+All five apply together, and a 20 s Playwright run on a 390x844 touch screen shows no page errors. Frame rate is 45.8 fps in headless Chrome against 50.8 fps before the patches. Find that drop and fix it before shipping.
+
+| Patch | Status | What it does |
+|---|---|---|
+| `00_core.py` | **Done, tested in Chromium and WebKit** | **Chest screen:** redesigned with rarity colours (legendary new weapon, epic weapon upgrade, rare passive, common supplies), level pips and spinning rays. Tap anywhere to open or collect; it opens itself after 0.65 s. A "Skip chest screens from now on" button turns on auto-open: a toast in play instead of a pause. It can also be toggled in Settings.<br>**Icons:** menu, level-up and chest icons render at 216 px instead of 72 px.<br>**Phone:** the tutorial text and short intro have no keyboard keys; the duplicate turret and mortar labels are gone; the mortar button shows its cooldown. |
+| `10_maps.py` | **Mostly done; cut off while polishing** | **Ground:** HD ground chunks at device resolution, a true LRU cache (about 80 MB), prefetch, and smooth ground with no 64 px squares.<br>**Starter map:** Wild Streets now has crosswalks, curbs, fountain plazas, flower beds and planters.<br>**Maps:** 3 new maps, Autumn Hollow, Coral Coast and Neon District, for 7 in all. Chapters map onto them in order.<br>**Picker:** a MAP picker on the start screen, saved in localStorage `survivorMap`.<br>**Open:** the agent noted that picker thumbnails show mostly road and that in-play scenery is sparse. Put more props per chunk and a better thumbnail crop. |
+| `20_enemies.py` | **Partly done** | **Done:** per-map enemy colours via `PC()` inside `paintCritter`, keyed by `themeFor().id` (streets turns green snakes purple, and so on), plus a hit flash and polish.<br>**Check:** telegraphed behaviours per type (rat dash, toad spit charge, boar charge) and the 300-enemy stress frame rate. |
+| `30_heroes.py` | **Started** | The hero render section only. Still to do: crisp, readable heroes (the hero in play is tiny and murky), faceted XP gems with a curved magnet, juicier weapon effects, and flashier EVO forms. |
+| `40_sound.py` | **Mostly done** | **Mixer:** a Web Audio mixer with SFX and music buses. The sliders now work on iPhone, where the old code's `.volume` is ignored. It adds a limiter, per-sound levels, voice limits, pitch jitter, a coin chain and music through the bus.<br>**Builder:** `tools/build_offline_upgraded.py` on this branch answers Range requests with 206 so offline music plays in Safari.<br>**Open:** finish verifying; the last note said a level test was measuring music, not effects. |
+
+## Figma (design reference)
+
+Caleb's Figma file, "Survivor Wave — UI overhaul": https://www.figma.com/design/0J7ce7yWVajbwpPPT4Nh7P
+
+- **Built:** the token collection "Survivor Wave UI" (colours, radii, spacing), text and effect styles, and these components: 5 game icons with real image fills, Rarity Chip ×4, Level Pip ×3, Button/Collect, Chest Tag ×4, and Toast/Chest Auto-open.
+- **Not built yet:** the Reward Card component set and the 390x844 screens (Opening, Legendary, Epic, Rare, Common, and the toast in play). Build them from those components to match `00_core.py`'s CSS (the `CHEST-V2` block).
+
+## Next steps, in order
+
+1. Finish and review each patch against its open items. Fix the fps drop, then test the full chain:
+   - 390x844 touch screen in Chromium and WebKit
+   - look at every screenshot
+   - chest flow: `python3` Playwright, push a chest pickup with `pickups.push({kind:'chest',x:player.x,y:player.y,r:14})`
+2. Ship. Apply the patches to `upgraded/survivor-wave/index.html`, then run `python3 tools/build_offline_upgraded.py upgraded/survivor-wave "Survivor Wave" Survivor "#241c5a" "#241c5a" sw.js assets/icons/icon-192.png assets/icons/icon-512.png assets/icons/icon-180.png`. Merge to `main` only with Caleb's OK, because `main` deploys GitHub Pages.
+3. **Wave 2, anime-style attacks.** Add charged energy beams, rapid energy-blast barrages, dash punches and a screen-flash finisher, each with charge-up auras. Use original names and looks only: no Dragon Ball names, characters or designs.
+4. **Wave 2, squad and pets.**
+   - **Squad:** squadmates fight beside the hero.
+   - **Pets:** pets follow you with perks, such as gem magnet, heal or zap.
+   - **Menu:** unlock and level them in the menu, then pick a team before a run.
+   - **Code to build on:** the "PATROL 🐕" idle-gold squad on the start screen and the turret code.
+   - **Roster:** Caleb may hand you a roster doc.
+
+## Also pending
+
+- `claires-big-life-adventure` PR #7 (game-feel pass) is waiting for Caleb's OK to merge.
+- Little Meadow on iPhone: item 2 in `docs/HANDOVER_GPT_2026-12-18.md`.
+
+## Not verified
+
+- Nothing in this overhaul has run on a real phone.
+- No one has listened to the sound by ear.
+- The overhaul patches have not been tested offline from the home screen.
