@@ -3,7 +3,7 @@
    - The page and its scripts load network-first, so a new version always wins when online.
    - Images, sounds and fonts are served from the cache.
    The claude.ai viewer refuses service workers; this matters on GitHub Pages or any normal host. */
-const CACHE = 'surviv-0722f6d0dc';
+const CACHE = 'surviv-4737dcc5ad';
 const PRECACHE = ["./", "./assets/arcade-sdk.js", "./assets/fonts/nunito.woff2", "./assets/icons/icon-180.png", "./assets/icons/icon-192.png", "./assets/icons/icon-512.png", "./index.html", "./kit/fxkit.js", "./kit/metakit.js"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(PRECACHE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
