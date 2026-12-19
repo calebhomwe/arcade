@@ -1798,11 +1798,15 @@ function update(dt){
     mx/=ml;my/=ml;
     player.moveDir=Math.atan2(my,mx);
     player.speed=(player.baseSpeed||210)*(1+0.09*(player.passives.shoes||0))*(themeFor().group==='scorch'?1.1:1);
-    player.x+=mx*player.speed*dt*(player.gustSlow||1);
-    player.y+=my*player.speed*dt*(player.gustSlow||1);
+    {/*HERO-25D smooth move*/const tx=mx*player.speed*(player.gustSlow||1),ty=my*player.speed*(player.gustSlow||1),k=Math.min(1,dt*13);
+    player.mvx=(player.mvx||0)+(tx-(player.mvx||0))*k;player.mvy=(player.mvy||0)+(ty-(player.mvy||0))*k;
+    player.x+=player.mvx*dt;player.y+=player.mvy*dt;}
     if(themeFor().group==='snow'){const _tg=mx*player.speed*0.45,_ty=my*player.speed*0.45,_bm=Math.min(1,dt*6);player.slideX=(player.slideX||0)+(_tg-(player.slideX||0))*_bm;player.slideY=(player.slideY||0)+(_ty-(player.slideY||0))*_bm;} /*BFX-PATCH*/
     player.animT+=dt*10;
   }
+  if(!(ml>0)&&!(player.dashT>0)&&(player.mvx||player.mvy)){const k=Math.min(1,dt*16);player.mvx-=player.mvx*k;player.mvy-=player.mvy*k;
+    player.x+=player.mvx*dt;player.y+=player.mvy*dt;if(Math.abs(player.mvx)+Math.abs(player.mvy)<6)player.mvx=player.mvy=0;}
+  if(player.dashT>0){player.mvx=Math.cos(player.dashDir)*player.speed;player.mvy=Math.sin(player.dashDir)*player.speed;}
   if(player.slideX||player.slideY){ /*BFX-PATCH*/
     if(themeFor().group!=='snow'){player.slideX=player.slideY=0;}
     else{
@@ -5861,7 +5865,7 @@ function drawHeroV(px,py){
   if(player._lvlT>0.55){const k=(player._lvlT-0.55)/0.35;sx*=1+0.22*k;sy*=1+0.22*k;}
   if(dashing){sx*=1.14;sy*=0.88;}
   if(!player.moving&&!dashing){const br=Math.sin(now/520)*0.018;sx*=1+br;sy*=1+br;}
-  const u=player.r/14;
+  const u=player.r/14*1.2;
   g.setTransform(S,0,0,S,0,0);g.clearRect(0,0,HCV_SZ,HCV_SZ);
   g.save();g.translate(C,C);g.rotate(player._fa);g.scale(sx,sy);
   paintHero(g,L,st,u,now/1000);
@@ -5883,8 +5887,20 @@ function drawHeroV(px,py){
   let al=1;
   if(player.iframes>0&&!(player._hurtT>0)&&Math.floor(player.iframes*16)%2===0)al=0.55;
   const bob=(player.moving&&!dashing)?amp*2.4:Math.sin(now/430)*0.8;
-  ctx.globalAlpha=al;ctx.drawImage(_hcv,px-C,py-C-bob,HCV_SZ,HCV_SZ);ctx.globalAlpha=1;
+  /*HERO-25D: camera tilt + body height: a dark silhouette stack forms the figure's side, the lit top sits above it*/
+  const TILT=0.88,HT=6,HH=HCV_SZ*TILT;
+  if(!_hdv){_hdv=document.createElement('canvas');_hdx=_hdv.getContext('2d');}
+  if(_hdv.width!==_hcv.width){_hdv.width=_hcv.width;_hdv.height=_hcv.height;}
+  _hdx.setTransform(1,0,0,1,0,0);_hdx.globalCompositeOperation='source-over';_hdx.clearRect(0,0,_hdv.width,_hdv.height);
+  _hdx.drawImage(_hcv,0,0);_hdx.globalCompositeOperation='source-atop';_hdx.fillStyle='rgba(12,10,30,0.5)';_hdx.fillRect(0,0,_hdv.width,_hdv.height);
+  const sp=Math.hypot(player.mvx||0,player.mvy||0)/((player.baseSpeed||210)),lean=Math.min(1,sp)*3.2;
+  const lx=Math.cos(player.moveDir||0)*lean,ly=Math.sin(player.moveDir||0)*lean*TILT;
+  ctx.globalAlpha=al;
+  ctx.globalAlpha=al*0.75;ctx.drawImage(_hdv,px-C+lx*0.5,py-C*TILT-HT+2.2-bob+ly*0.5,HCV_SZ,HH);ctx.globalAlpha=al;
+  ctx.drawImage(_hcv,px-C+lx,py-C*TILT-HT-bob+ly,HCV_SZ,HH);
+  ctx.globalAlpha=1;
 }
+let _hdv=null,_hdx=null;
 
 const _heroGemSprites=[];
 function heroGemSprite(tier){
@@ -5925,7 +5941,7 @@ function drawWeaponStreak(p,col,len,width){
 function drawPlayer(){
   const px=player.x,py=player.y;
   const bob=player.moving?Math.sin(player.animT*1.4)*2:Math.sin(performance.now()/400)*1;
-  drawShadow(px,py+11,player.moving?18:17,0.42);
+  drawShadow(px,py+6,player.moving?21:20,0.4);
   if(player.ultActive>0){
     ctx.globalCompositeOperation='lighter';
     const gp=0.22+0.14*Math.sin(performance.now()/70);
