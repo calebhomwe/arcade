@@ -320,6 +320,7 @@ background-repeat:no-repeat}
   <div class="nb hidden" id="newBest">★ NEW BEST ★</div>
   <button class="btn green hidden" id="reviveBtn" style="font-size:17px;padding:13px 36px 10px">REVIVE — 150 <i class="coin"></i></button>
   <button class="btn" id="againBtn">Try Again</button>
+  <button class="btn" id="overHomeBtn" style="font-size:16px;padding:12px 32px 9px">HOME</button>
 </div>
 
 <div class="ov hidden" id="win">
@@ -333,6 +334,7 @@ background-repeat:no-repeat}
   <div class="stat" style="color:#ffd23f">Gold earned: <i class="coin"></i> <b id="winGold">0</b><span id="winGoldNote"></span></div>
   <button class="btn green" id="winAgainBtn">Run It Back</button>
   <button class="btn" id="endlessBtn" style="font-size:16px;padding:12px 32px 9px">∞ ENDLESS MODE</button>
+  <button class="btn" id="winHomeBtn" style="font-size:16px;padding:12px 32px 9px">HOME</button>
 </div>
 
 <div class="lvlup hidden" id="lvlup">
@@ -442,6 +444,7 @@ background-repeat:no-repeat}
     <h2>SETTINGS</h2>
     <div class="shopList" id="setList"></div>
     <button class="btn" id="setBack" style="font-size:16px;padding:12px 38px 9px">BACK</button>
+    <button class="btn" id="setHomeBtn" style="font-size:16px;padding:12px 38px 9px">HOME</button>
   </div>
 </div>
 <div class="tut hidden" id="tut"></div>
@@ -6724,7 +6727,13 @@ document.getElementById('pause').addEventListener('click',togglePause);
 document.getElementById('pResume').onclick=e=>{e.stopPropagation();togglePause();};
 document.getElementById('pRestart').onclick=e=>{e.stopPropagation();startGame();};
 document.getElementById('pSettings').onclick=e=>{e.stopPropagation();renderSettings();showEl('settingsOv');};
-document.getElementById('pQuit').onclick=e=>{e.stopPropagation();hideEl('pause');Music.stop();state='ready';showEl('start');renderHeroes();};
+function returnHome(){
+  if(!['ready','win','over'].includes(state)&&!window.confirm('Leave this mission and return home? Current run progress will be lost.'))return;
+  state='ready';ultGen++;Music.stop();dailyActive=false;endless=false;echoMode=false;
+  for(const id of ['pause','settingsOv','win','over','lvlup','chestOv','echoOv','tut']){const el=document.getElementById(id);if(el)el.classList.add('hidden');}
+  saveMeta();showEl('start');renderHeroes();
+}
+for(const id of ['pQuit','winHomeBtn','overHomeBtn','setHomeBtn'])document.getElementById(id).onclick=e=>{e.stopPropagation();returnHome();};
 document.getElementById('setBack').onclick=()=>{hideEl('settingsOv');sfx('tick');};
 document.getElementById('setBtn').onclick=()=>{renderSettings();showEl('settingsOv');};
 function applyLowFx(){lowFxNow=!!settings.lowFx;bloomCv=null;resize();}
