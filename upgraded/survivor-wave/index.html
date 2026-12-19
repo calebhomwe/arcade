@@ -699,7 +699,7 @@ function renderHeroes(){
     c.className='hcard'+(id===selectedHero?' sel':'');
     c.innerHTML=`<img src="${heroPortraitCached(id,220)}" alt=""><div class="hn">${h.name}</div><div class="hd">${h.desc}<br><b style="color:#c4b5fd">ULT: ${h.ult.name}</b></div>`;
     c.onclick=()=>{selectedHero=id;saveMeta();sfx('tick');renderHeroes();buildCastRow();};
-    row.appendChild(c);    row.appendChild(c);
+    row.appendChild(c);
   }
   const gd=document.getElementById('goldDisp');
   if(gd)gd.textContent=gold;
@@ -805,10 +805,10 @@ function tryUlt(){
   if(hero.ult.name==='BARRAGE'){
     player.ultActive=3;
   }else if(hero.ult.name==='ORBITAL STRIKE'){
+    const g0=++ultGen;
     for(let i=0;i<7;i++){
       const t2=randVisible(120)||{x:player.x+(Math.random()-0.5)*400,y:player.y+(Math.random()-0.5)*400};
-      const g0=++ultGen;
-      setTimeout(()=>{try{if(g0!==ultGen)return;strikeLightning(t2.x,t2.y,140,90+difficulty*8);}catch(_){}},i*110);
+      setTimeout(()=>{try{if(g0!==ultGen||state!=='play')return;strikeLightning(t2.x,t2.y,140,90+difficulty*8);}catch(_){}},i*110);
     }
   }else if(hero.ult.name==='BLADE CYCLONE'){
     for(let i=0;i<12;i++){
@@ -5960,7 +5960,13 @@ function renderHUD(){
   }
   ctx.font='700 10px '+F2;
   ctx.fillStyle='rgba(255,255,255,0.62)';
-  ctx.fillText((steamroll?'⚡ STEAMROLL ':'SURVIVE ')+fmtTime(runGoal),TX,56);
+  const missionPct=Math.max(0,Math.min(1,gameTime/Math.max(1,runGoal)));
+  ctx.fillText(endless?'ENDLESS':('CH '+(player.chapter||1)+' · '+fmtTime(Math.max(0,Math.ceil(runGoal-gameTime)))+' LEFT'),TX,56);
+  if(!endless){
+    ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(TX-tw/2,63,tw,5);
+    ctx.fillStyle='#67e8f9';ctx.fillRect(TX-tw/2,63,tw*missionPct,5);
+    ctx.fillStyle='#fff';ctx.font='700 10px '+F2;ctx.fillText(Math.floor(missionPct*100)+'% COMPLETE',TX,77);
+  }
   /* combo */
   if(player.combo>=5){
     const s=1+Math.min(0.5,player.combo*0.01)+Math.sin(performance.now()/90)*0.03;
