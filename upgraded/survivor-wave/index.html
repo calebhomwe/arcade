@@ -287,7 +287,7 @@ background-repeat:no-repeat}
 
 <div class="ov" id="start">
   <h1>SURVIVOR <span>WAVE</span></h1>
-  <div class="sub">The horde took the city. You have 10 minutes, an auto-firing arsenal and one job: <b style="color:#a3e635">survive</b>. Level up, max your weapons, pair them with the right passive and unleash <b style="color:#ffd23f">EVO</b> forms. Elites drop chests. Bosses drop pain.</div>
+  <div class="sub">Stand your ground against the horde. You have 10 minutes, an auto-firing arsenal and one job: <b style="color:#a3e635">survive</b>. Level up, max your weapons, pair them with the right passive and unleash <b style="color:#ffd23f">EVO</b> forms. Elites drop chests. Bosses drop pain.</div>
   <div class="castRow" id="castRow"></div>
   <div class="keys"><b>WASD / Arrows</b><b>or drag to move</b><b>SPACE = dash</b><b>P = pause</b><b>Gamepad OK</b></div>
   <div class="patrolRow">
@@ -326,7 +326,7 @@ background-repeat:no-repeat}
 
 <div class="ov hidden" id="win">
   <h1 style="color:#a3e635">SURVIVED!</h1>
-  <div class="sub">The horde thins. The city is yours — for now.</div>
+  <div class="sub">Chapter complete.</div>
   <div class="stat">Kills: <b id="winKills">0</b></div>
   <div class="stat">Level: <b id="winLevel">1</b></div>
   <div class="stat">Score: <b id="winScore">0</b></div>
@@ -1315,6 +1315,171 @@ window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
 window.addEventListener('blur',()=>{if(state==='play')togglePause();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause();});
 // Interactive scenery lives outside cached terrain. All timers use simulation time.
+// Bonus encounters follow the selected map. They never block timed victories.
+const story={
+  points:[],id:'',done:false,
+  reset(){
+    this.id=themeFor().id;this.done=false;this.giant=null;this.shot=null;
+    this.center=spawnPlaza();this.total=this.id==='jericho'?7:this.id==='elah'?5:0;
+    this.points=[];
+    for(let i=0;i<this.total;i++){
+      const a=(this.id==='jericho' ? .34 : .05)+i*2*Math.PI/this.total;
+      this.points.push({x:this.center.x+148*Math.cos(a),y:this.center.y+116*Math.sin(a)});
+    }
+  },
+  complete(){
+    if(this.done)return;
+    this.done=true;
+    const first=!achieves[this.id+'Cleared'];
+    if(first){achieves[this.id+'Cleared']=true;gold+=100;saveMeta();}
+    warn((this.id==='jericho'?'THE WALLS FELL':'GOLIATH DEFEATED')+(first?'  +100 GOLD':''));
+    sfx('win');
+  },
+  tick(dt){
+    if(!this.total||this.done||echoMode)return;
+    for(let i=this.points.length-1;i>=0;i--){
+      const p=this.points[i];
+      if(Math.hypot(player.x-p.x,player.y-p.y)>34)continue;
+      this.points.splice(i,1);sfx('coin');
+      spawnParticles(p.x,p.y,'#ffdf70',12,1);
+      if(this.id==='jericho'){
+        field.blast(p.x,p.y,110,true);
+        if(!this.points.length){
+          this.complete();
+          const {x,y}=this.center;
+          field.blast(x,y,330,true);
+          spawnParticles(x,y,'#c58d57',36,2,{sprite:'smoke',size:52});
+          pickups.push({kind:'chest',x,y,r:14});
+        }
+      }
+    }
+    if(this.id!=='elah')return;
+    if(!this.giant&&(gameTime>=35||!this.points.length)){
+      const b=makeEnemy('boss');
+      Object.assign(b,{kind:'goliath',hp:1250,maxHp:1250,r:45,speed:80,bT:2.3,stun:0});
+      this.giant=b;enemies.push(b);warn('GOLIATH • DODGE THE SPEAR');
+    }
+    const b=this.giant;
+    if(!b||this.points.length||b.hp<=0)return;
+    if(b.spawnT>0)return;
+    if(!this.shot&&Math.hypot(b.x-player.x,b.y-player.y)<Math.min(330,W*.43)){
+      this.shot={x:player.x,y:player.y,t:0};sfx('whoosh');
+    }
+    if(this.shot&&!this.shot.hit&&(this.shot.t+=dt)>=.32){
+      this.shot.hit=true;b.stun=3;b.bState='chase';b.bT=2;
+      spawnParticles(b.x,b.y,'#ffdc63',22,1.6);sfx('boom');
+      addFloater(b.x,b.y-75,'STUN','#ffdc63',1.1,14);
+      dealDamage(b,b.maxHp*.65,player.x,player.y);
+    }
+  },
+  draw(g){
+    if(!this.total||echoMode)return;
+    g.save();
+    if(this.id==='jericho'){
+      const {x,y}=this.center;
+      if(!this.done)fortress(g,x,y);
+      else for(let i=0;i<19;i++)drawRock(g,x+Math.cos(i*2.4)*98,y+Math.sin(i*2.4)*52,.45+hash2(i,5)*.6);
+    }
+    if(!this.done)for(const p of this.points){
+      g.save();g.translate(p.x,p.y+Math.sin(gameTime*4+p.x)*3);
+      g.fillStyle='#432813';g.strokeStyle='#ffdc69';g.lineWidth=3;
+      g.beginPath();g.arc(0,0,18,0,7);g.fill();g.stroke();
+      if(this.id==='jericho'){
+        g.fillStyle='#ffdb82';g.beginPath();g.moveTo(-12,-5);g.quadraticCurveTo(-2,9,6,-11);
+        g.lineTo(13,-6);g.quadraticCurveTo(-1,18,-12,-5);g.fill();
+        g.strokeStyle='#fff6d4';g.beginPath();g.moveTo(5,-11);g.lineTo(13,-6);g.stroke();
+      }else{
+        g.fillStyle='#b2c9dd';g.beginPath();g.ellipse(0,1,11,8,-.4,0,7);g.fill();
+        g.fillStyle='white';g.beginPath();g.ellipse(-3,-2,4,2,-.4,0,7);g.fill();
+      }
+      g.restore();
+    }
+    const b=this.giant;
+    if(b&&b.hp>0&&b.bState==='spear'){
+      g.translate(b.x,b.y);g.rotate(b.aim);
+      g.fillStyle='rgba(185,34,20,.35)';g.fillRect(0,-30,420,60);
+      g.fillStyle='#ffba59';g.fillRect(0,-3,420*(1-b.bT/.95),6);
+    }
+    g.restore();
+    if(b&&this.shot&&!this.shot.hit&&!this.done){
+      const s=this.shot,t=s.t/.32;g.save();g.strokeStyle='#ffe796';g.lineWidth=5;
+      g.beginPath();g.moveTo(s.x,s.y);g.lineTo(s.x+(b.x-s.x)*t,s.y+(b.y-s.y)*t);g.stroke();g.restore();
+    }
+  },
+  hud(g){
+    if(!this.total||echoMode||this.done)return;
+    const n=this.total-this.points.length;
+    let label=this.id==='jericho'?'HORNS  '+n+'/7':'STONES  '+n+'/5';
+    if(this.id==='elah')label+=!this.giant?' · Goliath in '+Math.ceil(35-gameTime)+'s':this.shot?.hit?' · Defeat Goliath':n===5?' · Get closer':' · Arm the sling';
+    g.save();g.textAlign='center';g.textBaseline='middle';
+    const width=Math.min(this.id==='jericho'?124:214,W-24);
+    const top=enemies.some(e=>e.isBoss&&e.hp>0)?H-140:H-107;
+    g.fillStyle='#21160bde';g.beginPath();g.roundRect((W-width)/2,top,width,24,12);g.fill();
+    g.fillStyle='#ffdf80';g.font='bold 12px system-ui';g.fillText(label,W/2,top+12,width-12);
+    g.restore();
+  }
+};
+function fortress(g,x,y){
+  g.save();g.translate(x,y);
+  const box=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+  const wall=(x,y,w,h)=>{
+    box(x+5,y+8,w,h,'#60391455');box(x,y,w,h,'#81472c');
+    for(let row=0;row<h/10;row++){
+      for(let i=0;i<w;i+=16){
+        box(x+i+1,y+row*10+1,14,8,['#d69050','#e0a765','#c5804a'][(row+i)%3]);
+      }
+    }
+    box(x,y,w,5,'#ffe0a1');
+    for(let i=0;i<w;i+=16){box(x+i,y-8,10,10,'#c47840');box(x+i,y-9,10,4,'#ffe3ab');}
+  };
+  wall(-80,-32,160,70);
+  for(const side of [-1,1]){
+    const tx=side*80;
+    wall(tx-24,-56,48,100);
+    box(tx-4,-34,8,20,'#552f27');box(tx-1,-88,3,29,'#653721');
+    box(tx,-89,25,15,'#a72737');box(tx,-78,25,3,'#ffcd57');
+    box(tx-14,3,28,29,'#972836');box(tx-2,5,4,24,'#ffda70');box(tx-10,16,20,4,'#ffda70');
+  }
+  g.fillStyle='#4f2b22';g.beginPath();g.arc(0,8,24,Math.PI,2*Math.PI);g.fill();
+  box(-24,7,48,32,'#4f2b22');
+  for(let i=-18;i<=18;i+=6)box(i,5,4,34,'#965230');
+  box(-21,15,42,4,'#e5a858');box(-21,30,42,4,'#e5a858');g.restore();
+}
+function giantStep(b,dt){
+  if(b.stun>0)return;
+  const dx=player.x-b.x,dy=player.y-b.y,d=Math.hypot(dx,dy)||1;
+  if(b.bState==='spear'){
+    if(b.bT<=0){
+      const x=b.x+420*Math.cos(b.aim),y=b.y+420*Math.sin(b.aim);
+      if(distToSeg(player.x,player.y,b.x,b.y,x,y)<30+player.r&&player.iframes<=0){
+        hurtPlayer(21);player.iframes=.65;
+      }
+      for(let i=0;i<12;i++)spawnParticles(b.x+(x-b.x)*i/12,b.y+(y-b.y)*i/12,'#ffa356',2,.7);
+      b.bState='chase';b.bT=2.4;sfx('boom');
+    }
+    return;
+  }
+  if(d>62){b.x+=dx/d*b.speed*dt;b.y+=dy/d*b.speed*dt;}
+  if(b.bT<=0&&d<365){b.bState='spear';b.aim=Math.atan2(dy,dx);b.bT=.95;}
+}
+function giantArt(g,b){
+  g.save();g.translate(b.x,b.y+Math.sin(gameTime*6)*2);
+  const panel=(x,y,w,h,c)=>{g.fillStyle=c;g.strokeStyle='#38241e';g.lineWidth=3;g.beginPath();g.roundRect(x,y,w,h,6);g.fill();g.stroke();};
+  for(const s of [-1,1])panel(s*16-10,22,20,22,'#683623');
+  panel(-32,-22,64,55,'#9f502e');
+  for(let i=0;i<4;i++)panel(-29+i,-16+i*10,58-2*i,12,i%2?'#cd8738':'#e9b450');
+  panel(-22,-47,44,37,'#83472e');panel(-25,-54,50,21,'#e1a143');
+  panel(-4,-66,8,27,'#b22d25');
+  g.fillStyle='#fff9ce';g.fillRect(-14,-29,9,4);g.fillRect(5,-29,9,4);
+  g.fillStyle='#42251d';g.fillRect(-14,-19,28,12);
+  panel(36,-42,7,90,'#8b4824');
+  g.fillStyle='#dae7ee';g.beginPath();g.moveTo(29,-39);g.lineTo(40,-67);g.lineTo(51,-39);g.fill();
+  for(const [r,c] of [[26,'#422b22'],[23,'#edbe58'],[18,'#96352a'],[9,'#ffc64f']]){
+    g.fillStyle=c;g.beginPath();g.arc(-30,11,r,0,7);g.fill();
+  }
+  if(b.stun>0){g.fillStyle='#ffed87';g.font='bold 23px sans-serif';g.textAlign='center';g.fillText('★ ★ ★',0,-72);}
+  g.restore();
+}
 const field={
   drums:[],rings:[],trail:[],flight:0,nextDrop:0,
   reset(){
@@ -1392,9 +1557,9 @@ const field={
     const disc=(x,y,r,color)=>{g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();};
     for(const d of this.drums){
       const {x,y}=d;
-      if(gameTime<9&&d===this.drums[0]){
-        g.fillStyle='#371c25';g.fillRect(x-43,y-43,86,18);
-        g.fillStyle='#ffef92';g.font='bold 11px sans-serif';g.fillText('TAP OR FIRE',x,y-34,80);
+      if(gameTime<9&&d===this.drums[0]&&d.fuse===null){
+        g.fillStyle='#371c25';g.fillRect(x-43,y+24,86,18);
+        g.fillStyle='#ffef92';g.font='bold 11px sans-serif';g.fillText('TAP OR FIRE',x,y+33,80);
       }
       if(x<cam.x-30||x>cam.x+W+30||y<cam.y-40||y>cam.y+H+40)continue;
       g.save();g.translate(x,y);
@@ -1528,8 +1693,8 @@ function startGame(){
   ultGen++;
   if(!dailyActive&&typeof dailyPrevChapter!=='undefined'&&dailyPrevChapter){chapterSel=dailyPrevChapter;dailyPrevChapter=0;}
   ROADS=buildRoads(chapterSel||player.chapter||1);
-  field.reset();
-  warn(((themeFor().name)||'Wild Streets').toUpperCase());/*MAPS-OVERHAUL*/ /*BFX-PATCH*/
+  field.reset();story.reset();
+  warn(story.id==='jericho'?'JERICHO • COLLECT SEVEN HORNS':story.id==='elah'?'ELAH • COLLECT FIVE STONES':themeFor().name.toUpperCase());/*MAPS-OVERHAUL*/ /*BFX-PATCH*/
   const st0=sioc.stars[chapterSel]||{clr:0};
   steamroll=!!window.steamrollReq&&!!st0.clr;
   runGoal=steamroll?150:600;
@@ -1915,6 +2080,7 @@ function killEnemy(e){
   spawnParticles(e.x,e.y,e.isBoss?'#f87171':e.color,e.isBoss?36:e.isElite?24:8,e.isBoss?2.2:1,e.isBoss?{sprite:'smoke',size:60}:{sprite:'puff',size:28});
   if(e.isBoss){
     shake=Math.max(shake,14);hitStop=0.12;
+    if(e.kind==='goliath')story.complete();
     bossCount++;
     missionsProg('boss',1);
     addFloater(e.x,e.y-40,'BOSS DOWN!','#facc15',1.5,26);
@@ -1963,7 +2129,7 @@ function update(dt){
   rebuildGrid();
   if(state!=='play')return;
 
-  field.tick(dt);
+  field.tick(dt);story.tick(dt);
   /* movement */
   let mx=0,my=0;
   if(keys['w']||keys['arrowup'])my-=1;
@@ -2550,6 +2716,7 @@ function distToSeg(px,py,x1,y1,x2,y2){
 }
 function updateBoss(b,dt){
   b.bT-=dt;
+  if(b.kind==='goliath')return giantStep(b,dt);
   if(b.kind==='devourer'){
     const dx=player.x-b.x,dy=player.y-b.y,d=Math.hypot(dx,dy)||1;
     b.x+=(dx/d)*b.speed*dt;b.y+=(dy/d)*b.speed*dt;
@@ -4172,7 +4339,7 @@ function drawDumpster(g,x,y){
 
 /* ============================== MAP BIOMES ============================== */
 /* MAPS-OVERHAUL: 7 maps (ids are a contract: streets, autumn, desert, coast, tundra, neon, ember).
-   Chapter -> map = THEMES[floor((ch-1)*7/12)] unless the player picked one in the MAP screen. */
+   Chapters 1 and 2 feature Jericho and Elah. Manual picks override the chapter map. */
 const THEMES=[
  {id:'streets',name:'Wild Streets',blurb:'Sunny suburbs, parks and fountains',group:'grass',border:'rgba(120,40,40,0.8)',
   g:['#62a54a','#6fb253','#7cbd5d','#8bc868'],detail:0.13,patch:'rgba(150,120,72,0.18)',
@@ -4217,10 +4384,17 @@ const THEMES=[
   pad:'#554d52',padTop:'#615760',dayTint:'rgba(255,120,50,0.07)',nightTint:'rgba(30,10,14,0.55)',
   tree:'deadtree',bush:'charbush',tuft:'embervent',flower:'embervent',ambient:'ember',treePal:'dead'},
 ];
+THEMES.push(
+  {...THEMES[2],id:'jericho',name:'Jericho',blurb:'Joshua 6 · Gather seven horns to bring down the walls',group:'stone',g:['#bf8853','#d99f62','#ecbb77','#f4cf90'],road:'#bf8a50',roadWear:'#ae7441',walk:'#d6ae78',dash:null},
+  {...THEMES[0],id:'elah',name:'Valley of Elah',blurb:'1 Samuel 17 · Find five smooth stones and face Goliath',g:['#87904a','#9fa956','#babc66','#c9c97b'],road:'#b59461',walk:'#c5ae71',dash:null,edge:null,cross:null}
+);
 const THEME_BY_ID={};for(const t of THEMES)THEME_BY_ID[t.id]=t;
 var mapPick='auto';try{const mp0=localStorage.getItem('survivorMap');if(mp0&&(mp0==='auto'||THEME_BY_ID[mp0]))mapPick=mp0;}catch(_){}
 var _thOverride=null;
-function chapterMap(ch){return THEMES[Math.max(0,Math.min(THEMES.length-1,Math.floor(((ch||1)-1)*7/12)))];}
+function chapterMap(ch){
+  if(ch===1)return THEME_BY_ID.jericho;
+  if(ch===2)return THEME_BY_ID.elah;
+  return THEMES[Math.max(0,Math.min(THEMES.length-1,Math.floor(((ch||1)-1)*7/12)))];}
 function themeFor(){
   if(_thOverride)return _thOverride;
   if(mapPick!=='auto'){const t=THEME_BY_ID[mapPick];if(t)return t;}
@@ -4773,7 +4947,7 @@ function groundBase(g,TH,bx,by){
   g.drawImage(_gT2,0,0,N2,N2,-S2*1.5,-S2*1.5,N2*S2,N2*S2);
 }
 function groundDetail(g,TH,bx,by,R){
-  const C=CHUNK,id=TH.id;
+  const C=CHUNK,id=TH.id==='jericho'?'desert':TH.id==='elah'?'streets':TH.id;
   const batch=(col,lw,n,fn)=>{g.strokeStyle=col;g.lineWidth=lw;g.lineCap='round';g.beginPath();for(let k=0;k<n;k++)fn(R()*C,R()*C);g.stroke();};
   const dots=(col,n,r)=>{g.fillStyle=col;g.beginPath();for(let k=0;k<n;k++){const x=R()*C,y=R()*C,rr=r*(0.6+R()*0.8);g.moveTo(x+rr,y);g.arc(x,y,rr,0,Math.PI*2);}g.fill();};
   /* soft patches (dirt, wet sand, slush, scorch) */
@@ -4833,6 +5007,23 @@ function drawRoadsHD(g,TH,bx,by,R,c){
     else{vxs.push(RD.x);const rx=RD.x-bx;if(rx+half+SW>-8&&rx-half-SW<C+8)Vs.push(rx);}
   }
   if(!Hs.length&&!Vs.length)return;
+  if(TH.id==='jericho'||TH.id==='elah'){
+    g.save();
+    for(const rd of ROADS){
+      const h=rd.d==='h',v=h?rd.y-by:rd.x-bx;
+      if(v<-90||v>C+90)continue;
+      g.save();if(!h)g.transform(0,1,1,0,0,0);
+      for(const [w,col] of [[84,TH.walk],[74,TH.road],[60,TH.id==='elah'?'#cfad74':'#daa664']]){
+        g.fillStyle=col;g.fillRect(0,v-w,C,w*2);
+      }
+      for(let i=0;i<32;i++){
+        const x=R()*C,y=v+(R()-.5)*138;
+        g.fillStyle='rgba(105,72,31,.21)';g.beginPath();g.ellipse(x,y,3+R()*9,1.8,0,0,7);g.fill();
+      }
+      g.restore();
+    }
+    g.restore();return;
+  }
   const al=(o,step)=>((o%step)+step)%step-step;/* world-aligned start */
   /* 1 sidewalks */
   const walkH=(y0)=>{
@@ -4938,8 +5129,9 @@ function propsHD(g,TH,bx,by,cx,cy,R,c){
     if(placed.some(p=>(p.x-x)**2+(p.y-y)**2<(p.r+r)**2))return false;
     placed.push({x,y,r});return true;
   };
+  const ancient=id==='jericho'||id==='elah';
   /* roadside clutter */
-  for(const RC of ROADS){
+  if(!ancient)for(const RC of ROADS){
     for(let k2=0;k2<6;k2++){
       const tt=(k2+0.15+hash2(cx*13+k2*3,cy*7+k2)*0.7)/6;
       const rc=hash2(cx*19+k2*11+seed,cy*23+k2*5);
@@ -4973,7 +5165,23 @@ function propsHD(g,TH,bx,by,cx,cy,R,c){
   if(forced){lmx=SPF.x-bx;lmy=SPF.y-by;}
   if(forced||(pl<0.30&&!nearAnyRoad(bx+lmx,by+lmy,150))){
     landmark=true;
-    if(id==='streets'){
+    if(id==='jericho'){
+      if(!forced){drawRuin(g,lmx-48,lmy,1.8);drawRuin(g,lmx+39,lmy-24,1.3);drawRock(g,lmx,lmy+22,1.1);}
+      drawPalm(g,lmx-106,lmy+57,.85);drawPalm(g,lmx+106,lmy+57,.85);
+    }else if(id==='elah'){
+      g.save();g.translate(lmx,lmy);
+      for(const [width,col] of [[46,'#987040'],[37,'#f4d498'],[28,'#388996'],[18,'#76d4ce'],[3,'#c9f5db']]){
+        g.lineWidth=width;g.strokeStyle=col;g.lineCap='round';g.beginPath();g.moveTo(-115,43);
+        g.bezierCurveTo(-35,64,-52,-32,114,-17);g.stroke();
+      }
+      for(const side of [-1,1]){
+        const tx=side*74,ty=side*54;
+        g.fillStyle='#846039';g.fillRect(tx-2,ty-38,4,49);
+        g.fillStyle=side===1?'#a13c2a':'#31558a';g.fillRect(tx,ty-38,29,19);
+        drawRock(g,tx-10,ty+12,.8);
+      }
+      drawTreeP(g,-21,-57,1,TREE_PALS.green[1]);g.restore();
+    }else if(id==='streets'){
       if(forced||hash2(cx*3,cy*9)<0.5){
         drawLawnStripes(g,lmx-110,lmy-83,220,166);
         for(const side of [-1,1]){
@@ -5022,6 +5230,13 @@ function propsHD(g,TH,bx,by,cx,cy,R,c){
     if(landmark&&Math.abs(px2-lmx)<151&&Math.abs(py2-lmy)<144)continue;
     if(nearAnyRoad(wx,wy,32)||!reserve(px2,py2,33))continue;
     const r=hash2(bx+i*91,by+i*43),v=hash2(bx+i*5,by+i*7);
+    if(ancient){
+      if(r<.26){if(id==='jericho')drawPalm(g,px2,py2,.9);else drawTreeP(g,px2,py2,1,TREE_PALS.green[1]);}
+      else if(r<.62)drawRock(g,px2,py2,.6+v*.6);
+      else if(id==='jericho')drawRuin(g,px2,py2,.75);
+      else drawGrassTuft(g,px2,py2);
+      continue;
+    }
     if(nearAnyRoad(wx,wy,70)){
       if(id==='desert'){if(r<.5)drawCactus(g,px2,py2,.9);else drawRock(g,px2,py2,.85);continue;}
       if(id==='tundra'){if(r<.5)drawSnowDrift(g,px2,py2,1);else drawPine(g,px2,py2,.9,true);continue;}
@@ -5104,7 +5319,7 @@ function propsHD(g,TH,bx,by,cx,cy,R,c){
   }
   /* one big tree per few chunks */
   const lr=hash2(cx*13,cy*7);
-  if(lr<0.22&&!landmark){
+  if(!ancient&&lr<0.22&&!landmark){
     const lx=120+hash2(cx,cy*3)*270,ly=120+hash2(cx*5,cy)*270;
     if(!nearAnyRoad(bx+lx,by+ly,120)&&reserve(lx,ly,65)){
       if(id==='tundra')drawPine(g,lx,ly,1.6+lr,true);
@@ -5150,7 +5365,8 @@ function mapThumb(TH){
     const ch=buildChunk(TH,cx,cy,1);
     const t=document.createElement('canvas');t.width=300;t.height=200;
     t.getContext('2d').drawImage(ch,plaza.x-cx*CHUNK-180,plaza.y-cy*CHUNK-120,360,240,0,0,300,200);
-    if(_mapThumbs.size>=14)_mapThumbs.delete(_mapThumbs.keys().next().value);
+    if(TH.id==='jericho'){const g=t.getContext('2d');g.save();g.scale(5/6,5/6);fortress(g,180,120);g.restore();}
+    if(_mapThumbs.size>=18)_mapThumbs.delete(_mapThumbs.keys().next().value);
     _mapThumbs.set(key,t);
     return t;
   }finally{ROADS=saveR;}
@@ -5223,7 +5439,7 @@ function render(){
       }
     chunkPrefetch();
   }
-  field.draw(ctx);
+  story.draw(ctx);field.draw(ctx);
   {/*ATMOS-PATCH-RB crossfaded world tint (day x (1-duskLerp), night x duskLerp)*/
     if(dusk||duskLerp>0.01){
       ctx.fillStyle=`rgba(22,26,64,${(Math.min(1,duskLerp)*0.34).toFixed(3)})`;
@@ -6239,6 +6455,7 @@ function drawEnemy(e){
   const px=e.x,py=e.y;
   if(!e._shDone)drawShadow(px,py+e.r*0.8,e.r*1.05*(e.isBoss?1.25:1),0.32);
   e._shDone=false;
+  if(e.kind==='goliath')return giantArt(ctx,e);
   const ty=critterType(e);
   const sp0=e.spawnT>0?Math.max(0,1-e.spawnT/(e.spawnMax||0.65)):1;
   /* overshooting pop-in: grows past full size, then settles */
@@ -6460,6 +6677,7 @@ function renderHUD(){
     ctx.restore();
     ctx.globalAlpha=1;
   }
+  story.hud(ctx);
   /* boss bar */
   const boss=enemies.find(e=>e.isBoss&&e.hp>0);
   if(boss){
@@ -6474,7 +6692,7 @@ function renderHUD(){
     ctx.fillRect(bx,by,bw*Math.max(0,boss.hp/boss.maxHp),10);
     ctx.fillStyle='#ffe14d';
     ctx.font='12px '+F1;
-    ctx.fillText('BOSS',W/2,by+5);
+    ctx.fillText(boss.kind==='goliath'?'GOLIATH':'BOSS',W/2,by+5);
     const sx=boss.x-cam.x,sy=boss.y-cam.y;
     if(sx<-30||sx>W+30||sy<-30||sy>H+30){
       const cx2=W/2,cy2=H/2;
@@ -6610,6 +6828,10 @@ function renderHUD(){
       ctx.fillRect(mCx+dx-mSz/2,mCy+dy-mSz/2,mSz,mSz);
     }
     for(const t of turrets){const dx=(t.x-player.x)*mScale,dy=(t.y-player.y)*mScale; if(Math.hypot(dx,dy)>42)continue; ctx.fillStyle='#7da2ff';ctx.fillRect(mCx+dx-1.5,mCy+dy-1.5,3,3);}
+    if(!echoMode&&!story.done)for(const p of story.points){
+      const dx=p.x-player.x,dy=p.y-player.y,k=Math.min(mScale,40/(Math.hypot(dx,dy)||1));
+      ctx.fillStyle='#ffd154';ctx.fillRect(mCx+dx*k-2,mCy+dy*k-2,4,4);
+    }
     const pack=field.trail.find(o=>o.pack);
     if(pack){
       const dx=pack.x-player.x,dy=pack.y-player.y,k=Math.min(mScale,40/(Math.hypot(dx,dy)||1));
@@ -7039,7 +7261,7 @@ function renderChapters(){
 document.getElementById('chaptersBtn').onclick=()=>{renderChapters();showEl('chaptersOv');sfx('tick');};
 document.getElementById('chaptersBack').onclick=()=>{hideEl('chaptersOv');sfx('tick');};
 /* MAPS-OVERHAUL: MAP picker (all maps open; chapters keep the difficulty) */
-function mapChapters(i){const out=[];for(let n=1;n<=12;n++)if(Math.floor((n-1)*7/12)===i)out.push(n);return out.length>1?'Chapters '+out[0]+'\u2013'+out[out.length-1]:'Chapter '+out[0];}
+function mapChapters(i){const out=[];for(let n=1;n<=12;n++)if(chapterMap(n)===THEMES[i])out.push(n);if(!out.length)return 'Free play';return out.length>1?'Chapters '+out[0]+'\u2013'+out[out.length-1]:'Chapter '+out[0];}
 function updMapBtn(){const b=document.getElementById('mapBtn');if(b)b.textContent='\uD83C\uDF0E MAP: '+(mapPick==='auto'?'AUTO':THEME_BY_ID[mapPick].name.toUpperCase());}
 function setMapPick(id){mapPick=(id==='auto'||THEME_BY_ID[id])?id:'auto';try{localStorage.setItem('survivorMap',mapPick);}catch(_){}updMapBtn();missionLabel();}
 function renderMaps(){
