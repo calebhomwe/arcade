@@ -103,8 +103,7 @@ canvas{display:block;position:absolute;inset:0}
 .lc:hover{border-color:#7da2ff;box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 24px rgba(96,165,250,.4);transform:translateY(-2px)}
 .lc:active{transform:scale(.97)}
 .lc.relic{background:linear-gradient(168deg,#4c1d95,#1e1240);border-color:#c084fc;box-shadow:0 0 18px rgba(192,132,252,.45)}
-.lc.relic.cursed{background:linear-gradient(168deg,#7f1d1d,#2a0a0a);border-color:#f87171;box-shadow:0 0 18px rgba(248,113,113,.45)}
-.lc.relic .lc-lv{background:#c084fc;color:#1a0b2e}.lc.relic.cursed .lc-lv{background:#f87171;color:#2a0a0a}
+.lc.relic .lc-lv{background:#c084fc;color:#1a0b2e}
 .lc.gold{background:linear-gradient(168deg,#7a5a10,#3a2906);border-color:#ffd23f;animation:pulseGold .9s infinite alternate}
 @keyframes pulseGold{from{box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 10px rgba(255,210,63,.35)}to{box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 30px rgba(255,210,63,.85)}}
 .lc.green{background:linear-gradient(168deg,#1c4a2e,#0c2317);border-color:#3ea86a}
@@ -817,10 +816,45 @@ function tryDash(){
   sfx('whoosh');
   spawnParticles(player.x,player.y,'#7dd3fc',12,1);
 }
+/*BOSSFIGHT-V1*/
+const BOSSF={arena:null,
+  reset(){this.arena=null;},
+  arenaStart(){if(echoMode)return;const R=Math.min(400,Math.max(300,Math.min(W,H)*0.95));this.arena={x:player.x,y:player.y,r:R,t:0,end:0};
+    warn('BOSS ARENA!');shake=Math.max(shake,8);},
+  alive(){for(const e of enemies)if(e.isBoss&&e.hp>0)return true;return false;},
+  update(dt){const A=this.arena;if(!A)return;A.t+=dt;
+    if(A.end>0){A.end-=dt;if(A.end<=0)this.arena=null;return;}
+    if(A.t>1&&!this.alive()){A.end=0.6;addFloater(player.x,player.y-50,'ARENA CLEAR','#86efac',1,20);return;}
+    const k=Math.min(1,A.t/0.8),R=A.r*(1.6-0.6*k);
+    const dx=player.x-A.x,dy=player.y-A.y,d=Math.hypot(dx,dy);
+    if(d>R-player.r){const m=(R-player.r)/d;player.x=A.x+dx*m;player.y=A.y+dy*m;if(A.t>0.8&&player.iframes<=0&&Math.random()<dt*2){hurtPlayer(4);player.iframes=0.3;}}},
+  tick(b,dt){/* runs for every boss each frame */
+    const A=this.arena;
+    if(A&&A.end<=0){const dx=b.x-A.x,dy=b.y-A.y,d=Math.hypot(dx,dy),R=A.r-b.r;if(d>R){b.x=A.x+dx/d*R;b.y=A.y+dy/d*R;}}
+    if(!b.enraged&&b.hp<b.maxHp*0.5){b.enraged=true;b.speed*=1.25;warn('ENRAGED!');sfx('buzz');shake=Math.max(shake,10);
+      spawnParticles(b.x,b.y,'#ef4444',30,1.8,{sprite:'spark',size:20});if(typeof ANIME!=='undefined')ANIME.bigHit(b.x,b.y,'#ef4444',1);}
+    if(b.enraged)b.bT-=dt*0.4;},
+  pick(b){const r=Math.random();
+    if(r<0.32)return 'telegraph';if(r<0.6)return 'windup';if(r<0.82)return 'spiral';return 'summon';},
+  draw(ctx){const A=this.arena;
+    if(A){const k=Math.min(1,A.t/0.8),R=A.r*(1.6-0.6*k),fade=A.end>0?A.end/0.6:1,now=performance.now()/1000;
+      ctx.save();ctx.globalAlpha=0.9*fade;ctx.lineWidth=6;ctx.strokeStyle='#ef4444';ctx.setLineDash([22,14]);ctx.lineDashOffset=-now*60;
+      ctx.beginPath();ctx.arc(A.x,A.y,R,0,6.283);ctx.stroke();ctx.setLineDash([]);
+      ctx.globalCompositeOperation='lighter';ctx.globalAlpha=0.35*fade;ctx.lineWidth=18;ctx.strokeStyle='#f97316';ctx.beginPath();ctx.arc(A.x,A.y,R,0,6.283);ctx.stroke();
+      ctx.globalAlpha=0.8*fade;ctx.strokeStyle='#fde68a';ctx.lineWidth=2;ctx.beginPath();
+      for(let i=0;i<10;i++){const a=i*0.628+now*0.8,x=A.x+Math.cos(a)*R,y=A.y+Math.sin(a)*R;ctx.moveTo(x,y);ctx.lineTo(x+(Math.random()-0.5)*20,y+(Math.random()-0.5)*20);}ctx.stroke();ctx.restore();}
+    for(const b of enemies){if(!b.isBoss||b.hp<=0)continue;
+      if(b.bState==='windup'){ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.chargeDir);ctx.globalAlpha=0.25+0.25*Math.sin(performance.now()/60);ctx.fillStyle='#ef4444';ctx.fillRect(0,-b.r,430*0.65+b.r,b.r*2);
+        ctx.globalAlpha=0.8;ctx.strokeStyle='#fca5a5';ctx.lineWidth=2;ctx.strokeRect(0,-b.r,430*0.65+b.r,b.r*2);ctx.restore();}
+      if(b.bState==='telegraph'){ctx.save();ctx.globalAlpha=0.3;ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(b.x,b.y,130*(1-Math.max(0,b.bT)/0.9),0,6.283);ctx.fill();
+        ctx.globalAlpha=0.8;ctx.strokeStyle='#fca5a5';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,b.y,130,0,6.283);ctx.stroke();ctx.restore();}
+      if(b.enraged){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=0.35+0.15*Math.sin(performance.now()/90);
+        if(typeof ANIME!=='undefined'){const g=ANIME.glowSpr('#ef4444'),r=b.r*2.2;ctx.drawImage(g,b.x-r,b.y-r,r*2,r*2);}ctx.restore();}}}
+};
 /*RELICS-V1*/
 const RELICS={
-  glass:{icon:'💎',name:'Glass Cannon',desc:'Damage ×2, but max HP is halved',cursed:true},
-  overclock:{icon:'⚙️',name:'Overclock',desc:'Attacks 35% faster, but you take 25% more damage',cursed:true},
+  glass:{icon:'💎',name:'Sharpshooter',desc:'+50% damage from every weapon'},
+  overclock:{icon:'⚙️',name:'Overclock',desc:'All weapons attack 25% faster'},
   chain:{icon:'💥',name:'Chain Reaction',desc:'Kills have a 25% chance to explode and hit nearby enemies'},
   thunder:{icon:'⚡',name:'Storm Caller',desc:'Every 15th kill calls lightning on the biggest crowd'},
   fangs:{icon:'🦇',name:'Vampire Fangs',desc:'Each kill heals 1 HP (elites 10, bosses 50)'},
@@ -839,12 +873,11 @@ const REL={own:{},kills:0,frenzy:0,frenzyT:0,windUsed:false,healAcc:0,
   choices(){const ids=Object.keys(RELICS).filter(id=>!this.own[id]);for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}
     return ids.slice(0,3).map(id=>({t:'relic',id,weight:1}));},
   add(id){this.own[id]=true;const r=RELICS[id];
-    if(id==='glass'){player.maxHp=Math.max(1,Math.round(player.maxHp/2));player.hp=Math.min(player.hp,player.maxHp);}
     if(id==='lucky'){player.critCh=(player.critCh||0)+0.15;player.critMul=(player.critMul||2)*1.5;}
     warn('RELIC: '+r.name.toUpperCase());sfx('win');whiteFlash=Math.max(whiteFlash,0.2);
-    spawnParticles(player.x,player.y,r.cursed?'#f87171':'#c084fc',24,1.6,{sprite:'star',size:18});},
-  dmgMul(){let m=1;if(this.own.glass)m*=2;if(this.own.berserk&&player.hp<player.maxHp*0.5)m*=1.6;if(this.own.momentum&&player.moving)m*=1.3;return m;},
-  cdMul(){let m=1;if(this.own.overclock)m*=0.65;if(this.own.frenzy)m*=1-this.frenzy;return m;},
+    spawnParticles(player.x,player.y,'#c084fc',24,1.6,{sprite:'star',size:18});},
+  dmgMul(){let m=1;if(this.own.glass)m*=1.5;if(this.own.berserk&&player.hp<player.maxHp*0.5)m*=1.6;if(this.own.momentum&&player.moving)m*=1.3;return m;},
+  cdMul(){let m=1;if(this.own.overclock)m*=0.75;if(this.own.frenzy)m*=1-this.frenzy;return m;},
   xpMul(){return this.own.scholar?1.4:1;},
   onKill(e){this.kills++;
     if(this.own.chain&&Math.random()<0.25&&typeof ANIME!=='undefined'){const x=e.x,y=e.y,d=18+player.level*3;
@@ -853,7 +886,7 @@ const REL={own:{},kills:0,frenzy:0,frenzyT:0,windUsed:false,healAcc:0,
     if(this.own.fangs){const h=e.isBoss?50:e.isElite?10:1;if(this.healAcc<25||h>1){player.hp=Math.min(player.maxHp,player.hp+h);this.healAcc+=h;}}
     if(this.own.frenzy){this.frenzy=Math.min(0.4,this.frenzy+0.02);this.frenzyT=1.6;}},
   update(dt){this.healAcc=Math.max(0,this.healAcc-25*dt);if(this.frenzyT>0){this.frenzyT-=dt;if(this.frenzyT<=0)this.frenzy=0;}},
-  hurtIn(d){return this.own.overclock?d*1.25:d;},
+  hurtIn(d){return d;},
   afterHurt(d){
     if(this.own.thorns&&typeof ANIME!=='undefined'){ANIME.hitRing(player.x,player.y,110,d*4,50);ANIME.fx.push({k:'ring',x:player.x,y:player.y,t:0,dur:0.3,r:30,col:'#86efac'});}
 },
@@ -1764,7 +1797,7 @@ function startGame(){
   if(marks>=3)player.weapons[0].lvl=2;
   enemies=[];projectiles=[];eprojs=[];gems=[];pickups=[];zones=[];particles=[];floaters=[];bolts=[];decals=[];corpses=[];
   gameTime=0;spawnT=0;difficulty=1;pendingLevelUps=0;rerollsLeft=1+(metaLv.reroll||0);usedRevive=false;levelSlow=0;
-  shake=0;hitStop=0;redFlash=0;whiteFlash=0;ANIME.reset();FORM.reset();DIR.reset();REL.reset();
+  shake=0;hitStop=0;redFlash=0;whiteFlash=0;ANIME.reset();FORM.reset();DIR.reset();BOSSF.reset();REL.reset();
   nextElite=70;nextHorde=80;nextBoss=150;nextRush=210;bossCount=0;eliteCount=0;bossSpawnN=0;score=0;
   extraBossDone=false;
   const cSc=chapterSel-1;
@@ -2085,7 +2118,7 @@ function horde(){
     enemies.push({x,y,type:'grunt',hp,maxHp:hp,speed:(52+difficulty*3)*hSp,dmg:8+difficulty*1.3,r:13*hSz,xp:1,color:'#6fbf4e',anim:Math.random()*6,hitCd:0,flash:0,kb:{x:0,y:0},ffCd:0,stun:0,spawnT:0.65,spawnMax:0.65});
   }
 }
-function spawnBoss(){
+function spawnBoss(){BOSSF.arenaStart();
   bossSpawnN++;
   enemies.push(makeEnemy('boss'));
   warn(bossSpawnN%2===1?'HORNET QUEEN INCOMING':'TITAN BOA INCOMING');
@@ -2370,7 +2403,7 @@ function update(dt){
       }
     }
   }
-  ANIME.update(dt);/*ANIME-HOOK*/FORM.update(dt);REL.update(dt);
+  ANIME.update(dt);/*ANIME-HOOK*/FORM.update(dt);BOSSF.update(dt);REL.update(dt);
 
   /* projectiles */
   for(const p of projectiles){
@@ -2815,11 +2848,16 @@ function distToSeg(px,py,x1,y1,x2,y2){
 }
 function updateBoss(b,dt){
   b.bT-=dt;
+  BOSSF.tick(b,dt);
   if(b.kind==='goliath')return giantStep(b,dt);
   if(b.kind==='devourer'){
     const dx=player.x-b.x,dy=player.y-b.y,d=Math.hypot(dx,dy)||1;
     b.x+=(dx/d)*b.speed*dt;b.y+=(dy/d)*b.speed*dt;
     if(d<b.r+player.r&&player.iframes<=0){hurtPlayer(b.dmg);player.iframes=0.6;}
+    if(b.spiralT>0){b.spiralT-=dt;b.spT=(b.spT||0)-dt;if(b.spT<=0){b.spT=b.enraged?0.09:0.13;const base=(b.spA=(b.spA||0)+0.42),sp=170+difficulty*3;
+      for(let k=0;k<(b.enraged?3:2);k++){const a=base+k*Math.PI*2/(b.enraged?3:2);eprojs.push({x:b.x,y:b.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:3.4,dmg:10+difficulty});}}}
+    if(b.bT<=0&&(b.devN=(b.devN||0)+1)%3===2){b.bT=2.8;b.spiralT=2.2;warn('BULLET STORM!');}
+    else if(b.bT<=0&&b.devN%3===0){b.bT=2.8;const n=b.enraged?10:7;for(let i=0;i<n;i++){const e=makeEnemy('fast');if(!e)continue;const a=i/n*6.283;e.x=b.x+Math.cos(a)*(b.r+40);e.y=b.y+Math.sin(a)*(b.r+40);enemies.push(e);}warn('MINIONS!');sfx('buzz');}
     if(b.bT<=0){
       b.bT=2.8;
       const n=9,sp=150+difficulty*3;
@@ -2839,8 +2877,8 @@ function updateBoss(b,dt){
     b.x+=(dx/d)*b.speed*dt;b.y+=(dy/d)*b.speed*dt;
     if(d<b.r+player.r&&player.iframes<=0){hurtPlayer(b.dmg);player.iframes=0.6;}
     if(b.bT<=0){
-      b.bState=Math.random()<0.55?'telegraph':'windup';
-      b.bT=b.bState==='telegraph'?0.9:0.7;
+      b.bState=BOSSF.pick(b);
+      b.bT=b.bState==='telegraph'?0.9:b.bState==='windup'?0.85:b.bState==='spiral'?2.2:0.6;b.spT=0;
       b.tele=0;
       if(b.bState==='windup'){
         b.chargeDir=Math.atan2(player.y-b.y,player.x-b.x);
@@ -2856,6 +2894,16 @@ function updateBoss(b,dt){
       const dx=player.x-b.x,dy=player.y-b.y;
       if(dx*dx+dy*dy<rad*rad&&player.iframes<=0){hurtPlayer(b.dmg*1.4);player.iframes=0.6;}
     }
+  }else if(b.bState==='spiral'){
+    b.spT=(b.spT||0)-dt;
+    if(b.spT<=0){b.spT=b.enraged?0.09:0.13;const base=(b.spA=(b.spA||0)+0.42),sp=170+difficulty*3;
+      for(let k=0;k<(b.enraged?3:2);k++){const a=base+k*Math.PI*2/(b.enraged?3:2);eprojs.push({x:b.x,y:b.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:3.4,dmg:10+difficulty});}
+      if(Math.random()<0.3)sfx('tick');}
+    if(b.bT<=0){b.bState='chase';b.bT=2.2+Math.random();}
+  }else if(b.bState==='summon'){
+    if(b.bT<=0){b.bState='chase';b.bT=2.4+Math.random();
+      const n=b.enraged?10:7;for(let i=0;i<n;i++){const e=makeEnemy('fast');if(!e)continue;const a=i/n*6.283;e.x=b.x+Math.cos(a)*(b.r+40);e.y=b.y+Math.sin(a)*(b.r+40);enemies.push(e);}
+      warn('MINIONS!');sfx('buzz');spawnParticles(b.x,b.y,'#a78bfa',20,1.4,{sprite:'puff',size:30});}
   }else if(b.bState==='windup'){
     if(b.bT<=0){b.bState='charge';b.bT=0.65;}
   }else if(b.bState==='charge'){
@@ -2944,7 +2992,7 @@ function renderChoices(){
   list.innerHTML='';
   for(const c of currentChoices){
     const btn=document.createElement('button');
-    btn.className='lc'+(c.t==='evo'?' gold':c.t==='heal'?' green':c.t==='relic'?(RELICS[c.id].cursed?' relic cursed':' relic'):'');
+    btn.className='lc'+(c.t==='evo'?' gold':c.t==='heal'?' green':c.t==='relic'?' relic':'');
     let icon,name,lvTxt,desc;
     let iconK=null;
     if(c.t==='w'||c.t==='nw'||c.t==='evo'){
@@ -2968,7 +3016,7 @@ function renderChoices(){
       lvTxt=lv>0?('Lv.'+lv+' → Lv.'+(lv+1)):'NEW!';
       desc=def.desc;
     }else if(c.t==='relic'){
-      const r=RELICS[c.id];icon='<span style="font-size:30px">'+r.icon+'</span>';name=r.name;lvTxt=r.cursed?'CURSED':'RELIC';desc=r.desc;
+      const r=RELICS[c.id];icon='<span style="font-size:30px">'+r.icon+'</span>';name=r.name;lvTxt='RELIC';desc=r.desc;
     }else{
       iconK='feast';icon='';name='Roast Chicken';lvTxt='+50 HP';
       desc='Restore 50 HP and +10 max HP';
@@ -6142,7 +6190,7 @@ function render(){
   ctx.globalCompositeOperation='source-over';
   ctx.globalAlpha=1;
 
-  ANIME.draw(ctx);/*ANIME-HOOK*/
+  ANIME.draw(ctx);/*ANIME-HOOK*/BOSSF.draw(ctx);
   /* floaters */
   ctx.textAlign='center';
   for(const f of floaters){
