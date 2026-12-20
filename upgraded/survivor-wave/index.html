@@ -102,6 +102,9 @@ canvas{display:block;position:absolute;inset:0}
 .lc{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:16px;background:linear-gradient(168deg,#2b3a63,#141d36);border:2.5px solid #3d5387;box-shadow:0 4px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);cursor:pointer;text-align:left;color:#eef2f7;font-family:inherit;transition:transform .1s ease,border-color .1s ease,box-shadow .1s ease}
 .lc:hover{border-color:#7da2ff;box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 24px rgba(96,165,250,.4);transform:translateY(-2px)}
 .lc:active{transform:scale(.97)}
+.lc.relic{background:linear-gradient(168deg,#4c1d95,#1e1240);border-color:#c084fc;box-shadow:0 0 18px rgba(192,132,252,.45)}
+.lc.relic.cursed{background:linear-gradient(168deg,#7f1d1d,#2a0a0a);border-color:#f87171;box-shadow:0 0 18px rgba(248,113,113,.45)}
+.lc.relic .lc-lv{background:#c084fc;color:#1a0b2e}.lc.relic.cursed .lc-lv{background:#f87171;color:#2a0a0a}
 .lc.gold{background:linear-gradient(168deg,#7a5a10,#3a2906);border-color:#ffd23f;animation:pulseGold .9s infinite alternate}
 @keyframes pulseGold{from{box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 10px rgba(255,210,63,.35)}to{box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 30px rgba(255,210,63,.85)}}
 .lc.green{background:linear-gradient(168deg,#1c4a2e,#0c2317);border-color:#3ea86a}
@@ -814,6 +817,48 @@ function tryDash(){
   sfx('whoosh');
   spawnParticles(player.x,player.y,'#7dd3fc',12,1);
 }
+/*RELICS-V1*/
+const RELICS={
+  glass:{icon:'💎',name:'Glass Cannon',desc:'Damage ×2, but max HP is halved',cursed:true},
+  overclock:{icon:'⚙️',name:'Overclock',desc:'Attacks 35% faster, but you take 25% more damage',cursed:true},
+  chain:{icon:'💥',name:'Chain Reaction',desc:'Kills have a 25% chance to explode and hit nearby enemies'},
+  thunder:{icon:'⚡',name:'Storm Caller',desc:'Every 15th kill calls lightning on the biggest crowd'},
+  fangs:{icon:'🦇',name:'Vampire Fangs',desc:'Each kill heals 1 HP (elites 10, bosses 50)'},
+  berserk:{icon:'😤',name:'Berserker',desc:'+60% damage while below 50% HP'},
+  thorns:{icon:'🌵',name:'Thorns',desc:'When hit, blast enemies around you for 4× the damage'},
+  momentum:{icon:'🏃',name:'Momentum',desc:'+30% damage while moving'},
+  frenzy:{icon:'🔥',name:'Frenzy',desc:'Fast kills stack up to +40% attack speed'},
+  lucky:{icon:'🍀',name:'Lucky Star',desc:'+15% crit chance and crits hit 50% harder'},
+  wind:{icon:'🪽',name:'Second Wind',desc:'Once per run, survive a fatal hit and go Ascended'},
+  scholar:{icon:'📜',name:'Scholar',desc:'+40% XP from gems'}
+};
+const REL={own:{},kills:0,frenzy:0,frenzyT:0,windUsed:false,healAcc:0,
+  reset(){this.own={};this.kills=0;this.frenzy=0;this.frenzyT=0;this.windUsed=false;this.healAcc=0;},
+  has(id){return !!this.own[id];},
+  isRound(){return player.level>=5&&player.level%5===0&&this.choices().length>0;},
+  choices(){const ids=Object.keys(RELICS).filter(id=>!this.own[id]);for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}
+    return ids.slice(0,3).map(id=>({t:'relic',id,weight:1}));},
+  add(id){this.own[id]=true;const r=RELICS[id];
+    if(id==='glass'){player.maxHp=Math.max(1,Math.round(player.maxHp/2));player.hp=Math.min(player.hp,player.maxHp);}
+    if(id==='lucky'){player.critCh=(player.critCh||0)+0.15;player.critMul=(player.critMul||2)*1.5;}
+    warn('RELIC: '+r.name.toUpperCase());sfx('win');whiteFlash=Math.max(whiteFlash,0.2);
+    spawnParticles(player.x,player.y,r.cursed?'#f87171':'#c084fc',24,1.6,{sprite:'star',size:18});},
+  dmgMul(){let m=1;if(this.own.glass)m*=2;if(this.own.berserk&&player.hp<player.maxHp*0.5)m*=1.6;if(this.own.momentum&&player.moving)m*=1.3;return m;},
+  cdMul(){let m=1;if(this.own.overclock)m*=0.65;if(this.own.frenzy)m*=1-this.frenzy;return m;},
+  xpMul(){return this.own.scholar?1.4:1;},
+  onKill(e){this.kills++;
+    if(this.own.chain&&Math.random()<0.25&&typeof ANIME!=='undefined'){const x=e.x,y=e.y,d=18+player.level*3;
+      setTimeout(()=>{try{if(state!=='play')return;ANIME.hitRing(x,y,64,d,30);ANIME.fx.push({k:'pop',x,y,t:0,dur:0.25,r:64});}catch(_){}},60);}
+    if(this.own.thunder&&this.kills%15===0&&typeof strikeLightning==='function'&&typeof ANIME!=='undefined'){const t=ANIME.cluster(player.x,player.y,520);if(t)strikeLightning(t.x,t.y,120,40+player.level*6);}
+    if(this.own.fangs){const h=e.isBoss?50:e.isElite?10:1;if(this.healAcc<25||h>1){player.hp=Math.min(player.maxHp,player.hp+h);this.healAcc+=h;}}
+    if(this.own.frenzy){this.frenzy=Math.min(0.4,this.frenzy+0.02);this.frenzyT=1.6;}},
+  update(dt){this.healAcc=Math.max(0,this.healAcc-25*dt);if(this.frenzyT>0){this.frenzyT-=dt;if(this.frenzyT<=0)this.frenzy=0;}},
+  hurtIn(d){return this.own.overclock?d*1.25:d;},
+  afterHurt(d){
+    if(this.own.thorns&&typeof ANIME!=='undefined'){ANIME.hitRing(player.x,player.y,110,d*4,50);ANIME.fx.push({k:'ring',x:player.x,y:player.y,t:0,dur:0.3,r:30,col:'#86efac'});}
+},
+  preDeath(){if(this.own.wind&&!this.windUsed&&player.hp<=0){this.windUsed=true;player.hp=1;player.iframes=3;addFloater(player.x,player.y-44,'SECOND WIND!','#fef08a',1,22);if(typeof FORM!=='undefined')FORM.start('gold');}}
+};
 /*DIRECTOR-V1*/
 const DIR={phase:'build',t:0,cycle:0,stress:0,dmgWin:0,lowT:0,pityCD:0,dbg:/[?&]dir=1/.test(location.search),log:[],
   reset(){this.phase='build';this.t=0;this.cycle=0;this.stress=0;this.dmgWin=0;this.lowT=0;this.pityCD=0;this.log.length=0;},
@@ -1332,6 +1377,7 @@ function weaponStats(w){
   base.dmg*=1+Math.min(0.30,player.combo*0.01);
   base.dmg*=player.metaAtk||1;
   base.dmg*=FORM.dmgMul();
+  base.dmg*=REL.dmgMul();
   if(player.ultActive>0)base.dmg*=1.02;
   base.area*=1;
   return base;
@@ -1340,6 +1386,7 @@ function weaponCd(w){
   let c=(w.id==='shotgun'&&w.evo)?0.085:WEAPONS[w.id].cd(w.lvl);
   c*=1-0.08*(player.passives.battery||0);
   c*=FORM.cdMul();
+  c*=REL.cdMul();
   c*=1-0.04*(player.passives.bracer||0);
   return Math.max(0.16,c);
 }
@@ -1717,7 +1764,7 @@ function startGame(){
   if(marks>=3)player.weapons[0].lvl=2;
   enemies=[];projectiles=[];eprojs=[];gems=[];pickups=[];zones=[];particles=[];floaters=[];bolts=[];decals=[];corpses=[];
   gameTime=0;spawnT=0;difficulty=1;pendingLevelUps=0;rerollsLeft=1+(metaLv.reroll||0);usedRevive=false;levelSlow=0;
-  shake=0;hitStop=0;redFlash=0;whiteFlash=0;ANIME.reset();FORM.reset();DIR.reset();
+  shake=0;hitStop=0;redFlash=0;whiteFlash=0;ANIME.reset();FORM.reset();DIR.reset();REL.reset();
   nextElite=70;nextHorde=80;nextBoss=150;nextRush=210;bossCount=0;eliteCount=0;bossSpawnN=0;score=0;
   extraBossDone=false;
   const cSc=chapterSel-1;
@@ -2125,7 +2172,7 @@ function killEnemy(e){
   }
   player.combo++;player.comboT=2.5;
   if(player.combo>0&&player.combo%20===0&&player.dashCd>0){player.dashCd=0;addFloater(player.x,player.y-38,'DASH REFUND','#7dd3fc',0.9,13);sfx('tick');}
-  player.ult=Math.min(1,(player.ult||0)+(e.isBoss?0.15:e.isElite?0.05:0.007));FORM.onKill(e);
+  player.ult=Math.min(1,(player.ult||0)+(e.isBoss?0.15:e.isElite?0.05:0.007));FORM.onKill(e);REL.onKill(e);
   score+=10+Math.min(player.combo,50);
   spawnParticles(e.x,e.y,e.isBoss?'#f87171':e.color,e.isBoss?36:e.isElite?24:8,e.isBoss?2.2:1,e.isBoss?{sprite:'smoke',size:60}:{sprite:'puff',size:28});
   if(e.isBoss){
@@ -2323,7 +2370,7 @@ function update(dt){
       }
     }
   }
-  ANIME.update(dt);/*ANIME-HOOK*/FORM.update(dt);
+  ANIME.update(dt);/*ANIME-HOOK*/FORM.update(dt);REL.update(dt);
 
   /* projectiles */
   for(const p of projectiles){
@@ -2743,11 +2790,13 @@ function update(dt){
 }
 function hurtPlayer(dmg){
   if(FORM.onHurt())return;
+  dmg=REL.hurtIn(dmg);
   /* DAILY-PATCH-R2 */if(dailyActive&&dailyMod&&dailyMod.dm)dmg*=dailyMod.dm;
   dmg*=1-(player.metaArmor||0);
   player.hp-=dmg;buzz(60);
+  REL.preDeath();
   hurtFx();
-  DIR.hurt(dmg);FORM.afterHurt();
+  DIR.hurt(dmg);REL.afterHurt(dmg);FORM.afterHurt();
 }
 function hurtFx(){
   player._hurtT=0.24;/*HERO-V2 hurt flash*/
@@ -2823,6 +2872,7 @@ function updateBoss(b,dt){
 
 /* ============================== XP / LEVELUP ============================== */
 function gainXP(amt){
+  amt*=REL.xpMul();
   if(!tutDone&&!tutGem){tutGem=true;tutShow('Gems = XP → level up!');}
   player.xp+=amt;
   while(player.xp>=player.xpNext){
@@ -2876,12 +2926,16 @@ function drawChoices(){
   return picks;
 }
 let currentChoices=[];
+let relicRound=false;
 function showLevelUp(){
   state='levelup';
   document.getElementById('lvlTitle').textContent='LEVEL '+player.level;
   document.getElementById('rerollBtn').disabled=rerollsLeft<=0;
   document.getElementById('rerollBtn').textContent='🔄 Reroll ('+rerollsLeft+' left)';
-  currentChoices=drawChoices();
+  relicRound=REL.isRound();
+  if(relicRound)document.getElementById('lvlTitle').textContent='RELIC!';
+  {const h=document.querySelector('#lvlup .hint');if(h)h.textContent=relicRound?'Pick one: it changes the whole run':'Choose an upgrade';}
+  currentChoices=relicRound?REL.choices():drawChoices();
   renderChoices();
   showEl('lvlup');
 }
@@ -2890,7 +2944,7 @@ function renderChoices(){
   list.innerHTML='';
   for(const c of currentChoices){
     const btn=document.createElement('button');
-    btn.className='lc'+(c.t==='evo'?' gold':c.t==='heal'?' green':'');
+    btn.className='lc'+(c.t==='evo'?' gold':c.t==='heal'?' green':c.t==='relic'?(RELICS[c.id].cursed?' relic cursed':' relic'):'');
     let icon,name,lvTxt,desc;
     let iconK=null;
     if(c.t==='w'||c.t==='nw'||c.t==='evo'){
@@ -2913,6 +2967,8 @@ function renderChoices(){
       icon='';name=def.name;
       lvTxt=lv>0?('Lv.'+lv+' → Lv.'+(lv+1)):'NEW!';
       desc=def.desc;
+    }else if(c.t==='relic'){
+      const r=RELICS[c.id];icon='<span style="font-size:30px">'+r.icon+'</span>';name=r.name;lvTxt=r.cursed?'CURSED':'RELIC';desc=r.desc;
     }else{
       iconK='feast';icon='';name='Roast Chicken';lvTxt='+50 HP';
       desc='Restore 50 HP and +10 max HP';
@@ -2928,7 +2984,7 @@ document.getElementById('rerollBtn').onclick=()=>{
   sfx('tick');
   document.getElementById('rerollBtn').disabled=rerollsLeft<=0;
   document.getElementById('rerollBtn').textContent='🔄 Reroll ('+rerollsLeft+' left)';
-  currentChoices=drawChoices();
+  currentChoices=relicRound?REL.choices():drawChoices();
   renderChoices();
 };
 function applyChoice(c){
@@ -2958,6 +3014,7 @@ function applyChoice(c){
     whiteFlash=0.3;shake=12;
     sfx('win');
   }
+  else if(c.t==='relic'){REL.add(c.id);}
   else if(c.t==='heal'){if(player.maxHp<1500)player.maxHp+=10;player.hp=Math.min(player.maxHp,player.hp+50);}
   pendingLevelUps--;
   hideEl('lvlup');
