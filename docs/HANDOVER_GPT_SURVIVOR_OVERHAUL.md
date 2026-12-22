@@ -98,3 +98,12 @@ All applied to `upgraded/survivor-wave/index.html`. Do not rerun them.
 - **9994_home** `HOME` builds the one-screen menu from the old buttons.
 
 Checked: 133 Test Lab entries in WebKit and Chromium, full bot runs, an old save carried across, offline. Not checked: a real iPhone, and how anything sounds by ear.
+
+## Patches 9995 and 9996 (23 December 2026)
+
+Applied to `upgraded/survivor-wave/index.html`. Do not rerun them.
+
+- **9995_looks** `LOOK` draws every hero and comrade from 3D renders in `assets/looks`. A look = hair or hat (`h`), hair colour, skin, eyes, beard (`b`), eyewear (`f`), headphones (`x`), outfit (`o`), outfit colour and accent colour. The renders are neutral grey plus a colour map, tinted live; sheets are 9 directions (left is mirrored) by 9 frames, built a row at a time. Saved in localStorage `survivorLook` ({set, own}). `CHIBI` is only the stand-in until the pictures load. The style screen is `LOOK.open(id)`.
+- Also in 9995: Head Start gives levels only. `EARN.lv()` counts levels gained in this run for ULT, towers and mortar; `EARN.due(i)` brings one friend per stage boss beaten.
+- **9996_scenery** `PROPS` draws trees, rocks, cars and street furniture from `assets/looks/scenery.webp`. Low things are painted into the ground chunk; tall things go in `chunk.tall` and are sorted with the crowd, going see-through when they would hide you. No skulls or bones. Particle PNGs now have real transparency (they had black backgrounds, which showed as solid squares).
+- **Rebuilding the art**: `parts/art3d/creator.py` (people), `props.py` (scenery), then `pack.py` and `pack_props.py`. Needs Blender's Python (bpy) and the two CC0 packs named in `assets/looks/CREDITS.txt`. To add a hairstyle: add it to `H` in creator.py, render, pack, and list it in `LOOK.HAIR`.
