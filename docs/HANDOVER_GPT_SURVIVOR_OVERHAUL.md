@@ -79,3 +79,5 @@ Caleb's Figma file, "Survivor Wave — UI overhaul": https://www.figma.com/desig
 90 pacing Director, 95 relics, 97 boss fights, 98 gear, 99/99b Munesu's Studio and song, 991 TEAM (pets, squad, tech),
 992 sound pack (assets/sfx3, real CC0 recordings; rebuild with build_sfx3.py), 993 retention (free daily crate, NEXT UP goals,
 second-chance boost, on-device play log in localStorage `survivorPlays`). The audio half of GPT_TASK_WEAPON_FX_AUDIO.md is done.
+994 towers without a cap or tier limit + BANK tower (the invest button) + phone upgrade button, DIFF (4 difficulties), WAVE (numbered
+themed waves), JACK (jackpot orbs, pot in localStorage `survivorJackpot`), landscape phone layout.
