@@ -74,3 +74,8 @@ Caleb's Figma file, "Survivor Wave — UI overhaul": https://www.figma.com/desig
 - Nothing in this overhaul has run on a real phone.
 - No one has listened to the sound by ear.
 - The overhaul patches have not been tested offline from the home screen.
+
+## Added since this handover was first written
+90 pacing Director, 95 relics, 97 boss fights, 98 gear, 99/99b Munesu's Studio and song, 991 TEAM (pets, squad, tech),
+992 sound pack (assets/sfx3, real CC0 recordings; rebuild with build_sfx3.py), 993 retention (free daily crate, NEXT UP goals,
+second-chance boost, on-device play log in localStorage `survivorPlays`). The audio half of GPT_TASK_WEAPON_FX_AUDIO.md is done.
