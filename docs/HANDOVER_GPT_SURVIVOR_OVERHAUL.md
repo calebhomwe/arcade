@@ -81,3 +81,5 @@ Caleb's Figma file, "Survivor Wave — UI overhaul": https://www.figma.com/desig
 second-chance boost, on-device play log in localStorage `survivorPlays`). The audio half of GPT_TASK_WEAPON_FX_AUDIO.md is done.
 994 towers without a cap or tier limit + BANK tower (the invest button) + phone upgrade button, DIFF (4 difficulties), WAVE (numbered
 themed waves), JACK (jackpot orbs, pot in localStorage `survivorJackpot`), landscape phone layout.
+995 HIRE (buy pets/squad/tech, recruit drop from bosses), CAMP (12-chapter campaign, checkpoint in localStorage `survivorCampaign`),
+LAB (`?lab=1`, 114 guided tests, writes only `survivorLab`), first boss at 80 s in normal runs.
