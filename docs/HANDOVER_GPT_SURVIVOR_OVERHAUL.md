@@ -83,3 +83,4 @@ second-chance boost, on-device play log in localStorage `survivorPlays`). The au
 themed waves), JACK (jackpot orbs, pot in localStorage `survivorJackpot`), landscape phone layout.
 995 HIRE (buy pets/squad/tech, recruit drop from bosses), CAMP (12-chapter campaign, checkpoint in localStorage `survivorCampaign`),
 LAB (`?lab=1`, 114 guided tests, writes only `survivorLab`), first boss at 80 s in normal runs.
+996 FOE (map-themed enemy traits), INTRO (boss entrances), CLASH (tap beam clash, freezes `update`), STYLE (D-SSS rank). Lab now has 122 tests.
