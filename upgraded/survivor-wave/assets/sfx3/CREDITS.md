@@ -101,3 +101,16 @@ Source files:
 - sounds/soundkit/sfx/airy-shimmer-riser.wav
 - sounds/soundkit/sfx/metal-hammer-hit-1.wav
 - sounds/soundkit/sfx/power-down-sweep.wav
+- sounds/lavender-cc0-sounds/kenney_musicjingles/Audio/Hit jingles/jingles_HIT11.ogg
+- sounds/sfx-kit/impacts/impact-medium-firm.wav
+- sounds/sfx-kit/mechanical/mechanical-latch-heavy.wav
+- sounds/sfx-kit/mechanical/mechanical-latch-light.wav
+- sounds/sfx-kit/mechanical/mechanical-ratchet-heavy.wav
+- sounds/sfx-kit/mechanical/mechanical-switch-light.wav
+- sounds/sfx-kit/money/money-coin-drop.wav
+- sounds/sfx-kit/money/money-coin-stack.wav
+- sounds/sfx-kit/money/money-coins-pour.wav
+- sounds/sfx-kit/pops/pop-small-bubble.wav
+- sounds/sfx-kit/shimmers/shimmer-medium-soft.wav
+- sounds/sfx-kit/shimmers/shimmer-medium-sparkle.wav
+- sounds/sfx-kit/shimmers/shimmer-short-soft.wav
