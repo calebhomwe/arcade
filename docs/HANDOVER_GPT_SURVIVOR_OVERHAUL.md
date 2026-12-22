@@ -84,3 +84,17 @@ themed waves), JACK (jackpot orbs, pot in localStorage `survivorJackpot`), lands
 995 HIRE (buy pets/squad/tech, recruit drop from bosses), CAMP (12-chapter campaign, checkpoint in localStorage `survivorCampaign`),
 LAB (`?lab=1`, 114 guided tests, writes only `survivorLab`), first boss at 80 s in normal runs.
 996 FOE (map-themed enemy traits), INTRO (boss entrances), CLASH (tap beam clash, freezes `update`), STYLE (D-SSS rank). Lab now has 122 tests.
+
+## Patches 997 to 9994 (22 December 2026)
+
+All applied to `upgraded/survivor-wave/index.html`. Do not rerun them.
+
+- **997_music_mix** `MIX` is the only code that decides which track is heard (theme or Munesu's song, never both). Volumes: master, effects, music, song.
+- **998_calm_sound** Level-up, pickup, chest, mission and wave each have their own sound, built by `build_sfx4.py`. `TIRES` makes repeats quieter. The owner dislikes marimba, steel drum and pitched pickup sounds: do not bring them back.
+- **999_earn** `EARN`: solo start, rescue cages, in-run unlocks, menu and hero unlocks, level-up tools (reroll, ban, keep, skip, focus), Start over.
+- **9991_stages** `RUN`: 4 to 6 stages of objective, wave, boss, road choice. `RUN.soak` keeps a boss fight near its target length. Endless continues in stages. The campaign uses `CAMP.OB` for its objectives.
+- **9992_slots** `JACK` is now the Lucky Reels machine. Old saved jackpots become spins.
+- **9993_chibi** `CHIBI.draw` draws every hero and comrade (art in `parts/chibi.js`).
+- **9994_home** `HOME` builds the one-screen menu from the old buttons.
+
+Checked: 133 Test Lab entries in WebKit and Chromium, full bot runs, an old save carried across, offline. Not checked: a real iPhone, and how anything sounds by ear.
