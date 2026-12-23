@@ -34,7 +34,7 @@ Storage. Each site's service worker only controls its own path.
 - **Shared-origin rule**: no worker may delete another site's caches. The arcade worker clears only its own
   `arcade-v*` shell caches, so Pocket Arcade's `arcade-hub-mobile-*` packages and `ca-games-v1` survive a portal
   update.
-- **Known issue, left for the owner:** `Nistar/sw.js` deletes every cache except its own when it activates, so
+- **Fixed 23 December 2026** (the new worker only removes its own caches). Before: `Nistar/sw.js` deleted every cache except its own when it activates, so
   opening Nistar can wipe every saved game on this origin. AGENTS.md says not to touch NISTAR, so this branch does
   not change it. The one-line fix, evicting only Nistar's own caches, is described in issue #15.
 

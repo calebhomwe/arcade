@@ -67,7 +67,7 @@ Independent critics (reports in `docs/handoff-reports/crit_C1..C5.md`) scored th
 - **PR #2** (Word Dungeon renamed "The King's Locks") is open on `claude/screenshot-testing-error-fixes-rjinem` and was written against the old Word Dungeon, which was rebuilt since; expect conflicts. The Copilot draft PRs (hub #5, neon-game-arcade #3, playables #3) are unmerged and may duplicate this work.
 
 ## Rules the owner set (still apply)
-- Do not touch NISTAR, Heaven's Grace or either Chef Chloe. Keep faith/Bible content as it is. Do not overwrite Kingdom Defense or Summit Line game code (additive hooks only).
+- NISTAR was rebuilt at the owner's request (23 December 2026, `docs/NISTAR.md`). Do not touch the Godot Heaven's Grace or either Chef Chloe. Keep faith/Bible content as it is. Do not overwrite Kingdom Defense or Summit Line game code (additive hooks only).
 - Real free assets only (CC0 or licensed, recorded in each game's `LICENSES.md`); no placeholder primitives standing in for art. Never print or commit a key (ElevenLabs and Meshy keys exist outside the repos).
 - Chili Firm keeps its "weed firm x Wiz Khalifa style but with hot chilli" vibe. Learning games stay correct (no answer-giving cheat codes).
 - Be honest in reports and in the video: say "no real iPhone yet" until there has been one.
@@ -167,7 +167,7 @@ Verified in WebKit by injecting a new stamp: the label flips, the tap
 re-downloads and the record takes the new stamp. Records saved before stamps
 existed are treated as current, not stale.
 
-**Nistar is not offered for download on purpose.** Its own service worker
+**Out of date since 23 December 2026: Nistar's new worker only removes its own boxes.** Before that, Nistar was not offered for download on purpose. Its own service worker
 deletes every cache on the origin when it activates, so the portal cannot
 promise a saved copy survives a Nistar session. Scoping that cleanup to `hg-*`
 is a one-line fix but NISTAR is on the owner's do-not-touch list; ask first.
