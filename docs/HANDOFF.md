@@ -255,3 +255,7 @@ loads one page in WebKit at iPhone 13 size, reports page errors, failed
 requests, overflow and every clipped `#ui` element, and writes before/after
 screenshots. It found the Claire label and measure My Mini Mart.
 
+
+
+## Claire's Little Meadow, 23 December 2026
+`upgraded/little-meadow/` is the web export of `calebhomwe/claires-big-life-adventure`, branch `claude/feel-pass-2026-12` (PR #7, not merged: the owner decides). To update it: export, run that repo's `tools/web_postexport.py OUT`, copy OUT here. See `docs/HANDOVER.md` in that repo.
