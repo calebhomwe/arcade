@@ -113,4 +113,19 @@ Applied to `upgraded/survivor-wave/index.html`. Do not rerun them.
 
 Checked for 9995 to 9997: 140 Test Lab entries in WebKit and Chromium, bot runs (4 of 5 won, same as the build before), portrait and landscape, an old save, offline. Not checked: a real iPhone, and sound by ear.
 
-Next in line: the enemies and bosses still use the older flat art.
+## Patches 9999 to 99991 (23 December 2026)
+
+Applied to `upgraded/survivor-wave/index.html`. Do not rerun them.
+
+- **9999_wild** (code in `parts/wild.js`)
+  - `WILD`: each map has five creatures and a boss (`WILD.MAP`), drawn from `assets/looks/foes_<map>.webp`. `foes_all` holds what every map shares (jelly, Hornet Queen, blimp, nest, thief, power core, mech suit), `foes_giant` is Goliath, `foes_pets` the pets. Only the current map stays in memory. `WILD.B` holds one brain per creature; returning false falls back to the old walk for that enemy type. If a picture is missing, the old painter still draws.
+  - `HAZ`: pools, lobbed shots, ground marks, shock rings, beams, stampedes. Every one shows itself before it hurts.
+  - `KING`: boss moves per map. Below half health each boss adds one move and speeds up. `b.gone` means it cannot be hit (underground or in the sky).
+  - `SUIT`: the mech suit, dropped at the wave of stage 2 and of the last stage but one. 15 seconds; a hit costs one second.
+  - `ZOO`: first-meeting cards and the CREATURES page (saved in `survivorZoo`).
+  - New stage goals `defend` and `thief`; a stampede once per stage from stage 2.
+- **99990_icons** Every emoji is drawn by our own colour font, `assets/fonts/icons3d.ttf` (family `SVI`, one PNG per emoji). To add one: model it in `parts/art3d/icons.py`, run `pack_icons.py`, keep the emoji in the code. Pickups come from `assets/looks/loot.webp`. The kill counter is a sword, not a skull. The full-screen colour inversion on big hits is gone.
+- **99991_light** `DECO` paints 3D grass, flowers, leaves, shells, snow and stones into the ground. `LIGHT` adds sun and shade per map. `PROPS.rnd` replaces `hash2` for scenery, because `hash2` only returns low numbers and the same trees kept coming up.
+- **Rebuilding the art**: `creatures.py`, `icons.py`, `deco.py`, then `pack_creatures.py`, `pack_icons.py`, `pack_deco.py` in `parts/art3d`.
+
+Checked for 9999 to 99991: all 183 Test Lab entries in WebKit and Chromium, every boss move by screenshot, bot runs against the old build. Not checked: a real iPhone, and sound by ear.
