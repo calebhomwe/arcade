@@ -7021,7 +7021,7 @@ function render(){
     for(let cxx=cx0;cxx<=cx1;cxx++)
       for(let cyy=cy0;cyy<=cy1;cyy++){
         const ch=getChunk(cxx,cyy);
-        ctx.drawImage(ch,cxx*CHUNK,cyy*CHUNK,CHUNK,CHUNK);
+        ctx.drawImage(ch,cxx*CHUNK,cyy*CHUNK,CHUNK+.8,CHUNK+.8);/*no hairline*/
         if(ch.lamps)for(const L of ch.lamps)window.visLamps.push(L);
         if(ch.tall)for(const o of ch.tall)if(o.x>cam.x-130&&o.x<cam.x+W+130&&o.y>cam.y-20&&o.y<cam.y+H+230)PROPS.vis.push(o);
         if(ch.neons&&ch.neons.length)for(const N of ch.neons){
