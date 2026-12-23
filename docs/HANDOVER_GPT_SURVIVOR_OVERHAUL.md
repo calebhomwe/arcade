@@ -107,3 +107,9 @@ Applied to `upgraded/survivor-wave/index.html`. Do not rerun them.
 - Also in 9995: Head Start gives levels only. `EARN.lv()` counts levels gained in this run for ULT, towers and mortar; `EARN.due(i)` brings one friend per stage boss beaten.
 - **9996_scenery** `PROPS` draws trees, rocks, cars and street furniture from `assets/looks/scenery.webp`. Low things are painted into the ground chunk; tall things go in `chunk.tall` and are sorted with the crowd, going see-through when they would hide you. No skulls or bones. Particle PNGs now have real transparency (they had black backgrounds, which showed as solid squares).
 - **Rebuilding the art**: `parts/art3d/creator.py` (people), `props.py` (scenery), then `pack.py` and `pack_props.py`. Needs Blender's Python (bpy) and the two CC0 packs named in `assets/looks/CREDITS.txt`. To add a hairstyle: add it to `H` in creator.py, render, pack, and list it in `LOOK.HAIR`.
+- **9997_army** `ARMY` (art in `assets/looks/army.webp`, built by `parts/art3d/units.py` and `pack_units.py`) runs and draws all thirteen units; the old turret loops are gone. `ARMY.U` holds names, unlock prices and the two paths; `TURRETS` holds cost, range and rate. Paths are picked at tier 3, tier 8 gives both. Loadout of five and unlocks: localStorage `survivorArmy` ({own, load}). `ARMY.open()` is the build tray, `ARMY.slow()` slows time while it is open, `ARMY.show()` is the army screen. Keys: T opens the tray, 1 to 5 build.
+- Unlock prices assume a won run pays roughly 6,000 gold (bot average).
+
+Checked for 9995 to 9997: 140 Test Lab entries in WebKit and Chromium, bot runs (4 of 5 won, same as the build before), portrait and landscape, an old save, offline. Not checked: a real iPhone, and sound by ear.
+
+Next in line: the enemies and bosses still use the older flat art.
