@@ -129,3 +129,19 @@ Applied to `upgraded/survivor-wave/index.html`. Do not rerun them.
 - **Rebuilding the art**: `creatures.py`, `icons.py`, `deco.py`, then `pack_creatures.py`, `pack_icons.py`, `pack_deco.py` in `parts/art3d`.
 
 Checked for 9999 to 99991: all 183 Test Lab entries in WebKit and Chromium, every boss move by screenshot, bot runs against the old build. Not checked: a real iPhone, and sound by ear.
+
+## Patch 99992: gear, player level and the five menu pages (23 December 2026)
+
+Applied to `upgraded/survivor-wave/index.html`. Do not rerun it. Code in `parts/gear_items.js`, `parts/equip_core.js`, `parts/hub.js`, `parts/hub.css`.
+
+- **Items** `GEAR_ITEMS`: 29 pieces in six slots. `st` is the base stat, `sk` is one skill for each of Good, Better, Excellent, Epic, Legend. Skill keys and their wording are in `FX_TXT`; what they do in a run is in `GX` (or `GEAR.apply`). A weapon item has `w`, the weapon a run starts with. `S:1` is top grade; six of them make the Armour of God set (`SET_GOD`).
+- **An item in the save** is `{id,it,r,p,l}`: rarity 0 to 5, plus steps, level. Old saves have no `p` or `l` and load as +0, level 1.
+- **Merging** (`GEAR.need`): three of the same up to Excellent, then spare pieces of the same slot for +1 and +2, then one of the same item for the next colour. Levels always come back as gold and blueprints. Changing an item moves the level to the new one.
+- **HD** (localStorage `survivorHub`): player level and XP, rubies, blueprints, treasures, shop of the day, trials won. No real money anywhere, and no energy limit, on purpose.
+- **TREA**: twelve treasures dropped by bosses. **TRI**: three trials per cleared chapter, built on the daily challenge rules (`dailyMod`).
+- **Weapon parts** are a fourth kind of team item, `chip`.
+- **HUB**: bottom bar (Shop, Gear, Battle, Challenge, Base), the Gear page with Evolve, Tech, Survivors, Pets and Collection, and merge. Evolve is the old Armory (`META`, `metaLv`), laid out by player level in `HUB.EV`. The old gear, team, armory, heroes and more windows are no longer opened. `HUB.open(page, sub, id)` goes anywhere, also from the end screens.
+- `chapterMap` now gives each chapter its own place in the order; Wild Streets had never been used.
+- **Art**: `assets/looks/gear.webp`, 103 pictures of 144 px. Model in `parts/art3d/gear_icons.py`, then `pack_gear.py`, then update the atlas list in the page (`GI_N`).
+
+Checked: all 191 Test Lab entries and a tap-through of every page in WebKit and Chromium, portrait and landscape; a new player, an old save, offline; two 14-run bot careers (chapter 1 to 9, about one and a half runs a chapter). Not checked: a real iPhone, and sound by ear.
