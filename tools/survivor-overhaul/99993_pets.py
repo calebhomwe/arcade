@@ -108,4 +108,28 @@ rep("  update(dt){if(LAB.on||echoMode)return;const L=this.lv();","  update(dt){i
 rep("/*CAMP-V1*/\n",B['LAB']+"/*CAMP-V1*/\n")
 
 # ---- pages
+rep("const HOME={cv:null",B['PAGE']+"const HOME={cv:null")
+rep("o.pet=T('pet');","o.pet=PETS.dot();")
+rep("o.shop=RETAIN.freeReady()||HD.d.ru>=100||JACK.tok>0;","o.shop=RETAIN.freeReady()||HD.d.ru>=100||JACK.tok>0||PETS.n()>0&&!PETS.today().treat;")
+rep("    this.leave();this.pg=pg;this.sub=sub||'';this.sel='';this.shut();","    PETPG.close();PETPG.from=this.pg;this.pid=sub==='pet'?arg:'';this.leave();this.pg=pg;this.sub=sub||'';this.sel='';this.shut();")
+cut("  p_pet(){return this.head('Pets')","  p_surv(){","  p_pet(){if(PETPG.on){if(PETPG.id&&!PETPG.busy)PETPG.draw();}else PETPG.open(this.pid);return '';},\n")
+rep("  tItem(g){return {t:","  tItem(g){if(g.pet||g.food)return {t:PETS.tile(g),r:g.pet?2:1,n:PETS.gname(g)};return {t:")
+rep("  friend(){const g=TEAM.crate();if(!g){","  friend(){if((RETAIN.freeReady()||gold>=TEAM.COST)&&PETS.n()&&Math.random()<.24){/* now and then a little pet sits in the crate, or food for the ones you have */if(RETAIN.freeReady()){RETAIN.d.free=RETAIN.day();RETAIN.save();RETAIN.dot();}else{gold-=TEAM.COST;saveMeta();}this.reveal([this.tItem(PETS.gift(.5))],'FRIEND CRATE','c_friend');this.draw();return;}const g=TEAM.crate();if(!g){")
+rep("cr('c_friend','Friend Crate','A pet, a squad friend, a gadget or a weapon part.',","cr('c_friend','Friend Crate','A squad friend, a gadget or a weapon part. Now and then a little pet!',")
+rep("      '<h4>Today <small>new in '+left+'</small></h4>","      (PETS.n()?'<h4>Butcher\\'s stall <small>for your pets, fresh every day</small></h4>'+PETPG.stallHTML()+PETPG.shelterHTML():'')+\n      '<h4>Today <small>new in '+left+'</small></h4>")
+rep("const E=TEAM.eq,pet=TEAM.byId(E.pet[0]),w=GEAR.on('weapon');if(pet){g.save();g.translate(W/2-122,486);g.scale(3.5,3.5);TEAM.art(g,pet.it,t,0,{});g.restore();}","const w=GEAR.on('weapon');PETS.act().forEach((id,i)=>PETS.stand(g,id,PETS.d.own[id].st,W/2+(i?112:-118),496,[0,104,128,158,190,220][PETS.d.own[id].st],t,{flip:i>0,p:i*2}));")
+rep("if(HUB.pg!=='home'&&HOME.cv){HUB.pg='home';","PETPG.close();{const w=document.getElementById('whoOv')||document.getElementById('ppCar');if(w)w.remove();}\n  if(HUB.pg!=='home'&&HOME.cv){HUB.pg='home';")
+rep("S('hero',selectedHero,v=>this.$('hbName').textContent=(HEROES[v]||{}).name||'');","S('hero',selectedHero,v=>this.$('hbName').textContent=WHO.d.n||(HEROES[v]||{}).name||'');")
+rep("arm.onclick=()=>{arm.classList.remove('dot');ARMY.show();};card.append(arm);","arm.onclick=()=>{arm.classList.remove('dot');ARMY.show();};card.append(arm);const pb=el('button','hmSty hmPet',PETPG.ico('paw')+'PETS','hmPet');pb.onclick=()=>HUB.open('gear','pet');card.append(pb);")
+rep("HUB.build(st);EARN.home();\n    this.$('hmL')","HUB.build(st);PETPG.build();EARN.home();setTimeout(()=>WHO.boot(),900);\n    this.$('hmL')")
+rep("if(x0!==null&&Math.abs(e.clientX-x0)>46)this.step(e.clientX<x0?1:-1);x0=null;});","if(x0!==null&&Math.abs(e.clientX-x0)>46)this.step(e.clientX<x0?1:-1);else if(x0!==null&&e.target.tagName!=='BUTTON'){const r=this.cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*720,y=(e.clientY-r.top)/r.height*560,q=(this.pb||[]).find(b=>Math.abs(x-b[1])<b[3]*.48&&y<b[2]+20&&y>b[2]-b[3]*.95);if(q)HUB.open('gear','pet',q[0]);}x0=null;});")
+rep("a.classList.toggle('dot',ARMY.can());}}","a.classList.toggle('dot',ARMY.can());}const p=this.$('hmPet');if(p){p.classList.toggle('hidden',!PETS.n());p.classList.toggle('dot',PETS.n()>0&&PETS.dot());}}")
+rep("E=TEAM.eq,mates=E.mate.map(i=>TEAM.byId(i)).filter(Boolean),pet=TEAM.byId(E.pet[0]);","E=TEAM.eq,mates=E.mate.map(i=>TEAM.byId(i)).filter(Boolean);")
+rep("    if(pet)S(mates.length?-96:-150,-16,3.6,()=>TEAM.art(g,pet.it,t,0,{}));}","    this.pb=[];PETS.act().forEach((id,i)=>{const st=PETS.d.own[id].st,h=[0,132,160,196,236,272][st],x=(i?1:-1)*(mates.length>i?104:150+st*4),y=14+st*3;PETS.stand(g,id,st,x,y,h,t,{flip:i>0,p:i*2.2});this.pb.push([id,360+x,452+y,h]);});}")
+rep("showEl('styleOv');document.body.classList.add('sty');sfx('tick');this.tabs();this.list();},","{const q=document.getElementById('stP');if(q)q.remove();document.getElementById('stT').before(WHO.strip());}showEl('styleOv');document.body.classList.add('sty');sfx('tick');this.tabs();this.list();},")
+rep("  MIX.tick(dt);\n  render();\n","  MIX.tick(dt);\n  if(!PETPG.on)render();\n")
+rep("Erases gold, gear, team and unlocks. Play from the very beginning.","Erases gold, gear, pets, team and unlocks. Play from the very beginning.")
+
+# ---- css: last style block, so it wins over the older rules
+i=s.rindex('</style>',0,s.index('/*PETS-V1')); s=s[:i]+open(P+'pets.css',encoding='utf-8').read()+s[i:]
 open(path,'w',encoding='utf-8').write(s); print('99993: applied',len(s))
