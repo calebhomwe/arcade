@@ -18,7 +18,7 @@ function noseMesh(P,o,c1){const R=o.HR,n=o.head.nose,w=n.w*R,q=o.nose,S=new Scul
 function tongueMesh(P,o){const h=o.head,J=o.J,R=o.HR,w=h.jw*.62*R*(h.tw||1),a=J[B.g1],b=J[B.g2],c=J[B.g3],S=new Sculpt(),e=add(c,nrm(add(c,b,-1)),h.ml*R*.12);
   S.c(a,b,w*.92,w,{fz:.42,up:[0,1,0],k:.02});S.c(b,e,w,w*.80,{fz:.36,up:[0,1,0],k:.02});const up=nrm(cross(add(c,a,-1),[-1,0,0]));const U=(p,k)=>add(p,up,w*k);S.c(U(a,.46),U(e,.40),w*.12,w*.10,{op:1,k:w*.22});
   P.sculpt(S,w*.20,(x,y,z)=>{const t=((z-a[2])*(e[2]-a[2])+(y-a[1])*(e[1]-a[1]))/((e[2]-a[2])**2+(e[1]-a[1])**2);return t<.5?[B.g1,B.g2,sm(.12,.5,t)]:[B.g2,B.g3,sm(.5,.86,t)];},(x,y,z,nx,ny,nz,ao)=>[mixc([.62,.20,.26],[.95,.48,.52],sm(.3,1,ao)),[.62,0,.6]]);}
-function teeth(P,o){const h=o.head,R=o.HR,ty=o.ty,tz=h.mz+h.ml,mw=h.mw,c=[.97,.95,.90],m=[.7,0,.3],k=h.teeth||1;if(!k)return;const zf=tz-h.mh*.92,w=mw*.50;
+function teeth(P,o){const h=o.head,R=o.HR,ty=o.ty,tz=h.mz+h.ml,mw=h.mw,c=[.97,.95,.90],m=[.7,0,.3],k=h.teeth===undefined?1:h.teeth;if(!k)return;const zf=tz-h.mh*.92,w=mw*.50;
   for(const s of SI){P.ball(o.HP(s*w*.92,ty+.035,zf-.10),[R*.036*k,R*.085*k,R*.036*k],c,m,B.head,8);P.ball(o.JQ(s*w*.72,ty-.03,zf-.09-h.jb),[R*.032*k,R*.070*k,R*.032*k],c,m,B.jaw,8);
     for(let i=0;i<3;i++){P.ball(o.HP(s*w*(.14+.25*i),ty+.045,zf-.02-i*i*.012),[R*.032*k,R*.040*k,R*.026*k],c,m,B.head,7);P.ball(o.JQ(s*w*(.11+.20*i),ty-.055,zf-.02-h.jb-i*i*.012),[R*.026*k,R*.036*k,R*.022*k],c,m,B.jaw,7);}
     for(let i=0;i<3;i++){P.ball(o.HP(s*w*(1.02+.05*i),ty+.050,zf-.20-i*.11),[R*.034*k,R*.042*k,R*.055*k],c,m,B.head,7);}}}
@@ -51,7 +51,7 @@ function badge(P,o,F,s){const r=s.r,z=nrm(F.out),y=nrm(F.dn.map(v=>-v)),x=[1,0,0
 const NOPAT=null;
 function makeForm(id,st,q){const L=LINES[id],o=L.shape(st);o.id=id;o.st=st;o.fq=o.fq||(1/.165);o.J=joints(o);if(!o.noHead)placeEyes(o);const build=L.build||quad,S0=build(o,o.m0),S1=build(o,o.m1);
   const P=new Parts(),look=Object.assign({lip:'#2b1a1c',mouth:'#7a2430',eyeRim:'#1d1416',ir:'#6b3f1f',ir2:'#c98a45'},L.look(st,o));L.parts(P,o,look,S0,S1,st);
-  const M=mesher(S0,S1,(o.res||.0200)/(q||1)),body=dress(M,o.J,L.paint(st,o,look,M),{it:q&&q<.8?3:5});const parts=P.done();
+  const M=mesher(S0,S1,(o.res||.0200)/(q||1)),body=dress(M,o.J,L.paint(st,o,look,M),{it:q&&q<.8?3:5,sx:o.bird?0:o.sx,el:o.EL,tr:o.TR});const parts=P.done();
   for(const k of['lip','mouth','eyeRim','ir','ir2'])look[k+'L']=linc(look[k]);look.eyeRim3=new Float32Array(col(look.eyeRim));look.eye=o.head?o.head.eye:null;if(look.pat)look.pat=new Float32Array(look.pat);
   const er=o.eyes||[],h=o.head,ph=[0,0,0,0,0,0,0,0];if(o.nose&&h){const w=h.nose.w*o.HR,a=add(o.nose,[0,1,0],-w*.35),b=o.HP(0,o.ty+.02,h.mz+h.ml-h.mh*.35);ph.splice(0,8,a[0],a[1],a[2],o.HR*(h.phw||.016),b[0],b[1],b[2],h.ph===undefined?1:h.ph);}
   const F={id,st,o,J:o.J,body,parts,look,rest:o.rest||{},phil:new Float32Array(ph),eyeR:er.map(e=>new Float32Array([...e.c,e.r*1.0])),eyes:er.map((e,i)=>({c:new Float32Array(e.c),r:e.r,E:e.E,f:e.f,s:e.s,lid:new Float32Array(typeof look.lid==='string'?col(look.lid):look.lid||[.6,.45,.3])}))};

@@ -25,6 +25,8 @@ function dress(M,J,paint,opt){opt=opt||{};const {nv,P,N,P1,N1}=M,S=M.S.l,nt=TAGS
       TM[i*nt+p.tag]+=w;const f=p.fl;FL[j]+=w*f[0];FL[j+1]+=w*f[1];FL[j+2]+=w*f[2];FU[i]+=w*(p.fur<0?.03:p.fur);if(p.mo)for(let c=0;c<4;c++)MO[i*4+c]+=w*p.mo[c];
       if(p.t){const Y=M.D0[o+10]*(x-p.c[0])+M.D0[o+11]*(y-p.c[1])+M.D0[o+12]*(z-p.c[2]);TT[i]+=w*clamp(Y/p.r[2],0,1);}else TT[i]+=w*.5;}
     tw=1/(tw||1);for(let k=0;k<NB;k++)W[i*NB+k]*=tw;for(let k=0;k<nt;k++)TM[i*nt+k]*=tw;FL[j]*=tw;FL[j+1]*=tw;FL[j+2]*=tw;FU[i]*=tw;TT[i]*=tw;for(let c=0;c<4;c++)MO[i*4+c]*=tw;}
+  /* what lies between the two front legs belongs to the ribcage, so raised arms leave the chest where it is */
+  if(opt.sx)for(let i=0;i<nv;i++){const T0=i*nt,leg=TM[T0+TI.legf]+TM[T0+TI.pawf]+TM[T0+TI.muscle],k=max((1-sm(opt.sx*.14,opt.sx*.52,abs(P[i*3])))*sm(opt.el-.01,opt.el+opt.tr*.30,P[i*3+1]),.85*(1-sm(.10,.55,leg)));if(k<=0)continue;let g=0;for(let b=B.fl0;b<=B.fr3;b++){const q=W[i*NB+b]*k;W[i*NB+b]-=q;g+=q;}W[i*NB+B.chest]+=g;}
   /* spread the weights over the neighbours so that joints bend softly */
   const I=M.I,ne=I.length/3,T=new Float32Array(nv*NB),cn=new Float32Array(nv),use=[];for(let b=0;b<NB;b++){let k=0;for(let i=0;i<nv&&!k;i++)if(W[i*NB+b]>.004)k=1;if(k)use.push(b);}const nu=use.length;
   for(let e=0;e<ne*3;e++)cn[I[e]]+=2;
