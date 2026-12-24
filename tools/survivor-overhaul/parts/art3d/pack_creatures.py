@@ -6,7 +6,7 @@ from PIL import Image,ImageFilter,ImageChops
 from math import cos,radians
 src,out=sys.argv[1:3]
 exec(open('/tmp/art3d/sizes.py').read())   # PU: name -> pixels per unit, BIG: names drawn on the larger canvas
-SETS=dict(streets='snake rat boar toad gorilla cobra',autumn='hedgehog squirrel bear shroom gorilla kingyak',desert='scarab lizard rhino cact scorpion scorpking',coast='crab gull walrus octo scorpion kingcrab',tundra='penguin fox yak snowman yeti mammoth',neon='bot roller heavy tvbot mechape mech',ember='magma salam golem snail lavape dragon',all='jelly hornet blimp nest thief core hmech',giant='giant',pets='pup cat owl drake turtle lamb')
+SETS=dict(streets='snake rat boar toad gorilla cobra',autumn='hedgehog squirrel bear shroom gorilla kingyak',desert='scarab lizard rhino cact scorpion scorpking',coast='crab gull walrus octo scorpion kingcrab',tundra='penguin fox yak snowman yeti mammoth',neon='bot roller heavy tvbot mechape mech',ember='magma salam golem snail lavape croc',all='jelly hornet blimp nest thief core hmech',giant='giant',pets='pup cat owl drake turtle lamb')
 SETS['elah']='hedgehog fox boar toad scorpion cobra';SETS['jericho']='scarab rat rhino cact scorpion scorpking'
 INK=(24,20,48)
 def edge(im):
