@@ -1,5 +1,5 @@
 // Claire's Little Meadow: offline play. Written by tools/web_postexport.py; do not edit by hand.
-const PREFIX = 'little-meadow-', CACHE = PREFIX + 'v2-9a23d2766cd2';
+const PREFIX = 'little-meadow-', CACHE = PREFIX + 'v2-d0c9f6009ef6';
 const FILES = ["index.144x144.png", "index.180x180.png", "index.512x512.png", "index.apple-touch-icon.png", "index.audio.position.worklet.js", "index.audio.worklet.js", "index.html", "index.icon.png", "index.js", "index.manifest.json", "index.pck", "index.wasm", "loading.webp"];
 self.addEventListener('install', (e) => {
 	// 'reload' skips the browser's own cache, so the files saved together always belong together
