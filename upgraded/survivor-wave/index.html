@@ -9712,7 +9712,7 @@ function returnHome(){
   if(!['ready','win','over'].includes(state)&&!window.confirm('Leave this mission and return home? Current run progress will be lost.'))return;
   CAMP.end();CAMP.ui();document.getElementById('jackOv').classList.add('hidden');state='ready';ultGen++;Music.stop();dailyActive=false;endless=false;echoMode=false;
   for(const id of ['pause','settingsOv','win','over','lvlup','chestOv','echoOv','tut']){const el=document.getElementById(id);if(el)el.classList.add('hidden');}
-  saveMeta();showEl('start');renderHeroes();BUILD.check(500);
+  saveMeta();showEl('start');renderHeroes();BUILD.check(500);{const z=document.getElementById('zooCard');if(z)z.classList.remove('on');}
 }
 for(const id of ['pQuit','winHomeBtn','overHomeBtn','setHomeBtn'])document.getElementById(id).onclick=e=>{e.stopPropagation();returnHome();};
 document.getElementById('setBack').onclick=()=>{hideEl('settingsOv');sfx('tick');};

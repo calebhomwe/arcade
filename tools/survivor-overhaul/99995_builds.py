@@ -51,7 +51,7 @@ r("TEAM.update(dt);PETS.update(dt);","TEAM.update(dt);PETS.update(dt);BUILD.upda
 r("CHIBI.draw(g,look,{form:fm||'',yaw:player._fa,","CHIBI.draw(g,look,{grow:BUILD.size(),form:fm||'',yaw:player._fa,")
 # the moment a new build is reached: on the end screen or at home
 r("return h+PETS.endHTML();}","if(BUILD.due())BUILD.check(1700);return h+PETS.endHTML();}")
-r("saveMeta();showEl('start');renderHeroes();\n}","saveMeta();showEl('start');renderHeroes();BUILD.check(500);\n}")
+r("saveMeta();showEl('start');renderHeroes();\n}","saveMeta();showEl('start');renderHeroes();BUILD.check(500);{const z=document.getElementById('zooCard');if(z)z.classList.remove('on');}\n}")
 r("WHO.load();\n","WHO.load();\nBUILD.boot();\n")
 # the hero page
 r("""data-v="'+id+'">Change style</button></div></div>""","""data-v="'+id+'">Change style</button></div></div>'+BUILD.strip(id)+'""")
