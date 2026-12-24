@@ -104,7 +104,12 @@ const PETS={
   food(g,f,s,x,y,z,o){return this.blit(g,P3.food(f,s),x,y,z,z,o);},
   /* walking pictures for the run, baked from the 3D model */
   at:{},
-  atlas(id,st,b){const px=Math.round(P3.height(id,st)*(DPR||1)*1.08),k=id+st+(b>.5?'b':'')+'/'+px;let q=this.at[k];if(!q){q=this.at[k]={a:null,t:0,id,st};let P;try{P=P3.bake(id,st,{px,bulk:b>.5?.8:.2});}catch(e){P=Promise.reject(e);}P.then(a=>{if(q.dead){try{a.free();}catch(e){}}else q.a=a;},()=>{q.bad=1;});}q.t=performance.now();return q.a;},
+  /* building a pet takes a moment, so it is only done in menus, in the pause and as a map starts: one at a time, never in the middle of a fight. Until then
+     another picture set of the same form stands in, or the thumbnail */
+  atlas(id,st,b){const px=Math.round(P3.height(id,st)*(DPR||1)*1.08),k=id+st+(b>.5?'b':'')+'/'+px;let q=this.at[k];if(!q){q=this.at[k]={a:null,t:0,id,st,go:()=>P3.bake(id,st,{px,bulk:b>.5?.8:.2})};this.pump();}q.t=performance.now();if(q.a)return q.a;for(const x in this.at){const o=this.at[x];if(o.a&&o.id===id&&o.st===st){o.t=q.t;return o.a;}}return null;},
+  calm(){return LAB.on||!PETPG.on&&(['ready','over','win','paused','jackpot'].includes(state)||state==='play'&&gameTime<.5);},
+  pump(){if(this.pq)return;const q=Object.values(this.at).filter(q=>q.go&&!q.dead).sort((a,b)=>b.t-a.t)[0];if(!q)return;this.pq=1;if(!this.calm()){setTimeout(()=>{this.pq=0;this.pump();},350);return;}
+    setTimeout(()=>{const end=()=>{this.pq=0;this.trim();this.pump();},go=q.go;if(q.dead||!this.calm()){end();return;}q.go=null;let P;try{P=go();}catch(e){P=Promise.reject(e);}P.then(a=>{if(q.dead){try{a.free();}catch(e){}}else q.a=a;end();},()=>{q.bad=1;end();});},60);},
   warm(){for(const id of this.act())this.atlas(id,this.d.own[id].st,this.bulk(id));this.img(P3.thumb('golden',1).src);this.img(P3.food('steak',0).src);this.trim();},
   /* pictures of pets that are not out any more (or of an older size) are given back: a phone has little picture memory */
   trim(){const n=performance.now(),K=new Set(),key=(id,st,b)=>id+st+(b>.5?'b':'')+'/'+Math.round(P3.height(id,st)*(DPR||1)*1.08);for(const id of this.act())if(this.d.own[id])K.add(key(id,this.d.own[id].st,this.bulk(id)));for(const u of this.u)K.add(key(u.id,u.st,u.b));

@@ -130,6 +130,8 @@ rep("showEl('styleOv');document.body.classList.add('sty');sfx('tick');this.tabs(
 rep("MIX.tick(dt);render();loopBad=0;","MIX.tick(dt);if(!PETPG.on)render();loopBad=0;")
 rep("Erases gold, gear, team and unlocks. Play from the very beginning.","Erases gold, gear, pets, team and unlocks. Play from the very beginning.")
 
+rep("const nd=EARN.NEED[pg];if(nd&&!EARN.open(pg)){","const nd=EARN.NEED[pg];if(nd&&!EARN.open(pg)&&!(sub==='pet'&&PETS.n())){")  # whoever has a pet may always visit it
+
 # ---- css: last style block, so it wins over the older rules
 i=s.rindex('</style>',0,s.index('/*PETS-V1')); s=s[:i]+open(P+'pets.css',encoding='utf-8').read()+s[i:]
 open(path,'w',encoding='utf-8').write(s); print('99993: applied',len(s))
