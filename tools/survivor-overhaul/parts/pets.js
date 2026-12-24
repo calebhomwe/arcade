@@ -26,7 +26,7 @@ const PETS={
   /* food: n name, p growth points, b bites on the pet page, g gold at the stall, d how many a day */
   F:{kibble:{n:'Kibble',p:2,b:1,g:40,d:8},bone:{n:'Bone',p:5,b:2,g:100,d:5},fish:{n:'Fish',p:5,b:2,g:100,d:5},greens:{n:'Greens',p:6,b:2,g:110,d:5},drum:{n:'Chicken Leg',p:8,b:3,g:180,d:3},steak:{n:'Steak',p:20,b:3,g:500,d:2},feast:{n:'T-Bone',p:60,b:4}},
   FAM:{dog:{fav:['steak','feast'],no:[],say:['yip','yip','bark','bigbark','bigbark'],w:'puppy'},cat:{fav:['fish','steak'],no:[],say:['mew','meow','cub','roar','roar'],w:'kitten'},wool:{fav:['greens'],no:['bone','fish','drum','steak','feast'],say:['baa','baa','baa','baa','baa'],w:'lamb'},shell:{fav:['greens'],no:['bone','fish','drum','steak','feast'],say:['sniff','sniff','sniff','sniff','sniff'],w:'little turtle'},bird:{fav:['drum'],no:['greens'],say:['hoot','hoot','hoot','hoot','hoot'],w:'owlet'}},
-  NEED:[0,0,40,160,480,1200],/* all points ever eaten that each form asks for */
+  NEED:[0,0,80,1100,3800,9500],/* all points ever eaten that each form asks for */
   STR:[0,1,1.5,2.2,3.1,4.2,5.2],/* strength of each form; inside a form it grows half way to the next */
   OLD:{pup:'golden',cat:'tiger',drake:'lion',owl:'owl',turtle:'turtle',lamb:'lamb'},
   /* winning this chapter while the animal is not yours yet brings it home with you */
@@ -286,7 +286,7 @@ const PETS={
   /* what is still on the ground after a win goes home with you */
   sweep(){const L=pickups.filter(p=>p.kind==='food'&&!p.dead);for(const p of L){this.put(p.f,1);p.dead=1;}if(L.length)this.save();return L.length;},
   /* the first win of a chapter: a T-bone, and some chapters bring a new friend home */
-  won(ch,first){const n=this.sweep(),o=[];if(first&&this.n()){this.put('feast',1);o.push('T-BONE '+this.fpic('feast',0,'in'));}const id=this.WIN[ch];if(id&&!this.d.own[id]&&this.n()){this.adopt(id);this.last={pet:id};}this.save();if(n)o.push(n+' LEFTOVER'+(n>1?'S':''));return o;},
+  won(ch,first){const n=this.sweep(),o=[];if(first&&this.n()){this.put('feast',1);o.push('T-BONE '+this.fpic('feast',0,'in'));}if(!this.n()){/* the cage was missed: a first friend follows you home anyway */this.adopt('golden');this.last={pet:'golden'};}const id=this.WIN[ch];if(id&&!this.d.own[id]&&this.n()){this.adopt(id);this.last={pet:id};}this.save();if(n)o.push(n+' LEFTOVER'+(n>1?'S':''));return o;},
   block(){if(!this.wup)return false;this.wup=0;this.wall=12;player.iframes=Math.max(player.iframes||0,.6);addFloater(player.x,player.y-34,'SHELL WALL','#b8f58a',.8,17);this.F_('dome',player.x,player.y,.6,{});sfx('shield');return true;},
   speed(){return this.swift>0?1.2:1;},atk(){return this.brave>0?1.25:1;},
   /* ================= drawing in the run ================= */
