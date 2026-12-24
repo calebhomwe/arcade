@@ -127,7 +127,7 @@ rep("a.classList.toggle('dot',ARMY.can());}}","a.classList.toggle('dot',ARMY.can
 rep("E=TEAM.eq,mates=E.mate.map(i=>TEAM.byId(i)).filter(Boolean),pet=TEAM.byId(E.pet[0]);","E=TEAM.eq,mates=E.mate.map(i=>TEAM.byId(i)).filter(Boolean);")
 rep("    if(pet)S(mates.length?-96:-150,-16,3.6,()=>TEAM.art(g,pet.it,t,0,{}));}","    this.pb=[];PETS.act().forEach((id,i)=>{const st=PETS.d.own[id].st,h=[0,132,160,196,236,272][st],x=(i?1:-1)*(mates.length>i?104:150+st*4),y=14+st*3;PETS.stand(g,id,st,x,y,h,t,{flip:i>0,p:i*2.2});this.pb.push([id,360+x,452+y,h]);});}")
 rep("showEl('styleOv');document.body.classList.add('sty');sfx('tick');this.tabs();this.list();},","{const q=document.getElementById('stP');if(q)q.remove();document.getElementById('stT').before(WHO.strip());}showEl('styleOv');document.body.classList.add('sty');sfx('tick');this.tabs();this.list();},")
-rep("  MIX.tick(dt);\n  render();\n","  MIX.tick(dt);\n  if(!PETPG.on)render();\n")
+rep("MIX.tick(dt);render();loopBad=0;","MIX.tick(dt);if(!PETPG.on)render();loopBad=0;")
 rep("Erases gold, gear, team and unlocks. Play from the very beginning.","Erases gold, gear, pets, team and unlocks. Play from the very beginning.")
 
 # ---- css: last style block, so it wins over the older rules

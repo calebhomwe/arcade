@@ -30,6 +30,21 @@ r("q.drawImage(pt,22,22,376,376,0,0,Sz,Sz);","q.drawImage(pt,22-pt.up/2,22+BUILD
 r("g.drawImage(p,118,28,184,184,0,0,96,96);","g.drawImage(p,118,28+BUILD.PAD-p.up,184,184,0,0,96,96);")
 r("g.drawImage(b.im,-205,-373);","g.drawImage(b.im,-205,-373-BUILD.PAD);")
 r("g.drawImage(a,110,20,200,200,-6,4,92,92);g.drawImage(b,110,20,200,200,62,10,96,96);","g.drawImage(a,110,20+BUILD.PAD-a.up,200,200,-6,4,92,92);g.drawImage(b,110,20+BUILD.PAD-b.up,200,200,62,10,96,96);")
+# picture memory: every sheet, portrait and helper canvas is emptied when it is done with
+r("s.hd=s.T=s.S=null;","for(const x of s.hd.concat(s.T,s.S))freeCv(x);s.hd=s.T=s.S=null;")
+r("s.dead=e;}","s.dead=e;for(const x of (s.hd||[]).concat(s.T,s.S,s.cv))freeCv(x);s.hd=null;setTimeout(()=>{if(this.sh.get(s.k)===s)this.sh.delete(s.k);},4000);}")
+r("while(A.length>13){const s=A.shift();if(now-s.at<8000)break;s.cv.width=s.cv.height=1;this.sh.delete(s.k);}","let sum=0;for(const s of A)sum+=s.cv.width*s.cv.height*4;while(sum>56e6&&A.length>1){const s=A.shift();if(now-s.at<2500)break;sum-=s.cv.width*s.cv.height*4;freeCv(s.cv);this.sh.delete(s.k);}")
+r("let p=this.pt.get(k);if(p)return p;","let p=this.pt.get(k);if(p){if(this.pt.size>12){this.pt.delete(k);this.pt.set(k,p);}return p;}")
+r("x=this.cv(420,420+pd),X=x.getContext('2d');for(const q of P){","x=this.cv(420,420+pd),X=x.getContext('2d');if(!t||!X){freeCv(T);freeCv(x);return null;}for(const q of P){")
+r("X.drawImage(T,0,0);this.pt.set(k,x);if(this.pt.size>26){const f=this.pt.keys().next().value;this.pt.delete(f);}return x;}","X.drawImage(T,0,0);freeCv(T);this.pt.set(k,x);if(this.pt.size>22){const f=this.pt.keys().next().value;freeCv(this.pt.get(f));this.pt.delete(f);}return x;}")
+r("if(im)U.last=im;if(U.last){","if(im)U.last=im;if(U.last&&U.last.width){")
+r("376+pt.up,376+pt.up,0,0,Sz,Sz);return c.toDataURL();}","376+pt.up,376+pt.up,0,0,Sz,Sz);const u=c.toDataURL();freeCv(c);return u;}")
+r("    I.innerHTML=h;\n","    for(const c of I.querySelectorAll('canvas'))freeCv(c);I.innerHTML=h;\n")
+r("I.className='stI big';I.innerHTML=","I.className='stI big';for(const c of I.querySelectorAll('canvas'))freeCv(c);I.innerHTML=")
+r("    P.innerHTML={gear:()=>","    for(const c of P.querySelectorAll('canvas'))freeCv(c);P.innerHTML={gear:()=>")
+# Safari may refuse a canvas: a missing glow is fine, a thrown error is not
+r("glowSpr(col){let c=this.spr['g'+col];if(c)return c;c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');","blank(c){freeCv(c);return this.none||(this.none=Object.assign(document.createElement('canvas'),{width:1,height:1}));},\n  glowSpr(col){let c=this.spr['g'+col];if(c)return c;c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');if(!g)return this.blank(c);")
+r("beamSpr(col){let c=this.spr['b'+col];if(c)return c;c=document.createElement('canvas');c.width=4;c.height=64;const g=c.getContext('2d');","beamSpr(col){let c=this.spr['b'+col];if(c)return c;c=document.createElement('canvas');c.width=4;c.height=64;const g=c.getContext('2d');if(!g)return this.blank(c);")
 # the run
 r("GEAR.apply();RETAIN.start();","GEAR.apply();BUILD.start();RETAIN.start();")
 r("TEAM.update(dt);PETS.update(dt);","TEAM.update(dt);PETS.update(dt);BUILD.update(dt);")
