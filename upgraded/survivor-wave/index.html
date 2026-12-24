@@ -321,7 +321,7 @@ background-repeat:no-repeat}
 </div>
 
 <div class="ov hidden" id="over">
-  <h1 style="color:#f87171">YOU DIED</h1>
+  <h1 style="color:#f87171">KNOCKED OUT</h1>
   <div class="stat">Time: <b id="finTime">0:00</b></div>
   <div class="stat">Kills: <b id="finKills">0</b></div>
   <div class="stat">Level: <b id="finLevel">1</b></div>
@@ -963,7 +963,7 @@ const META={
   reroll:{name:'Tactics Manual',icon:'📖',desc:'+1 level-up reroll per level',max:3,cost:l=>Math.floor(150*Math.pow(1.5,l))},
   revive:{name:'Guardian Angel',icon:'😇',desc:'Start each run with a free revive',max:1,cost:l=>1200},
   choice:{name:'Tactical Mind',icon:'🧠',desc:'+1 upgrade choice on level-up',max:1,cost:l=>1800},
-  sanguine:{name:'Sanguine Charm',icon:'🩸',desc:'Heal +0.3 HP per kill per level',max:5,cost:l=>Math.floor(75*Math.pow(2.5,l))},
+  sanguine:{name:'Heart Charm',icon:'❤️',desc:'Heal +0.3 HP per kill per level',max:5,cost:l=>Math.floor(75*Math.pow(2.5,l))},
 };
 let metaLv={};
 try{metaLv=JSON.parse(localStorage.getItem('survivorMeta'))||{};if(typeof metaLv!=='object'||Array.isArray(metaLv))metaLv={};for(const k in metaLv){if(typeof metaLv[k]!=='number'||!isFinite(metaLv[k]))delete metaLv[k];}}catch(_){metaLv={};}
@@ -2117,7 +2117,7 @@ const RUN={on:false,n:0,total:3,ph:'',t:0,ob:null,used:[],road:null,nxt:null,acc
   TIP:{hold:'Stand in the circle until it fills.',nests:'Break all three before the swarm grows.',hunt:'A marked elite. Follow the arrow.',gather:'Follow the trail and collect them all.',cart:'Stay beside it and it rolls.',rush:'Stay alive until the timer ends.',cage:'Stay next to the cage to open it.',defend:'They want the core, not you. 200 gold to build with.',thief:'It drops gold as you hit it. Cut it off before it gets away.'},
   ICON:{hold:'\ud83d\udea9',nests:'\ud83e\udd5a',hunt:'\ud83d\udc51',gather:'\ud83d\udca0',cart:'\ud83d\uded2',rush:'\u23f1\ufe0f',cage:'\ud83d\udd13',defend:'\ud83d\udd0b',thief:'\ud83d\udcb0'},
   ROAD:{heal:{n:'Quiet Path',i:'\ud83c\udf3f',c:'#4ade80',d:'Heal 60%. Fewer enemies.',sm:1.3},gold:{n:'Gold Road',i:'\ud83e\ude99',c:'#ffd23f',d:'Double gold. More enemies.',sm:.8,g:2},xp:{n:'Training Ground',i:'\ud83d\udcd8',c:'#60a5fa',d:'Half again as much XP. More enemies.',sm:.85,xp:1.5},
-    danger:{n:'Danger Pass',i:'\ud83d\udc80',c:'#f87171',d:'A tougher boss, but it drops a relic and 2 spins.',sm:.95,b:1.45,big:1},arms:{n:'Weapon Cache',i:'\u2694\ufe0f',c:'#fb923c',d:'A free upgrade right now.',sm:1},hire:{n:'Recruit Camp',i:'\ud83e\udd1d',c:'#c084fc',d:'Meet recruits you can hire with gold.',sm:1}},
+    danger:{n:'Danger Pass',i:'\ud83d\udd25',c:'#f87171',d:'A tougher boss, but it drops a relic and 2 spins.',sm:.95,b:1.45,big:1},arms:{n:'Weapon Cache',i:'\u2694\ufe0f',c:'#fb923c',d:'A free upgrade right now.',sm:1},hire:{n:'Recruit Camp',i:'\ud83e\udd1d',c:'#c084fc',d:'Meet recruits you can hire with gold.',sm:1}},
   start(){this.on=!LAB.on&&!echoMode&&!CAMP.on&&!steamroll;this.ob=null;this.n=0;this.used=[];this.road=null;this.nxt=null;this.acc=0;this.dps=0;this.ac=0;this.gm=1;this.done=0;this.ph='';if(!this.on)return;
     const c=player.chapter||1;this.total=c<=1?4:c<=3?5:6;{/* about one run in four hides a little one in a cage at one of the later stages */const q=PETS.n()&&Math.random()<.27&&PETS.newLine();this.cg=q?2+Math.floor(Math.random()*(this.total-1)):0;this.cgp=q||'';}runGoal=1e9;nextElite=nextHorde=nextBoss=nextRush=1e9;extraBossDone=true;this.next();},
   pick(){if(this.n===1&&!PETS.n()||this.n===this.cg&&!this.used.includes('cage')||(this.n===2&&!TEAM.inv.some(g=>TEAM_ITEMS[g.it].k==='mate')))return 'cage';
@@ -2705,7 +2705,7 @@ function soundRows(box,compact){
 }
 /*STUDIO-V1: Munesu's Studio*/
 const STUDIO={b:null,act:0,cd:0,enter:0,notes:[],noteT:0,bassT:0,beamT:0,beamA:0,
-  tracks:['Bass Drop (Literally)','Too Loud For The Neighbours','Studio Session #47','Mixtape On Fire','Zombies Hate This Beat','Remix Of The Remix','Volume: Yes'],
+  tracks:['Bass Drop (Literally)','Too Loud For The Neighbours','Studio Session #47','Mixtape On Fire','Everybody Loves This Beat','Remix Of The Remix','Volume: Yes'],
   reset(){this.b=null;this.act=0;this.cd=0;this.enter=0;this.notes.length=0;},
   place(){const a=Math.random()*6.283;let x=player.x+Math.cos(a)*620,y=player.y+Math.sin(a)*620;x=Math.max(160,Math.min(WORLD.w-160,x));y=Math.max(160,Math.min(WORLD.h-160,y));
     this.b={x,y,w:150,h:118};addFloater(player.x,player.y-50,"MUNESU'S STUDIO IS OPEN!",'#f0abfc',1,16);},
@@ -3451,7 +3451,7 @@ const WEAPONS={
       return true;},
     cd:l=>2.6-l*0.28},
   forcefield:{name:'ForceField',icon:'',iconK:'orb',color:'#c084fc',passive:'cube',
-    evoName:'Death Ray',evoIcon:'☢️',
+    evoName:'Star Ray',evoIcon:'🌟',
     lvlDesc:l=>l>=5?'MAX — EVO ready with Energy Cube':(l===1?'Orbs orbit and shred on contact':l===2?'+1 orb':l===3?'+damage, faster spin':l===4?'+1 orb, bigger':'+EVO at Lv.5 + Cube'),
     fire(w,st){return true;},
     cd:l=>1},
@@ -3540,7 +3540,7 @@ const WEAPONS={
       }
       return true;},
     cd:l=>l>=4?0.7:0.95},
-  voidw:{name:'Void Power',icon:'',iconK:'void',passive:'bracer',
+  voidw:{name:'Star Power',icon:'',iconK:'void',passive:'bracer',
     evoName:'Gloom Nova',evoIcon:'🕳️',
     lvlDesc:l=>l>=5?'MAX — EVO ready with Exo-Bracer':(l===1?'Black hole drags enemies in':l===2?'+pull strength & damage':l===3?'+bigger hole':l===4?'+longer duration':'EVO at Lv.5 + Bracer'),
     fire(w,st){
@@ -3562,7 +3562,7 @@ const WEAPONS={
       sfx('rocket');return true;},
     cd:l=>2.9-l*0.18},/*WPN-PATCH*/
   katana:{name:'Katana',icon:'',iconK:'katana',color:'#e2e8f0',passive:'koga',
-    evoName:'Blaze Blade',evoIcon:'👹',
+    evoName:'Blaze Blade',evoIcon:'🔥',
     lvlDesc:l=>l>=5?'MAX — EVO ready with Koga Scroll':(l===1?'Slicing slash wave':l===2?'+damage':l===3?'+longer wave':l===4?'+second wave':'EVO at Lv.5 + Scroll'),
     fire(w,st){
       const tg=nearestEnemy(player.x,player.y,300);
@@ -3648,7 +3648,7 @@ const ANIME={fx:[],impact:0,impactCD:0,speed:0,speedX:0,speedY:0,spr:{},
           if(Math.random()<0.7){const a=Math.random()*6.283,d=220;add.push({k:'mote',x:f.x+Math.cos(a)*d,y:f.y+Math.sin(a)*d,ox:f.x,oy:f.y,t:0,dur:0.45,ref:f});}
           if(f.t>=f.charge){f.ph='fly';f.t=0;f.fx0=f.x;f.fy0=f.y;sfx('fling');}}
         else if(f.ph==='fly'){const u=Math.min(1,f.t/0.42);f.x=f.fx0+(f.tx-f.fx0)*u;f.y=f.fy0+(f.ty-f.fy0)*u-Math.sin(u*Math.PI)*70;f.trail.push([f.x,f.y]);if(f.trail.length>10)f.trail.shift();
-          if(u>=1){f.ph='boom';f.t=0;this.hitRing(f.tx,f.ty,f.r,f.dmg,70);this.bigHit(f.tx,f.ty,'#a78bfa',1.6);sfx('bigboom');addFloater(f.tx,f.ty-40,'DOOM!','#e9d5ff',0.9,40);
+          if(u>=1){f.ph='boom';f.t=0;this.hitRing(f.tx,f.ty,f.r,f.dmg,70);this.bigHit(f.tx,f.ty,'#a78bfa',1.6);sfx('bigboom');addFloater(f.tx,f.ty-40,'BOOM!','#e9d5ff',0.9,40);
             spawnParticles(f.tx,f.ty,'#c4b5fd',16,1.6,{sprite:'spark',size:20});if(f.evo)add.push({k:'vortex',x:f.tx,y:f.ty,t:0,dur:2.2,r:f.r*0.9,dmg:f.dmg*0.12,tick:0});}}
         else if(f.t>=0.5)f.dead=true;
       }else if(f.k==='vortex'){
