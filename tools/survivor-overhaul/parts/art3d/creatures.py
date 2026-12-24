@@ -213,15 +213,48 @@ def mech(t,a='#d94848',b='#ffd23f',e='#7dfcff'):
         if s_<0: box((s_*1.36,-.44-q,.96+h),(.66,.78,.64),mm(a,.32),.14); [box((s_*1.36+k*.20,-.86-q,.96+h),(.15,.18,.44),g,.04) for k in(-1,0,1)]
         else: [tube([(s_*1.36+cos(i*1.257)*.17,-.10-q,1.0+h+sin(i*1.257)*.17),(s_*1.36+cos(i*1.257)*.17,-1.10-q,1.0+h+sin(i*1.257)*.17)],[.085,.085],g,10) for i in range(5)]; tube([(s_*1.36,.0-q,1.0+h),(s_*1.36,-.56-q,1.0+h)],[.33,.33],mm(a,.32),18)
         tube([(s_*.52,.14,.40),(s_*.52,.14,1.24+h)],[.24,.26],g,14); box((s_*.54,.02-.22*sin(TAU*(t+(0 if s_<0 else .5))),.24+.16*max(0,cos(TAU*(t+(0 if s_<0 else .5))))),(.66,1.0,.44),mm(a,.32),.13); tube([(s_*.44,.76,2.0+h),(s_*.44,.84,2.74+h)],[.17,.20],g,14); el((s_*.44,.85,2.78+h),(.15,.15,.08),glow('#ff9d2e',2))
-def dragon(t,a='#c8332f',b='#ffb45e',c='#6e1420'):
-    h=bob(t,.07); f=sin(TAU*t); el((0,.20,1.24+h),(.80,.92,.84),grad(.3,2.1,c,a,'#ff6a4a')); el((0,-.28,1.10+h),(.60,.56,.68),b); [tube([(-.42,-.62-.04*i,.72+.20*i+h),(0,-.84-.03*i,.70+.20*i+h),(.42,-.62-.04*i,.72+.20*i+h)],[.025,.035,.025],mm('#e08a3a'),6) for i in range(4)]
-    tube([(0,.90,.92+h),(.18*f,1.40,.56),(.40*f,1.86,.40),(.62*f,2.24,.52)],[.50,.34,.20,.08],mm(a),16); tube([(.62*f,2.20,.52),(.70*f,2.46,.66)],[.20,.01],mm(b),4)
-    el((0,-.58,2.12+h),(.56,.54,.50),a); el((0,-1.02,1.96+h),(.40,.36,.29),a); el((0,-1.06,1.80+h),(.34,.32,.15),b); [el((s_*.15,-1.34,2.06+h),(.07,.05,.06),c) for s_ in(-1,1)]; [tube([(s_*.24,-1.26,1.84+h),(s_*.24,-1.30,1.62+h)],[.055,.008],mm(W_,.2),7) for s_ in(-1,1)]; eyes(-.98,2.36+h,.25,.15,c,.9,white='#fff3b0')
-    for s_ in(-1,1):
-        tube([(s_*.30,-.40,2.50+h),(s_*.44,-.12,2.86+h),(s_*.40,.14,3.12+h)],[.13,.10,.015],mm('#fff1d0',.3),10); z=.46*f; P=[(s_*.50,.42,1.76+h),(s_*1.30,.34,2.34+h+z),(s_*2.16,.60,1.94+h+z*1.3)]; tube(P,[.12,.09,.03],mm(c),8)
-        bm=bmesh.new(); v=[bm.verts.new(p) for p in(P[0],P[1],P[2],(s_*1.70,1.02,1.40+h+z*.9),(s_*1.22,.92,1.34+h+z*.5),(s_*.84,.98,1.22+h+z*.2),(s_*.48,.86,1.30+h))]; [bm.faces.new((v[1],v[i],v[i+1])) for i in(2,3,4,5)]; bm.faces.new((v[1],v[6],v[0])); o=add(bm,mm(b,.6),False); o.modifiers.new('s','SOLIDIFY').thickness=.05
-        q=.10*f*s_; tube([(s_*.62,-.36,1.36+h),(s_*.86,-.72,1.10+h+q)],[.18,.13],mm(a),10); el((s_*.86,-.80,1.04+h+q),(.17,.17,.14),c); foot(s_*.50,.06,0 if s_<0 else .5,t,c,.34,.2,.14,.7); el((s_*.56,.20,.66+h),(.34,.42,.40),a)
-    for i in range(7): u=i/6; tube([(0,-.20+u*1.10,2.54-u*.80+h),(0,-.04+u*1.16,2.82-u*.90+h)],[.13,.012],mm(b),6)
+def croc(t,a='#43604c',b='#f1e3b4',c='#2a3d34',pl='#34493f'):
+    h=bob(t,.04); w=sin(TAU*t); L=glow('#ff7412',1.35)
+    def top(y): return .74+h+.55*math.sqrt(max(0,1-((y-.05)/1.22)**2))
+    # heavy tail, swaying more toward the tip
+    T=[(0,.80,.72+h),(.10*w,1.30,.56+h*.5),(.30*w,1.74,.40),(.52*w,2.10,.30),(.74*w,2.40,.28)]; R=[.56,.43,.30,.18,.05]
+    tube(T,R,mm(grad(.1,1.2,c,a,a)),18); el(T[-1],.055,a,None,3)
+    for i in range(1,8):
+        u=i/8*4; k=min(3,int(u)); f=u-k; p=Vector(T[k]).lerp(Vector(T[k+1]),f); r=R[k]*(1-f)+R[k+1]*f
+        for sx in(-1,1): el((p.x+sx*r*.32,p.y,p.z+r*.90),(r*.24,r*.30,r*.42),pl,(0,sx*.25,0),3)
+        el((p.x,p.y+.09,p.z+r*.86),(r*.20,.07,r*.20),L,None,2)
+    # long low body with pale belly
+    el((0,.05,.74+h),(.82,1.22,.55),grad(.2,1.35,c,a,'#577760')); el((0,-.06,.61+h),(.80,1.17,.37),b)
+    # warm light in the seams, dark plates standing over it
+    for i in range(6):
+        y=-.64+i*.29; z=top(y)
+        tube([(-.56,y+.145,z-.14),(-.24,y+.145,z-.005),(0,y+.145,z+.015),(.24,y+.145,z-.005),(.56,y+.145,z-.14)],[.02,.045,.05,.045,.02],L,7)
+        for sx in(-1,1):
+            el((sx*.20,y,z-.005),(.17,.115,.15),pl,(0,sx*.28,0),4); el((sx*.20,y,z+.11),(.075,.085,.09),c,(0,sx*.28,0),3)
+            el((sx*.52,y,z-.17),(.13,.105,.11),pl,(0,sx*.72,0),3)
+    # neck and broad head
+    el((0,-1.02,.82+h),(.58,.52,.43),a); el((0,-1.04,.66+h),(.52,.48,.30),b)
+    el((0,-1.30,.92+h),(.57,.46,.36),a)
+    # upper snout: wide, flat, rounded end
+    el((0,-1.78,.78+h),(.41,.66,.22),grad(.55,1.1,a,a,'#577760')); el((0,-2.20,.77+h),(.43,.34,.22),a)
+    # lower jaw, pale, with a soft smile line
+    el((0,-1.74,.54+h),(.39,.68,.16),b); el((0,-2.12,.54+h),(.39,.32,.15),b)
+    for sx in(-1,1):
+        tube([(sx*.56,-1.24,.90+h),(sx*.50,-1.42,.68+h),(sx*.40,-1.80,.64+h),(sx*.43,-2.22,.655+h),(sx*.26,-2.47,.66+h),(0,-2.55,.665+h)],[.028,.034,.034,.034,.032,.032],mm('#1d2b25'),7)
+        # small rounded teeth
+        for x,y in((.47,-1.56),(.42,-1.78),(.43,-2.00),(.45,-2.22),(.36,-2.40),(.15,-2.53)): el((sx*x,y,.61+h),(.058,.058,.085),M('#fffdf2',.25),None,3)
+        el((sx*.17,-2.36,.97+h),(.12,.13,.10),a,None,3); el((sx*.18,-2.42,1.035+h),(.05,.05,.035),'#1d2b25',None,3)
+        # eye bumps sit high on the head
+        el((sx*.30,-1.30,1.20+h),(.25,.25,.20),a)
+    eyes(-1.47,1.34+h,.29,.165,None,pup='#2a1a08',white='#ffc421')
+    for sx in(-1,1): el((sx*.29,-1.44,1.475+h),(.195,.17,.075),a,(-.15,-sx*.26,0),4)
+    for y,x in((-1.72,.0),(-1.95,.0)): el((x,y,.99+h),(.11,.10,.05),pl,None,3)
+    # short strong sprawled legs, diagonal pairs step together
+    for sx,y,ph in((-1,-.68,0),(1,-.68,.5),(-1,.66,.5),(1,.66,0)):
+        q=TAU*(t+ph); fy=y-.22*sin(q); fz=.14*max(0,cos(q))
+        tube([(sx*.56,y,.66+h),(sx*.98,y+(.12 if y>0 else -.02),.48+h*.5+fz*.4),(sx*.96,fy-.04,.16+fz)],[.25,.21,.14],mm(a),12)
+        el((sx*1.00,fy-.14,.11+fz),(.23,.27,.11),a)
+        for k in(-1,0,1): el((sx*1.00+k*.14,fy-.37,.08+fz),(.075,.12,.07),a,None,3); el((sx*1.00+k*.14,fy-.47,.07+fz),(.035,.05,.035),M('#f3ead0',.3),None,2)
 def hornet(t,a='#ffc21a',c='#2a1f33',w_='#dff3ff'):
     h=.42+.09*sin(TAU*t); f=sin(TAU*t*2); 
     for i in range(6): u=i/5; r=.60*math.sin(.55+u*1.95); el((0,.42+u*1.10,1.02+h-u*.34),(r,.27,r*.94),[a,c][i%2])
@@ -279,7 +312,7 @@ def core(t):
 YB=dict(a='#5d4334',b='#8f6a50',c='#33231c')
 Q=dict(snake=(snake,64),rat=(rat,60),boar=(boar,72),toad=(toad,62),hedgehog=(hedgehog,64),squirrel=(squirrel,60),bear=(bear,72),shroom=(shroom,62),scarab=(scarab,62),lizard=(lizard,60),rhino=(rhino,72),cact=(cact,62),crab=(crab,58),gull=(gull,56),walrus=(walrus,72),octo=(octo,58),penguin=(penguin,64),fox=(fox,60),yak=(yak,72),snowman=(snowman,60),bot=(bot,62),roller=(roller,60),heavy=(heavy,72),tvbot=(tvbot,60),magma=(magma,62),salam=(lambda t:lizard(t,'#e0452a','#ffc24a','#7a1f18',True),60),golem=(golem,72),snail=(snail,62),jelly=(jelly,68),
  scorpion=(scorpion,74),gorilla=(gorilla,78),yeti=(lambda t:gorilla(t,'#eef4ff','#9db8dc','#b9cbe6','#ffffff'),78),mechape=(lambda t:gorilla(t,'#5b6b96','#8fe9ff','#2b3448','#ff5fa8','#7dfcff'),78),lavape=(lambda t:gorilla(t,'#4a333c','#2c1f28','#241920','#6b4a50','#ff8a1f'),78),
- cobra=(cobra,88),kingcrab=(lambda t:crab(t,'#c04be0','#ffcf9a','#6f2592',1.35,True,'#8f3fd0'),110),mammoth=(lambda t:yak(t,'#7a90b8','#b9cbe6','#3c4a6e',True,True),92),kingyak=(lambda t:(yak(t,'#8a5230','#c98a50','#4a2818',True,True)),92),mech=(mech,84),dragon=(dragon,80),hornet=(hornet,92),scorpking=(lambda t:(scorpion(t,'#7c3aed','#ffce3a','#3f1f7a'),crown_(0,-.58,.86+bob(t,.03),.26)),96),
+ cobra=(cobra,88),kingcrab=(lambda t:crab(t,'#c04be0','#ffcf9a','#6f2592',1.35,True,'#8f3fd0'),110),mammoth=(lambda t:yak(t,'#7a90b8','#b9cbe6','#3c4a6e',True,True),92),kingyak=(lambda t:(yak(t,'#8a5230','#c98a50','#4a2818',True,True)),92),mech=(mech,84),croc=(croc,80),hornet=(hornet,92),scorpking=(lambda t:(scorpion(t,'#7c3aed','#ffce3a','#3f1f7a'),crown_(0,-.58,.86+bob(t,.03),.26)),96),
  blimp=(blimp,80),giant=(giant,92),thief=(thief,66),core=(core,76),hmech=(lambda t:mech(t,'#2f74f0','#ffd23f','#fff0a8'),66),nest=(nest,70),pup=(pup,64),cat=(cat,64),owl=(owl,62),drake=(drake,62),turtle=(turtle,64),lamb=(lamb,64))
 if __name__=='__main__':
     FR=[0,.25,.5,.75]; quick=os.environ.get('QUICK'); s.cycles.samples=8; s.cycles.denoising_prefilter='FAST'; s.cycles.denoising_quality='FAST'
@@ -290,7 +323,7 @@ if __name__=='__main__':
             if still and fi%2: continue
             ds=[0] if still else (range(9) if not quick else (1,3,6))
             if all(os.path.exists(f'{OUT}/{n}_{d}_{fi}.png') for d in ds): continue
-            f(t); FS=round(4.6*pu) if n not in('cobra','mech','dragon','giant','hornet','blimp') else round(5.4*pu); s.render.resolution_x=s.render.resolution_y=FS; co=s.camera; co.data.ortho_scale=FS/pu
+            f(t); FS=round(4.6*pu) if n not in('cobra','mech','croc','giant','hornet','blimp') else round(5.4*pu); s.render.resolution_x=s.render.resolution_y=FS; co=s.camera; co.data.ortho_scale=FS/pu
             r=bpy.data.objects.new('turn',None); s.collection.objects.link(r); bpy.context.view_layer.update()
             for x in list(bpy.data.objects):
                 if x not in keep and x.parent is None and x is not r: x.parent=r
