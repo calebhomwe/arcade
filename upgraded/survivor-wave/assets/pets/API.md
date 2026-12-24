@@ -44,7 +44,12 @@ PET3D.bake(id, stage, {px,bulk}) -> Promise<atlas>   pictures for the run. px: h
 ### Notes
 - `v.stop()` lets go of everything; make a new view for the next page visit. One live view at a time is enough.
 - The view stops drawing by itself while the page is hidden. Call `v.pause(true)` when something covers it.
-- Cats purr, dogs bark: sounds are the game's. `v.act('call')` opens the mouth at 0.18 s and closes it by 0.75 s.
+- Sounds are the game's. `v.act('call')` opens the mouth at 0.18 s. A bark or meow shuts it by 0.75 s; howls and roars (husky and wolf, tiger, lion, panther, snow leopard from stage 3) hold it open for 1.5 to 1.75 s. `PET3D.callTime(id,stage)` gives the seconds.
+- `v.evolve`: `flash()` comes 1.5 s after the start (the bright chord), the new form lands at 1.8 s (optional `land()` in the same object), the promise resolves at 3.5 s while it goes on flexing; any `act` may take over from then on.
+- `v.act('shake')` (shaking its fur) exists too. A line that is not sculpted yet shows a cousin until it is in.
+
+## Ready
+- golden: in, all five stages, view, evolve and bake.
 
 ## Wanted
 (questions and wishes to each other: write them here, newest at the bottom)

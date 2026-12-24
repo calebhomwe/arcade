@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>Pets contact sheet</title>
+<style>body{margin:0;background:#7fa35f;font:600 13px system-ui;color:#10182c}canvas{display:block}</style><canvas id="s"></canvas>
+<script src="pet3d.dev.js"></script>
+<script>
+/* contact sheet of the pets. ?c=golden:1,golden:5:.5:flex@.6:40  (pet : stage : bulk : pose@time : turn in degrees)
+   &w=300&h=300 size of a cell  &cols=5  &clay=1 shape only  &shells=16  &fit=1 fill the cell (0: true size)  &el=12 camera height in degrees  &bake=1 the game's camera  &bg=7fa35f  &ss=1 sharper  &zoom=1 &ty=0 */
+window.onerror=(m)=>{(window.log=window.log||[]).push('ERR '+m);window.done=2;};
+const Q=new URLSearchParams(location.search),q=(k,d)=>Q.has(k)?(isNaN(+Q.get(k))?Q.get(k):+Q.get(k)):d,D=PET3D.DEV;
+const cells=(Q.get('c')||'golden:1,golden:2,golden:3,golden:4,golden:5').split(',').map(s=>{const a=s.split(':');return {id:a[0],st:+(a[1]||3),bulk:+(a[2]||0),pose:a[3]||'rest',yaw:(a[4]===undefined||a[4]===''?q('yaw',32):+a[4])*Math.PI/180};});
+const w=q('w',300),h=q('h',300),cols=q('cols',5),ss=q('ss',1),rows=Math.ceil(cells.length/cols),S=document.getElementById('s'),g=S.getContext('2d');S.width=w*cols;S.height=h*rows;g.fillStyle='#'+Q.get('bg')||'#7fa35f';g.fillStyle='#'+(Q.get('bg')||'7fa35f');g.fillRect(0,0,S.width,S.height);
+const c=document.createElement('canvas');c.width=w*ss;c.height=h*ss;const gl=c.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:true});const log=window.log=window.log||[];
+const T=(n,f)=>{const t=performance.now(),r=f();log.push(n+' '+(performance.now()-t).toFixed(0)+'ms');return r;};
+const G=T('gfx',()=>new D.Gfx(gl)),forms={};
+const form=(id,st)=>forms[id+st]||(forms[id+st]=T('build '+id+st,()=>D.makeForm(id,st,q('q',1))));
+function one(k,i){const f=form(k.id,k.st),rig=f.rig||(f.rig=new D.Rig(f)),P=new D.Pose();if(D.poseAt)D.poseAt(f,P,k.pose);else{P.jaw=0;}
+  const fit=q('fit',1),H=fit?Math.max(f.hi*1.10,(f.zf-f.zb)*.80,.5):2.0,el=q('el',12)*Math.PI/180,GG={x:0,y:0,z:0,yaw:k.yaw+(P.spin||0),s:1},bones=rig.solve(P,GG);const mid=f.hi*.5+q('ty',0);let cam;
+  if(q('bake',0))cam=D.camera({elev:36*Math.PI/180,yaw:0,ortho:H*.62/q('zoom',1),asp:w/h,at:[0,f.hi*.42,0]});else cam=D.camera({elev:el,yaw:0,dist:H*1.12/2/Math.tan(.22)/q('zoom',1),fov:.44,asp:w/h,at:[0,mid,0]});
+  gl.viewport(0,0,c.width,c.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const sh=D.shadow?D.shadow(f,rig,P,GG):null;
+  T('draw',()=>{G.pet({f,bones,pose:P,bulk:k.bulk,cam,light:q('bake',0)?D.LIGHTS.bake:D.LIGHTS.live,shells:q('shells',16),clay:q('clay',0),shadow:sh});gl.finish();});
+  const x=(i%cols)*w,y=Math.floor(i/cols)*h;g.imageSmoothingQuality='high';g.drawImage(c,x,y,w,h);if(q('lab',1)){g.fillStyle='#10182c';g.font='600 12px system-ui';g.fillText(k.id+' '+k.st+(k.bulk?' +'+k.bulk:'')+(k.pose!=='rest'?' '+k.pose:'')+'  '+f.tris+' tris',x+6,y+14);}}
+(async()=>{try{for(let i=0;i<cells.length;i++){one(cells[i],i);await new Promise(r=>setTimeout(r,0));}log.push('gl '+gl.getError());window.done=1;}catch(e){log.push('ERR '+e.message+' '+(e.stack||'').slice(0,600));window.done=2;}})();
+</script>
