@@ -14,10 +14,10 @@ class VBuf{constructor(n){this.n=n;this.b=new ArrayBuffer(n*VS);this.f=new Float
 
 /* weights to bones, fur, comb direction and colour for every vertex of the body.
    paint(v): v has x,y,z (rest place), nx,ny,nz, m (how much of each tag is here), t; it sets v.a, v.b (colours), v.f (pattern edge, in units; >0 shows b), v.g, v.fur, v.fx,fy,fz */
-function dress(M,J,paint,opt){opt=opt||{};const {nv,P,N,P1,N1}=M,S=M.S.l,nt=TAGS.length,W=new Float32Array(nv*NB),out=new VBuf(nv),FL=new Float32Array(nv*3),FU=new Float32Array(nv),MO=new Float32Array(nv*4),LP=new Float32Array(nv).fill(1);
+function dress(M,J,paint,opt){opt=opt||{};const {nv,P,N,P1,N1}=M,S=M.S.l,nt=TAGS.length,W=new Float32Array(nv*NB),out=new VBuf(nv),FL=new Float32Array(nv*3),FU=new Float32Array(nv),MO=new Float32Array(nv*4),LP=new Float32Array(nv).fill(1),EN=new Float32Array(nv).fill(1);
   const TM=new Float32Array(nv*nt),TT=new Float32Array(nv),z0=J[B.hip][2],z1=J[B.mid][2],z2=J[B.chest][2],s=opt.soft||.030;
   for(let i=0;i<nv;i++){const j=i*3,x=P[j],y=P[j+1],z=P[j+2],q=M.vbk[i],a=M.st[q*2],b=M.st[q*2+1];let dm=1e9;for(let k=a;k<b;k++){const o=M.LN[k];if(M.D0[o+2]!==0)continue;const d=DD[k-a]=shp(M.D0,o,x,y,z);if(d<dm)dm=d;}
-    let tw=0;for(let k=a;k<b;k++){const o=M.LN[k],id=o/SD,p=S[id];if(p.op!==0){if(p.lip){const d=shp(M.D0,o,x,y,z);LP[i]=min(LP[i],clamp(d/LIPS,-1,1));}continue;}
+    let tw=0;for(let k=a;k<b;k++){const o=M.LN[k],id=o/SD,p=S[id];if(p.op!==0){if(p.lip){const d=shp(M.D0,o,x,y,z);LP[i]=min(LP[i],clamp(d/LIPS,-1,1));}if(p.inner)EN[i]=min(EN[i],shp(M.D0,o,x,y,z));continue;}
       const e=(DD[k-a]-dm)/s;if(e>5.5)continue;const w=exp(-e)*(p.g?p.g:1);tw+=w;
       const bn=p.b,r=i*NB;if(typeof bn==='number')W[r+bn]+=w;
       else if(bn==='S'){/* along the back */if(z<z1){const t=sm(z0-(z1-z0)*.1,z1,z);W[r]+=w*(1-t);W[r+1]+=w*t;}else{const t=sm(z1,z2,z);W[r+1]+=w*(1-t);W[r+2]+=w*t;}}
@@ -31,7 +31,7 @@ function dress(M,J,paint,opt){opt=opt||{};const {nv,P,N,P1,N1}=M,S=M.S.l,nt=TAGS
   for(let it=0,n=opt.it===undefined?5:opt.it;it<n;it++){T.fill(0);for(let e=0;e<ne;e++){const a=I[e*3]*NB,b=I[e*3+1]*NB,c=I[e*3+2]*NB;for(let u=0;u<nu;u++){const k=use[u],x=W[a+k],y=W[b+k],z=W[c+k];T[a+k]+=y+z;T[b+k]+=x+z;T[c+k]+=x+y;}}
     for(let i=0;i<nv;i++){const q=.62/cn[i];for(let u=0;u<nu;u++){const k=i*NB+use[u];W[k]=W[k]*.38+T[k]*q;}}}
   const v={x:0,y:0,z:0,nx:0,ny:0,nz:0,m:new Float32Array(nt),t:0,a:[1,1,1],b:[0,0,0],f:-1,g:0,fur:0,fx:0,fy:0,fz:0,ao:1,i:0,lip:1};
-  for(let i=0;i<nv;i++){const j=i*3;v.i=i;v.x=P[j];v.y=P[j+1];v.z=P[j+2];v.nx=N[j];v.ny=N[j+1];v.nz=N[j+2];for(let k=0;k<nt;k++)v.m[k]=TM[i*nt+k];v.t=TT[i];v.f=-1;v.g=0;v.fur=FU[i];v.fx=FL[j];v.fy=FL[j+1];v.fz=FL[j+2];v.ao=M.ao[i];v.lip=LP[i]*LIPS;v.gl=0;
+  for(let i=0;i<nv;i++){const j=i*3;v.i=i;v.x=P[j];v.y=P[j+1];v.z=P[j+2];v.nx=N[j];v.ny=N[j+1];v.nz=N[j+2];for(let k=0;k<nt;k++)v.m[k]=TM[i*nt+k];v.t=TT[i];v.f=-1;v.g=0;v.fur=FU[i];v.fx=FL[j];v.fy=FL[j+1];v.fz=FL[j+2];v.ao=M.ao[i];v.lip=LP[i]*LIPS;v.ein=EN[i];v.gl=0;
     paint(v);
     out.pos(i,v.x,v.y,v.z,P1[j],P1[j+1],P1[j+2]);out.nor(i,v.nx,v.ny,v.nz,M.ao[i],N1[j],N1[j+1],N1[j+2],M.ao1?M.ao1[i]:M.ao[i]);
     /* best four bones */

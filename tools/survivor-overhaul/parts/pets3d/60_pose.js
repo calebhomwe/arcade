@@ -3,9 +3,9 @@ class Pose{constructor(){this.f=new Float64Array(12);this.fr=new Float64Array(4)
   /* feet: 0 front left, 1 front right, 2 hind left, 3 hind right; f: x,y,z offset of each from where it stands; fr: heel lift */
   reset(){this.x=this.y=this.z=this.yaw=this.pitch=this.roll=0;this.sq=1;this.sp=this.sy=this.sr=0;this.np=this.ny=this.hp=this.hy=this.hr=0;this.jaw=0;
     this.elr=this.err=this.elp=this.erp=this.elt=this.ert=0;/* ears: roll down, pitch back, tip */this.tp=this.ty=this.tc=this.ts=0;this.f.fill(0);this.fr.fill(0);this.arm=this.armR=0;this.pump=0;this.grip=1;
-    this.ul=this.ur=0;this.ll=this.lr=0;this.smile=0;this.wide=0;this.brow=0;this.gx=this.gy=0;this.pup=1;this.tg=0;this.tcu=0;this.tgx=0;this.bic=0;this.chk=0;this.bre=0;this.gul=0;this.puff=1;this.lagx=this.lagy=this.lagz=0;this.hind=1;this.wing=0;this.fold=1;this.nup=0;return this;}
+    this.ul=this.ur=0;this.ll=this.lr=0;this.smile=0;this.wide=0;this.brow=0;this.gx=this.gy=0;this.pup=1;this.tg=0;this.tcu=0;this.tgx=0;this.bic=0;this.chk=0;this.bre=0;this.gul=0;this.puff=1;this.lagx=this.lagy=this.lagz=0;this.hind=1;this.wing=0;this.fold=1;this.nup=0;this.flap=0;return this;}
 }
-const PF=['x','y','z','yaw','pitch','roll','sq','sp','sy','sr','np','ny','hp','hy','hr','jaw','elr','err','elp','erp','elt','ert','tp','ty','tc','ts','arm','armR','pump','grip','ul','ur','ll','lr','smile','wide','brow','gx','gy','pup','tg','tcu','tgx','bic','chk','bre','gul','puff','lagx','lagy','lagz','hind','wing','fold','nup'];
+const PF=['x','y','z','yaw','pitch','roll','sq','sp','sy','sr','np','ny','hp','hy','hr','jaw','elr','err','elp','erp','elt','ert','tp','ty','tc','ts','arm','armR','pump','grip','ul','ur','ll','lr','smile','wide','brow','gx','gy','pup','tg','tcu','tgx','bic','chk','bre','gul','puff','lagx','lagy','lagz','hind','wing','fold','nup','flap'];
 Pose.prototype.set=function(o){for(let i=0;i<PF.length;i++)this[PF[i]]=o[PF[i]];this.f.set(o.f);this.fr.set(o.fr);return this;};
 Pose.prototype.lerp=function(a,b,t){for(let i=0;i<PF.length;i++){const k=PF[i];this[k]=a[k]+(b[k]-a[k])*t;}for(let i=0;i<12;i++)this.f[i]=a.f[i]+(b.f[i]-a.f[i])*t;for(let i=0;i<4;i++)this.fr[i]=a.fr[i]+(b.fr[i]-a.fr[i])*t;return this;};
 
@@ -37,7 +37,7 @@ class Rig{
     /* legs */
     for(let i=0;i<2;i++){const s=i?-1:1,L=this.L[i],f=P.f;
       if(o.legsF!==0){const b0=BF[i],b1=b0+1,b2=b0+2,b3=b0+3,u=i*3,arm=i?P.arm*(1-P.armR):P.arm;const sw=f[u+2]/(J[b1][1]+.05);
-        this.fk(b0,-sw*.22*(1-arm),0,arm*s*.38);const g=arm*L.f1*.06;this.fk(b1,0,0,0);T[b1*3]+=s*g;T[b1*3+1]+=g*.8;
+        this.fk(b0,-sw*.22*(1-arm),0,arm*s*.16);const g=arm*L.f1*.06;this.fk(b1,0,0,0);T[b1*3]+=s*g;T[b1*3+1]+=g*.8;
         /* where the wrist must be: over the paw on the ground */
         const h=P.fr[i],pz=o.PW*.35,wy=J[b3][1],cx=cos(h),sx=sin(h);let x=J[b3][0]+f[u],y=wy*cx+pz*sx+f[u+1],z=J[b3][2]+pz+(wy*sx-pz*cx)+f[u+2],px=s*.10,py=.0,pzz=-1;
         if(arm>0){/* biceps pose: elbow out, fist up */const l1=L.f1,l2=L.f2,ex=T[b1*3]+s*l1*(.97-.06*P.pump),ey=T[b1*3+1]+l1*(.02+.16*P.pump),ez=T[b1*3+2]+l1*.20,ax=ex-s*l2*(.12+.34*P.pump),ay=ey+l2*(.96-.06*P.pump),az=ez+l2*.16;x=mix(x,ax,arm);y=mix(y,ay,arm);z=mix(z,az,arm);px=mix(px,s*1.0,arm);py=mix(py,-.75,arm);pzz=mix(pzz,-.15,arm);}

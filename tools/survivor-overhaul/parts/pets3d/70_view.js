@@ -51,7 +51,7 @@ class View{
       if(hit(LAND)){this.spark(5,14,0,.06,0,2.4,.16*F.hi,'#d9cbb0',.7,0,1);this.spark(2,1,0,.04,0,0,F.hi*.62,'#fff0c4',.45,0,1);if(e.o.land)e.o.land();}
       if(t>=LAND){const q=t-LAND,s=exp(-q*7)*cos(q*17);P.sq=1-.20*s;P.y-=h*.07*max(0,s);const cu=clamp((t-EVT.call)/callD(F.o),0,1);if(t<EVT.call)act(P,'shake',clamp((t-EVT.shake)/(EVT.call-EVT.shake),0,1),F.o,t);else if(t<EVT.flex)act(P,'call',cu,F.o,t);else{flexP(P,min(ACTS.flex,(t-EVT.flex)*1.12),F.o,h,t);if(cu<1)P.jaw=max(P.jaw,1-sm(.70,.95,cu));}}
       if(t>=EVT.said&&!e.said){e.said=1;e.r();}if(t>=EVT.flex+ACTS.flex/1.12){this.ev=null;this.rays=0;}}
-    this.halo[0]=1;this.halo[1]=.80;this.halo[2]=.36;this.glow[0]=1;this.glow[1]=.93;this.glow[2]=.70;this.glow[3]=gl;}
+    this.halo[0]=1;this.halo[1]=.80;this.halo[2]=.36;this.glow[0]=1;this.glow[1]=.96;this.glow[2]=.82;this.glow[3]=gl;}
   proj(p,out){const v=this.cam.vp,w=v[3]*p[0]+v[7]*p[1]+v[11]*p[2]+v[15];out=out||{};out.x=((v[0]*p[0]+v[4]*p[1]+v[8]*p[2]+v[12])/w*.5+.5)*this.w;out.y=(.5-(v[1]*p[0]+v[5]*p[1]+v[9]*p[2]+v[13])/w*.5)*this.h;out.k=.5*this.h/Math.tan(.21)/w;return out;}
   mouth(){const F=this.f;if(!F)return {x:this.w/2,y:this.h/2,r:20};if(!this.S.bones)this.step(.001);const o=F.o,m=o.mouthAt||o.HP(0,o.ty-.02,o.head.mz+o.head.ml*.80),q=this.proj(F.rig.at(B.head,m,[0,0,0]));return {x:q.x,y:q.y,r:max(16,o.HR*.62*q.k)};}
   tap(x,y){const F=this.f;if(!F)return null;if(!this.S.bones)this.step(.001);const o=F.o,r=F.rig,J=F.J;let best=null,bd=1;const T=(p,b,rad,n)=>{const q=this.proj(r.at(b,p,[0,0,0])),d=hypot2(q.x-x,q.y-y)/(rad*q.k);if(d<bd){bd=d;best=n;}};T(o.C,B.head,o.HR*1.25,'head');T(o.HP(0,o.head?o.head.my:0,1),B.head,o.HR*.7,'head');for(let i=1;i<6;i++)T(o.TP[i],B['t'+i],o.tail.r+o.fT+.05,'tail');

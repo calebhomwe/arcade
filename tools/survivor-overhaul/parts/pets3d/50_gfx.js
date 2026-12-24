@@ -18,7 +18,7 @@ const LIGHT=`
 uniform vec3 uEye,uKey,uRim,uKeyC,uRimC,uSky,uGnd;uniform vec4 uGlow;uniform float uOrtho,uExp;uniform vec3 uFwd;
 vec3 view(vec3 w){return uOrtho>.5?-uFwd:normalize(uEye-w);}
 vec3 tone(vec3 c){c*=uExp;vec3 x=max(c-.70,0.);c=min(c,.70)+.30*(1.-exp(-x/.30));return mix(c*12.92,1.055*pow(max(c,1e-5),vec3(.41667))-.055,step(.0031308,c));}
-vec3 glow(vec3 c,vec3 N,vec3 V){float r=pow(1.-clamp(dot(N,V),0.,1.),1.6);return mix(c,uGlow.rgb*(.86+.3*r),clamp(uGlow.a*(1.+r*.6),0.,1.));}`;
+vec3 glow(vec3 c,vec3 N,vec3 V){float r=pow(1.-clamp(dot(N,V),0.,1.),1.6);return mix(c,uGlow.rgb*(.95+.08*r),clamp(uGlow.a*(1.+r*.6),0.,1.));}`;
 const FUR_FS=GH+`
 in vec3 vR,vN,vW,vA,vB,vT;in vec4 vO,vQ;out vec4 o;uniform sampler3D uNs;uniform float uFq,uShells,uSharp,uShine,uSpec,uFuzz,uClay;uniform vec4 uPat;uniform vec3 uMouth,uLipC;uniform vec4 uPh[2];
 uniform vec4 uEyeA,uEyeB;uniform vec3 uRimEye;`+LIGHT+`

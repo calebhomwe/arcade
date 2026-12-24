@@ -2,7 +2,7 @@
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],add=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
 const linc=h=>{const c=typeof h==='string'?col(h):h;return new Float32Array(c.map(v=>v<=.04045?v/12.92:pow((v+.055)/1.055,2.4)));};
 const mixc=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
-function placeEyes(o){const h=o.head,R=o.HR;o.eyes=null;const HS=headShapes(o),D=HS.pack(),L=lst(HS);
+function placeEyes(o){const h=o.head,R=o.HR;o.eyes=null;const HS=(o.headFn||headShapes)(o),D=HS.pack(),L=lst(HS);
   o.eyes=[1,-1].map(s=>{const e=h.eye,r=e.r*R,p=out(D,L,o.HP(s*e.x,e.y,.05),[s*(e.dx===undefined?.10:e.dx),e.dy||0,1]),n=grad(D,L,p,.02);let f=nrm([mix(n[0],s*e.out,.75),mix(n[1],e.tip||0,.75),mix(n[2],1,.75)]);
     const c=add(p,f,-r*(e.deep===undefined?.52:e.deep)),x=nrm(cross([0,1,0],f)),y=cross(f,x);return {c,r,f,s,E:new Float32Array([...x,...y,...f])};});
   /* nose: at the tip of the bridge */
@@ -51,7 +51,7 @@ function badge(P,o,F,s){const r=s.r,z=nrm(F.out),y=nrm(F.dn.map(v=>-v)),x=[1,0,0
 const NOPAT=null;
 function makeForm(id,st,q){const L=LINES[id],o=L.shape(st);o.id=id;o.st=st;o.fq=o.fq||(1/.165);o.J=joints(o);if(!o.noHead)placeEyes(o);const build=L.build||quad,S0=build(o,o.m0),S1=build(o,o.m1);
   const P=new Parts(),look=Object.assign({lip:'#2b1a1c',mouth:'#7a2430',eyeRim:'#1d1416',ir:'#6b3f1f',ir2:'#c98a45'},L.look(st,o));L.parts(P,o,look,S0,S1,st);
-  const M=mesher(S0,S1,(o.res||.0200)/(q||1)),body=dress(M,o.J,L.paint(st,o,look),{it:q&&q<.8?3:5});const parts=P.done();
+  const M=mesher(S0,S1,(o.res||.0200)/(q||1)),body=dress(M,o.J,L.paint(st,o,look,M),{it:q&&q<.8?3:5});const parts=P.done();
   for(const k of['lip','mouth','eyeRim','ir','ir2'])look[k+'L']=linc(look[k]);look.eyeRim3=new Float32Array(col(look.eyeRim));look.eye=o.head?o.head.eye:null;if(look.pat)look.pat=new Float32Array(look.pat);
   const er=o.eyes||[],h=o.head,ph=[0,0,0,0,0,0,0,0];if(o.nose&&h){const w=h.nose.w*o.HR,a=add(o.nose,[0,1,0],-w*.35),b=o.HP(0,o.ty+.02,h.mz+h.ml-h.mh*.35);ph.splice(0,8,a[0],a[1],a[2],o.HR*(h.phw||.016),b[0],b[1],b[2],h.ph===undefined?1:h.ph);}
   const F={id,st,o,J:o.J,body,parts,look,rest:o.rest||{},phil:new Float32Array(ph),eyeR:er.map(e=>new Float32Array([...e.c,e.r*1.0])),eyes:er.map((e,i)=>({c:new Float32Array(e.c),r:e.r,E:e.E,f:e.f,s:e.s,lid:new Float32Array(typeof look.lid==='string'?col(look.lid):look.lid||[.6,.45,.3])}))};
