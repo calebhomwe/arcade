@@ -257,5 +257,9 @@ screenshots. It found the Claire label and measure My Mini Mart.
 
 
 
+## Claire's Little Meadow, 24 December 2026: new farm and town
+
+Same source branch (PR #7, still not merged: the owner decides). The farm and town were rebuilt from Tidewick, the owner's town game: painted lanes, 20 workshops and places, land to open, a stall, cart trips, helpers. Details are in that repo's `docs/HANDOVER.md`. 70 MB in all.
+
 ## Claire's Little Meadow, 23 December 2026
 `upgraded/little-meadow/` is the web export of `calebhomwe/claires-big-life-adventure`, branch `claude/feel-pass-2026-12` (PR #7, not merged: the owner decides). To update it: export, run that repo's `tools/web_postexport.py OUT`, copy OUT here. See `docs/HANDOVER.md` in that repo.
