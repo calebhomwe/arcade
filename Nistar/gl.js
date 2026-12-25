@@ -50,14 +50,14 @@ vec3 k=c.rgb*mix(tone,vec3(1.),lit)*(1.+.12*lit+.14*grace);k+=rim*e*(.55+.45*lit
 const VG=`#version 300 es
 in vec2 p;in vec2 c;in vec3 col;in vec3 dcol;in vec4 m;in vec2 e;in vec2 f2;out vec4 k;out vec2 g;uniform vec2 res;uniform vec4 rc;uniform float built,shat,form,t,pulse,grace;
 void main(){float ord=m.x,r=m.y;vec2 loc=p-c;vec2 at=c;float a=1.,lum=0.;
-if(ord<-1.5){a=smoothstep(.45,1.,form)*(.34+.08*sin(t*2.)+.2*grace);lum=1.;}else if(ord<0.){a=(1.-shat)*(col.r>.2?.95:.82);lum=1.;}else{
+if(ord<-1.5){a=smoothstep(.45,1.,form)*(.24+.05*sin(t*2.)+.08*grace);lum=1.;}else if(ord<0.){a=(1.-shat)*(col.r>.2?.95:.82);lum=1.;}else{
 float on=clamp((built*1.04-ord)*24.,0.,1.);float s=shat*shat*(3.-2.*shat),f=form*form*(3.-2.*form);
 vec2 dir=normalize(c-vec2(0.,.62)+vec2(.001));vec2 fly=c+dir*(.35+r*.55)*s+vec2(sin(r*40.)*.1,s*s*.18*r);
 at=mix(fly,m.zw+vec2(sin(t*1.3+r*20.)*.004,sin(t*1.7+m.w*5.)*.012*(1.+abs(m.z)*2.)),f);
 float an=(r-.5)*9.*s*(1.-f);loc=mix(mat2(cos(an),sin(an),-sin(an),cos(an))*loc,f2,f);
 lum=mix(.34,1.05,on);a=mix(.74,.94,on);float fresh=clamp(1.-abs(built*1.04-ord-.05)*14.,0.,1.)*(1.-shat);lum+=fresh*.9+s*(1.-f)*.5;}
 vec2 v=at+loc;vec3 cc=mix(col,dcol,form);float shim=.5+.5*sin(t*1.9+r*30.+ord*9.);
-vec3 rgb=ord<0.?col*(1.+(col.r>.2?pulse*.6+grace*.5:0.)):cc*lum*(.78+.18*shim+.35*pulse+.3*grace)+vec3(1.,.9,.7)*e.y*lum*(.16+.22*pulse+.2*grace);
+vec3 rgb=ord<0.?col*(1.+(col.r>.2?pulse*.6+grace*.5:0.)):cc*lum*(.78+.18*shim+(.35*pulse+.3*grace)*(1.-.75*form))+vec3(1.,.9,.7)*e.y*lum*(.16+.22*pulse+.2*grace)*(1.-.7*form);
 k=vec4(rgb*a,a);g=vec2(e.y,ord);gl_Position=vec4(((rc.x+(v.x+.5)*rc.z)/res.x)*2.-1.,1.-(rc.y+v.y/1.36*rc.w)/res.y*2.,0.,1.);}`;
 const FG=`#version 300 es
 precision mediump float;in vec4 k;in vec2 g;out vec4 o;void main(){o=k;}`;
@@ -87,7 +87,7 @@ R.image=(k,im)=>{R.src[k]=im;up(k,im,false);};R.drop=k=>{if(R.tex[k]){gl.deleteT
 R.atlas=(c,uv)=>{R.atlasCv=c;R.uv=uv;up('atlas',c,true);};
 R.size=(w,h,dpr)=>{R.W=w;R.H=h;R.dpr=dpr;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);const pt=h>w;R.pt=pt;R.cx=w/2;R.yh=h*(pt?.205:.13);R.yhit=h*(pt?.815:.835);R.ws=pt?Math.min(w*.238,150):Math.min(w*.15,h*.31);};
 /* where the picture sits: its vanishing point on ours, always covering the screen */
-const fit=(k,v)=>{const T=R.tex[k];if(!T)return [0,0,1,1];const {W,H}=R,cov=Math.max(W/T.w,H/T.h),want=Math.max(R.yh/(v[1]*T.h),(H-R.yh)/((1-v[1])*T.h),cov),s=Math.min(want,cov*1.32)*1.04,iw=T.w*s,ih=T.h*s;let x=R.cx-v[0]*iw+R.sway*10,y=R.yh-v[1]*ih;x=Math.min(0,Math.max(W-iw,x));y=Math.min(0,Math.max(H-ih,y));return [-x/iw,-y/ih,W/iw,H/ih];};
+const FA=new Float32Array(4),FB_=new Float32Array(4),VP=new Float32Array(2),fit=(k,v,out)=>{const T=R.tex[k];if(!T){out[0]=out[1]=0;out[2]=out[3]=1;return out;}const {W,H}=R,cov=Math.max(W/T.w,H/T.h),want=Math.max(R.yh/(v[1]*T.h),(H-R.yh)/((1-v[1])*T.h),cov),s=Math.min(want,cov*1.32)*1.04,iw=T.w*s,ih=T.h*s;let x=R.cx-v[0]*iw+R.sway*10,y=R.yh-v[1]*ih;x=Math.min(0,Math.max(W-iw,x));y=Math.min(0,Math.max(H-ih,y));out[0]=-x/iw;out[1]=-y/ih;out[2]=W/iw;out[3]=H/ih;return out;};
 const bind=(p,k,i,n)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,(R.tex[k]||R.tex.atlas).t);gl.uniform1i(p.u[n],i);};
 /* road position -> screen. x in lanes from the middle, z01 0 at the line .. 1 far */
 R.d=z=>1+Math.max(-.9,z)*R.K;R.sx=(x,d)=>R.cx+R.sway*6+x*R.ws/d;R.sy=(d,h)=>R.yh+(R.yhit-R.yh)/d-(h||0)*R.ws/d;
@@ -98,8 +98,8 @@ const WH=[1,1,1];
 R.spr=(n,x,y,w,h,c,a,rot)=>{const q=R.uv[n];if(!q||!a||N>MAX-6)return;c=c||WH;const r=c[0],g=c[1],b=c[2];let co=1,si=0;if(rot){co=Math.cos(rot);si=Math.sin(rot);}const X=w/2,Y=h/2,ax=X*co,ay=X*si,bx=-Y*si,by=Y*co,Ax=x-ax-bx,Ay=y-ay-by,Bx=x+ax-bx,By=y+ay-by,Cx=x+ax+bx,Cy=y+ay+by,Dx=x-ax+bx,Dy=y-ay+by;V(Ax,Ay,1,q[0],q[1],r,g,b,a);V(Bx,By,1,q[2],q[1],r,g,b,a);V(Cx,Cy,1,q[2],q[3],r,g,b,a);V(Ax,Ay,1,q[0],q[1],r,g,b,a);V(Cx,Cy,1,q[2],q[3],r,g,b,a);V(Dx,Dy,1,q[0],q[3],r,g,b,a);};
 /* strip on the road between z0,z1; x0,w0 -> x1,w1 in lanes */
 R.strip=(n,x0,w0,z0,x1,w1,z1,c,a0,a1,v0,v1)=>{const q=R.uv[n];if(!q||N>MAX-6)return;const r=c[0],g=c[1],b=c[2],d0=R.d(z0),d1=R.d(z1),y0=R.sy(d0),y1=R.sy(d1),vA=q[3]+(q[1]-q[3])*(v0||0),vB=q[3]+(q[1]-q[3])*(v1===undefined?1:v1),l0=R.sx(x0-w0/2,d0),r0=R.sx(x0+w0/2,d0),r1=R.sx(x1+w1/2,d1),l1=R.sx(x1-w1/2,d1);V(l0,y0,d0,q[0],vA,r,g,b,a0);V(r0,y0,d0,q[2],vA,r,g,b,a0);V(r1,y1,d1,q[2],vB,r,g,b,a1);V(l0,y0,d0,q[0],vA,r,g,b,a0);V(r1,y1,d1,q[2],vB,r,g,b,a1);V(l1,y1,d1,q[0],vB,r,g,b,a1);};
-R.draw=o=>{if(!R.ok)return;const {W,H,dpr}=R;gl.viewport(0,0,cv.width,cv.height);const vp=[(R.cx+R.sway*6)/W,R.yh/H],fa=fit('a',o.va),fb=fit('b',o.vb);
- gl.useProgram(pS.p);gl.bindVertexArray(vaoQ);bind(pS,'a',0,'A');bind(pS,'b',1,'B');gl.uniform4fv(pS.u.fa,fa);gl.uniform4fv(pS.u.fb,fb);gl.uniform2f(pS.u.res,W,H);gl.uniform2fv(pS.u.vp,vp);for(const k of ['mixv','t','en','pulse','grace','dim','sweep'])gl.uniform1f(pS.u[k],o[k]);gl.uniform3fv(pS.u.th,o.th);gl.drawArrays(gl.TRIANGLES,0,3);
+R.draw=o=>{if(!R.ok)return;const {W,H,dpr}=R;gl.viewport(0,0,cv.width,cv.height);VP[0]=(R.cx+R.sway*6)/W;VP[1]=R.yh/H;const vp=VP,fa=fit('a',o.va,FA),fb=fit('b',o.vb,FB_);
+ gl.useProgram(pS.p);gl.bindVertexArray(vaoQ);bind(pS,'a',0,'A');bind(pS,'b',1,'B');gl.uniform4fv(pS.u.fa,fa);gl.uniform4fv(pS.u.fb,fb);gl.uniform2f(pS.u.res,W,H);gl.uniform2fv(pS.u.vp,vp);gl.uniform1f(pS.u.mixv,o.mixv);gl.uniform1f(pS.u.t,o.t);gl.uniform1f(pS.u.en,o.en);gl.uniform1f(pS.u.pulse,o.pulse);gl.uniform1f(pS.u.grace,o.grace);gl.uniform1f(pS.u.dim,o.dim);gl.uniform1f(pS.u.sweep,o.sweep);gl.uniform3fv(pS.u.th,o.th);gl.drawArrays(gl.TRIANGLES,0,3);
  const top=N,save=N;
  if(o.road>0&&N<MAX-6){const zn=((R.yhit-R.yh)/(H*1.02-R.yh)-1)/R.K;for(let i=0;i<6;i++){const x=RX[i],z=RZ[i]?1:zn,d=R.d(z);V(R.sx(x,d),R.sy(d),d,x/2,z,1,1,1,1);}}
  gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,buf,0,N*F);

@@ -36,7 +36,7 @@ const S={k:'zone',w:W.zone,im:{},ready:{},fig:null,lit:0,flash:0,flashAt:-9,drop
   /* shafts of light from above, more in the chorus, the sky open in Grace */
   const sh=.07+.10*lit+.22*gv;for(let i=0;i<5;i++){const u=i/4,x=W_*(.08+.84*u)+Math.sin(now*.23+i*1.9)*W_*.05,a=(u-.5)*-.55+Math.sin(now*.17+i)*.05;L.spr('pillar',x,H*.20,Math.min(W_,H)*(.12+.05*(i%2)+.05*gv),H*.74,gv>.3?GOLD:th,-(sh*(.55+.45*Math.sin(now*.6+i*2.3))+pu*.04),a+3.1416);}
   if(gv>.02){L.spr('glow',L.cx,-H*.02,W_*1.3,H*.55,GOLD,-.36*gv);L.spr('ring2',cx,r[1]+r[3]*m.eye[1],r[2]*.62,r[2]*.62,HALO,-.75*gv);L.spr('ring',cx,r[1]+r[3]*m.eye[1],r[2]*.86,r[2]*.86,HALO,-.35*gv,now*.25);
-   const sp=Math.max(r[2],r[3])*.82,fl=Math.sin(now*3.1)*.05+pu*.09;for(let s=-1;s<2;s+=2)for(let j=0;j<3;j++)for(let i=0;i<7;i++){const u=i/6,a=-.30-j*.17-u*(1.0-j*.12)-fl*(1-u*.4),len=sp*(.52+.48*Math.sin(.5+u*2.2))*(1-j*.23)*gv,x=cx+s*Math.cos(a)*(len*.52+sp*.08),y=sy+Math.sin(a)*(len*.52+sp*.08);L.spr('feather',x,y,s*len,len*.30*(1-j*.1),GOLD,-(.34-j*.07)*gv,s>0?a:-a);}
+   const sp=Math.max(r[2],r[3])*.82,fl=Math.sin(now*3.1)*.05+pu*.09;for(let s=-1;s<2;s+=2)for(let j=0;j<3;j++)for(let i=0;i<7;i++){const u=i/6,a=-.30-j*.17-u*(1.0-j*.12)-fl*(1-u*.4),len=sp*(.52+.48*Math.sin(.5+u*2.2))*(1-j*.23)*gv,x=cx+s*Math.cos(a)*(len*.52+sp*.08),y=sy+Math.sin(a)*(len*.52+sp*.08);L.spr('feather',x,y,s*len,len*.30*(1-j*.1),GOLD,-(.25-j*.055)*gv*(this.glass&&this.form>0?.4:1),s>0?a:-a);}
    /* a choir of little lights */
    for(let i=0;i<14;i++){const u=i/13,x=W_*(.06+.88*u),y=L.yh+Math.sin(u*3.1416)*-H*.07+Math.sin(now*2+i)*4;L.spr('glow',x,y,34,34,HALO,-.55*gv*(.6+.4*Math.sin(now*3.3+i*1.7)));}}
   /* light behind the figure so it reads against its scene */
@@ -47,9 +47,8 @@ const S={k:'zone',w:W.zone,im:{},ready:{},fig:null,lit:0,flash:0,flashAt:-9,drop
   for(let i=0;i<3;i++){const x=((now*(7+i*4)+i*190)%(W_*1.8))-W_*.4;L.spr('soft',x,L.yh+H*(.045+i*.028),W_*.9,H*.085,th,.10+.03*i);}},
  /* sparks of life on the figure, drawn over it */
  glow(L,G,now){const m=META[this.fig],r=this.place(L),gv=G.gv||0,c=Math.min(1,this.cheer+gv*.6),lean=GLR.lean;
-  const at=(p)=>{AT[0]=r[0]+r[2]*p[0]+lean*r[2]*(1-p[1]);AT[1]=r[1]+r[3]*p[1];};
-  if(c>.02){at(m.eye);const k=r[2]*.07;if(this.fig!=='night'&&this.fig!=='cross'){L.spr('soft',AT[0],AT[1],k*1.5,k*.6,GOLD,-.45*c);L.spr('star',AT[0],AT[1],k*.9,k*.9,CW,-.45*c);}else L.spr('glow',AT[0],AT[1],k*3,k*3,HALO,-.5*c);
-   at(m.tool);const t=r[2]*(.20+.30*c);L.spr('star',AT[0],AT[1],t,t,CW,-.95*c,now*.9);L.spr('glow',AT[0],AT[1],t*1.3,t*1.3,GOLD,-.6*c);}},
+  if(c>.02){at(m.eye,r,lean);const k=r[2]*.07;if(this.fig!=='night'&&this.fig!=='cross'){L.spr('soft',AT[0],AT[1],k*1.5,k*.6,GOLD,-.45*c);L.spr('star',AT[0],AT[1],k*.9,k*.9,CW,-.45*c);}else L.spr('glow',AT[0],AT[1],k*3,k*3,HALO,-.5*c);
+   at(m.tool,r,lean);const t=r[2]*(.20+.30*c);L.spr('star',AT[0],AT[1],t,t,CW,-.95*c,now*.9);L.spr('glow',AT[0],AT[1],t*1.3,t*1.3,GOLD,-.6*c);}},
  /* weather drifts in two depths: 0 behind the figure, 1 in front */
  weather(L,now,dt,layer,lit,gv,pu){const w=this.w,kind=w[0],col=gv>.5?GOLD:w[1],n=Math.min(N,Math.round(w[2]*(.55+.45*lit+.3*gv)*(SET.calm?.4:1))),W_=L.W,H=L.H;
   for(let i=0;i<n;i++){const o=i*6;if(P[o+4]!==layer)continue;const z=layer?1:.55,a=P[o+2],b=P[o+3];let x=P[o],y=P[o+1],r=P[o+5];
@@ -62,7 +61,7 @@ const S={k:'zone',w:W.zone,im:{},ready:{},fig:null,lit:0,flash:0,flashAt:-9,drop
  top(L){if(this.flash>0)L.spr('px',L.cx,L.H/2,L.W,L.H,CW,-Math.min(.42,this.flash));},
  /* glass window: where it hangs */
  winRect(L){if(L.pt){const h=L.H*.40,w=h/1.36;R5[0]=L.cx-w*.56-this.form*L.W*.09;R5[1]=L.H*.072;R5[2]=w;R5[3]=h;}else{const h=L.H*.80,w=h/1.36;R5[0]=L.W*.185-w/2;R5[1]=L.H*.17;R5[2]=w;R5[3]=h;}return R5;}};
-const R4=new Float32Array(4),R5=new Float32Array(4),AT=[0,0];
+const R4=new Float32Array(4),R5=new Float32Array(4),AT=[0,0],at=(p,r,lean)=>{AT[0]=r[0]+r[2]*p[0]+lean*r[2]*(1-p[1]);AT[1]=r[1]+r[3]*p[1];};
 
 /* ---- Glass Prayer: a cathedral window of panes, each with a second home in the shape of a dove ---- */
 function makeWindow(){const panes=[],C={b1:[.10,.22,.72],b2:[.16,.44,.92],c:[.22,.78,.95],v:[.46,.24,.82],g:[1,.76,.28],r:[.92,.28,.52],w:[.85,.93,1]};
