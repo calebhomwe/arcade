@@ -104,7 +104,7 @@ STEP.fry=(o,K)=>{const n=o.n||3,sides=o.sides||2,f=o.f,it=[],sc=[];let fin=0,tap
   for(let i=0;i<n;i++)it.push({d:0,t:-i*(n>3?.42:.75)-.05,side:0,st:'in',k:0,sp:new Spring(260,11),r:rate*(.88+.28*HR[i+3]),rg:0,d0:0,rot:(HR[i+7]-.5)*(f==='skewer'?.06:.5),cue:false});it[0].st='cook';
   const L=()=>{const g=geo(o.on==='griddle'?'griddle':'pan'),rx=g.rx||g.w*.47,ry=g.ry||g.h*.46;return{g,x:g.x,y:g.y,rx,ry,s:panSpots(n,rx,ry,f),pl:K.land?{x:K.A.x1-86*K.z,y:K.A.y1-64*K.z}:{x:K.A.x1-74*K.z,y:K.A.y0+66*K.z}};};
   const golden=q=>q.st==='cook'&&Math.abs(q.d-.5)<gd();
-  function act(q,i){const l=L(),s=l.s[i],x=l.x+s.x,y=l.y+s.y,v=near01(Math.abs(q.d-.5),gd());if(q.d<.24){K.ok(x,y-s.w*.55,'Not yet, it is still pale');q.sp.hit(3);A.sfx.buzz();return;}
+  function act(q,i){const l=L(),s=l.s[i],x=l.x+s.x,y=l.y+s.y,v=near01(Math.abs(q.d-.5),gd());if(q.d<.24){K.ok(x,y-s.w*.55,'A little longer!');q.sp.hit(3);FX.ring(x,y,s.w*.5,'#ffe27a');A.sfx.sizzle();return;}
     sc.push(Math.max(.4,v));if(v>.9)K.good(x,y-s.w*.55,pick(['Golden!','Now that’s golden!','Beautiful!']));else K.ok(x,y-s.w*.55,q.d<.5?'A touch early':'Nice and crispy');vib(10);q.d0=q.d;if(q.side<sides-1){q.st='flip';q.k=0;A.sfx.flip('up');}else{q.st='out';q.k=0;A.sfx.scrape();}}
   return{len:(sides*.34+n*.1),pace:1,upd(dt){const l=L();let heat=0;it.forEach((q,i)=>{q.sp.upd(dt);const s=l.s[i],x=l.x+s.x,y=l.y+s.y;if(!K.live){if(q.st==='in'){q.t=Math.max(q.t,-.05-i*.1);}}
           if(q.st==='in'){q.t+=dt*(K.live?1:0);if(q.t>=0){q.k+=dt*4.2;if(q.k>=1){q.st='cook';q.k=0;q.sp.hit(-6);A.sfx.sizzle();FX.burst(x,y,5,'#ffe9a8','drop',.5);}}}

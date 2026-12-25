@@ -19,7 +19,8 @@ STEP.stir=(o,K)=>{const kd=MIXK[o.c]||o.c,ves=o.ves||'bowl',m=new ART.Mix(kd,{pa
       if(ves!=='bowl'){K.loop(ves==='pot'?'simmer':'sizzle',.35);if(Math.random()<dt*7)FX.steam(l.x+(Math.random()-.5)*l.rx,l.y-l.ry*.3,40);}
       if(pr()>=1&&!fin){fin=.001;FX.burst(l.x,l.y,14,['#fff','#fff0b8'],'spark',1.2);}
       if(fin){fin+=dt;if(fin>.45)K.done(clamp(.34+.76*zn[0]/Math.max(1,zn[1]),.4,1),'Calm, even circles are best');}},
-    down(x,y){down=true;px=tx=x;py=ty=y;pace.set(x,y);an=Math.atan2(y-L().y,x-L().x);},
+    down(x,y){const l=L();down=true;px=tx=x;py=ty=y;pace.set(x,y);an=Math.atan2(y-l.y,x-l.x);
+      if(inDisc((x-l.x)/l.rx,(y-l.y)/l.ry)){FX.burst(x,y,5,BALLCOL(kd),'drop',.5);if(tool==='whisk')A.sfx.whisk();else A.sfx.scrape();}},
     move(x,y){if(!down)return;const l=L(),d=pace.move(x,y),u=(x-l.x)/l.rx,v=(y-l.y)/l.ry,q=Math.hypot(u,v),k=q>.92?.92/q:1,U=u*k,V=v*k,pu=(px-l.x)/l.rx,pv=(py-l.y)/l.ry,pq=Math.hypot(pu,pv),pk=pq>.92?.92/pq:1;
       const du=(U-pu*pk),dv=(V-pv*pk),boost=K.spd('blender');m.stir(U,V,du*boost,dv*boost,o.c==='dough'?.26:.22);sw.push(U,V,du,dv);cov.dab(U,V,.34,.5*boost*Math.min(1,d/(6*K.z)));
       tx=l.x+U*l.rx;ty=l.y+V*l.ry;px=x;py=y;const s=pace.v,w=d/K.z;way+=w;zn[1]+=w;if(s<1500*(1.2-.3*K.hard))zn[0]+=w;else if(splashT<=0){splashT=.16;FX.burst(tx,ty,4,BALLCOL(kd),'drop',.9);if(!told){told=1;K.ok(l.x,l.y-l.ry*1.15,'Gently does it');}}
