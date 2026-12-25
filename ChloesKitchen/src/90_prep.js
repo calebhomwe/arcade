@@ -204,7 +204,7 @@ STEP.crack=(o,K)=>{const n=o.n||2;let i=0,ck=0,pull=0,down=false,sx=0,px=0,py=0,
       bits.forEach(b=>{if(b.out)b.out+=dt*2.4;});bits=bits.filter(b=>!(b.out>1));
       if(!fin&&i>=n&&!bits.length&&!fall)fin=.001;if(fin){fin+=dt;if(fin>.35)K.done(avg(sc),'Pull slowly and level');}},
     down(x,y){const l=L();px=x;py=y;if(bits.length&&!fall){const b=bits.find(b=>!b.out&&dist(x,y,l.x+b.u*l.rx,l.y+b.v*l.ry)<46*K.z);if(b){b.out=.001;A.sfx.pop();return;}}
-      if(i>=n||fall||come<.7)return;if(Math.abs(x-l.ex)>l.w*.95||Math.abs(y-l.ey)>l.w*1.05)return;
+      if(i>=n||fall||come<.7)return;if(Math.abs(x-l.ex)>l.w*.95||Math.abs(y-l.ey)>l.w*1.05){if(ck<2){const p=spot(l);FX.ring(p.x,p.y,30*K.z,'#ff8cae');K.word('Tap the pink ring',p.x,p.y-45*K.z,'#fff');}return;}
       if(ck<2){const p=spot(l),v=near01(dist(x,y,p.x,p.y),K.tol(26*K.z));ck++;q1.push(Math.max(.4,v));wob=1;sp.hit(-3);A.sfx[ck<2?'eggTap':'crack']();vib(8);FX.burst(p.x,p.y,4+ck*2,'#fff4e2','crumb',.6);if(v>.9)FX.ring(p.x,p.y,30*K.z,'#fff');}
       else{down=true;sx=x;mx=0;pace.set(x,y);}},
     move(x,y){if(!down)return;pace.move(x,y);px=x;py=y;const l=L(),d=Math.abs(x-sx)/(l.w*.95);if(pace.v>1700*(1.2-.35*K.hard))fast=1;pull=clamp(d,0,1);
@@ -251,7 +251,7 @@ STEP.mash=(o,K)=>{const f=o.f,n=11,lp=[];const col=BALL[f]||BALL.avocado,base={a
   function hit(x,y){const l=L();press=1;mx=x;my=y;taps++;bw.hit(7);A.sfx.mash();vib(8);K.shake(2);let any=0;
     for(const p of lp){if(p.h<=.05)continue;const d=dist(x,y,l.x+p.u*l.rx,l.y+p.v*l.ry),R=l.rx*.3+K.tol(6*K.z);if(d<R){any++;p.h=Math.max(0,p.h-(d<R*.6?.62:.4)*K.spd('blender'));if(p.h<.12)p.h=0;p.sp.hit(-5);}
       else if(d<R*2.1){const a=Math.atan2(p.v*l.ry-(y-l.y),p.u*l.rx-(x-l.x));p.u=clamp(p.u+Math.cos(a)*.04,-.78,.78);p.v=clamp(p.v+Math.sin(a)*.04,-.78,.78);p.sp.hit(2);}}
-    if(any){hits++;FX.burst(x,y,5+any*2,col.split(',')[1],'drop',.7);if(any>=2)K.good(x,y-60*K.z,any>2?'Big squash!':'Two at once!');}else K.ok(x,y-50*K.z,'Find the lumps');}
+    if(any){hits++;FX.burst(x,y,5+any*2,col.split(',')[1],'drop',.7);if(any>=2)K.good(x,y-60*K.z,any>2?'Big squash!':'Two at once!');}else{FX.ring(x,y,24*K.z,'#fff4d5');K.ok(x,y-50*K.z,'Find the lumps');}}
   return{len:1,pace:.7,upd(dt){press=Math.max(0,press-dt*5.5);bw.upd(dt);lp.forEach(p=>p.sp.upd(dt));if(!up().length&&!fin)fin=.001;if(fin){fin+=dt;if(fin>.45)K.done(clamp(.46+.62*hits/Math.max(1,taps),.4,1),'Aim right at the lumps');}},
     down(x,y){if(!fin)hit(x,y);},move(){},up(){},q:()=>clamp(1-avg(lp.map(p=>p.h)),.2,1)*.92,
     hand(k){const l=L(),p=up()[0];return p?{x:l.x+p.u*l.rx,y:l.y+p.v*l.ry-Math.abs(Math.sin(k*PI))*24*K.z,g:'press'}:null;},

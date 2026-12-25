@@ -77,8 +77,9 @@ judge(q,tip){const s=this.s,c=s.plan[s.i],g=medalOf(Math.max(1,Math.round(q*100)
   this.palFace(['','wink','happy','joy'][g]);$('#palB').classList.remove('on');const e=$('#judge'),A0=LY.A;
   e.innerHTML=`<span class="jm">${ICON(['','medal.bronze','medal.silver','medal.gold'][g],LY.land?96:122)}</span><b>${pick(WORDS[g])}</b>${g<3&&tip?`<small>${tip}</small>`:''}`;
   e.className='on g'+g;const x=A0.cx,y=A0.cy-20*LY.s;
-  if(g===3){FX.burst(x,y,26,['#ffd23e','#ff7fa3','#fff6c8','#8fd48a'],'spark',1.5,1.2);FX.ring(x,y,130*LY.s,'#ffe08a');}
-  else if(g===2)FX.burst(x,y,12,['#e8eef5','#fff','#ffd9e4'],'spark',1.1);
+  FX.ring(x,y,130*LY.s,'#ffe08a');
+  if(g===3)FX.burst(x,y,26,['#ffd23e','#ff7fa3','#fff6c8','#8fd48a'],'spark',1.5,1.2);
+  else FX.burst(x,y,g===2?12:6,['#e8eef5','#fff','#ffd9e4'],'spark',1.1);
   const d=$$('#pips i')[s.i];if(d)d.className='g'+g;},
 /* ---- time ---- */
 upd(dt){const s=this.s;s.t+=dt;s.pt+=dt;FX.upd(dt);
@@ -94,7 +95,7 @@ upd(dt){const s=this.s;s.t+=dt;s.pt+=dt;FX.upd(dt);
     this.bar();return;}
   if(s.ph==='judge'){cur.upd(dt);
     if(s.pt>(s.sandbox?.02:1.02)){if(!s.sandbox)$('#judge').className='';this.next();}}},
-begin(){const s=this.s;if(s.ph!=='card')return;s.ph='play';s.pt=0;s.idle=1.6;s.K.live=true;this.hideCard();},
+begin(){const s=this.s;if(s.ph!=='card')return;s.ph='play';s.pt=0;s.idle=0;s.K.live=true;this.hideCard();},
 bar(){const s=this.s,k=s.limit?s.left/s.limit:1,v=Math.round(k*200);if(v===s.bar)return;s.bar=v;const b=$('#tbar i');b.style.transform=`scaleX(${v/200})`;b.className=k<.25?'lo':'';},
 draw(c){const s=this.s,W=LY.W;
   c.save();if(s.shake)c.translate((Math.random()-.5)*s.shake*2,(Math.random()-.5)*s.shake*2);
@@ -102,8 +103,8 @@ draw(c){const s=this.s,W=LY.W;
     c.save();c.translate(-k*W,0);c.beginPath();c.rect(0,0,W+1,LY.H);c.clip();s.old.draw(c);c.restore();
     c.save();c.translate((1-k)*W,0);c.beginPath();c.rect(0,0,W+1,LY.H);c.clip();s.cur&&s.cur.draw(c);c.restore();}
   else if(s.cur){s.cur.draw(c);
-    const show=s.ph==='card'?clamp(s.pt/.2,0,1):(s.ph==='play'&&s.ptr===null&&s.idle>2.4&&!s.cur.auto?clamp((s.idle-2.4)/.3,0,1):0);
-    if(show&&s.cur.hand&&s.ph!=='pass'){const pd=s.cur.pace||1.15,tt=s.ph==='card'?s.pt:s.idle-2.4,h=s.cur.hand((tt/pd)%1,tt);if(h){c.globalAlpha=show;ART.hand(c,h.g||'point',h.x,h.y,74*LY.s,s.t);c.globalAlpha=1;}}
+    const show=s.ph==='card'?clamp(s.pt/.2,0,1):(s.ph==='play'&&s.ptr===null&&s.idle>=2&&!s.cur.auto?clamp((s.idle-1.9)/.3,0,1):0);
+    if(show&&s.cur.hand&&s.ph!=='pass'){const pd=s.cur.pace||1.15,tt=s.ph==='card'?s.pt:s.idle-2,h=s.cur.hand((tt/pd)%1,tt);if(h){c.globalAlpha=show;ART.hand(c,h.g||'point',h.x,h.y,74*LY.s,s.t);c.globalAlpha=1;}}
     FX.draw(c);}
   c.restore();},
 /* ---- head bar ---- */
@@ -140,7 +141,7 @@ const pXY=e=>({x:e.clientX,y:e.clientY});
 on(gameCv,'pointerdown',e=>{e.preventDefault();A.unlock();const s=CK.s;if(!s||s.paused||s.ptr!==null)return;
   if(s.ph==='card'&&s.pt>.18)CK.begin();
   if(s.ph!=='play')return;
-  const p=pXY(e);s.ptr=e.pointerId;s.px=p.x;s.py=p.y;try{gameCv.setPointerCapture(e.pointerId);}catch(x){}
+  const p=pXY(e);s.ptr=e.pointerId;s.idle=0;s.px=p.x;s.py=p.y;FX.ring(p.x,p.y,14*LY.s,'#fff4d5');try{gameCv.setPointerCapture(e.pointerId);}catch(x){}
   if(s.cur.down)s.cur.down(p.x,p.y);});
 on(gameCv,'pointermove',e=>{const s=CK.s;if(!s||e.pointerId!==s.ptr||s.paused||s.ph!=='play')return;
   /* fast fingers: use the in-between points as well */

@@ -73,6 +73,11 @@ with sync_playwright() as p:
                 tap('#s-title');pg.wait_for_timeout(400);ok('second start goes home',pg.evaluate("document.body.dataset.screen")=='home')
                 pg.evaluate("CK.start('soup')");pg.wait_for_function("CK.s&&CK.s.ph==='play'",timeout=9000);pg.wait_for_timeout(1200)
                 snd=pg.evaluate("()=>{const i=A.info();return {err:(i.errors||[]).length,ctx:i.state||(A.c&&A.c.state),loaded:JSON.stringify(i).length}}");ok('sound engine awake, no errors',snd['err']==0,snd)
+                hint=pg.evaluate("""()=>{const s=CK.s,old=s.idle,draw=ART.hand;let n=0;
+                    try{ART.hand=()=>n++;s.idle=1.99;CK.draw(gx);const early=n;
+                        s.idle=2;CK.draw(gx);return {early,atTwo:n};}
+                    finally{ART.hand=draw;s.idle=old;}}""")
+                ok('idle hint appears at two seconds',hint['early']==0 and hint['atTwo']>0,hint)
                 pg.evaluate("()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));}");pg.wait_for_timeout(150);ok('hiding the page pauses',pg.evaluate("CK.s.paused"));pg.evaluate("()=>{Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'));}")
                 pg.evaluate("()=>{CK.s=null;go('home');}")
                 pg.set_default_timeout(280000);r=pg.evaluate("()=>{QA.run();return {n:QA.rows.length,f:QA.fails().map(r=>r.g+' '+r.n+': '+r.d),ms:QA.ms}}");ok(f"self-player: {r['n']-len(r['f'])}/{r['n']} in {r['ms']/1000:.0f} s",not r['f'],r['f'][:5] or '')
