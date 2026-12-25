@@ -1,0 +1,41 @@
+<body data-theme="strawberry" data-screen="title">
+<noscript><p style="padding:40px;text-align:center;font-family:sans-serif">Chloe’s Kitchen needs JavaScript to cook.</p></noscript>
+<div id="safe" aria-hidden="true"></div>
+<canvas id="room" aria-hidden="true"></canvas>
+<main id="app">
+  <section class="screen on" id="s-title"><div class="tlogo" id="tLogo"></div><div class="tchloe" id="tChloe"></div>
+    <button class="btn big tgo" id="tGo">Let’s cook!</button><p class="tby">Tap to start</p></section>
+  <section class="screen" id="s-who"></section>
+  <section class="screen" id="s-home"></section>
+  <section class="screen" id="s-map"></section>
+  <section class="screen" id="s-book"></section>
+  <section class="screen" id="s-kitchen"></section>
+  <section class="screen" id="s-chef"></section>
+  <section class="screen" id="s-set"></section>
+  <section class="screen" id="s-pantry"></section>
+  <section class="screen" id="s-qa"></section>
+  <section class="screen" id="s-result"></section>
+</main>
+<!-- the stage: every step is painted on one canvas; words and buttons sit on top of it -->
+<div id="stage"><canvas id="game" aria-label="Cooking"></canvas>
+  <div id="hud">
+    <button class="ib" id="ckPause" aria-label="Pause"></button>
+    <div class="hmid"><div class="hrow"><b id="ckName"></b><div id="pips" aria-hidden="true"></div></div><div id="tbar" aria-hidden="true"><i></i></div></div>
+    <div id="ckWho"></div>
+    <div id="ckTip"></div>
+  </div>
+  <div id="pal" aria-hidden="true"><div class="ps1"></div></div><div id="palB" role="status"></div>
+  <div id="card" role="status"></div>
+  <div id="judge" role="status"></div>
+  <div id="pass"></div>
+  <div id="pause" class="veil"><div class="pbox"><h3>Taking a breather</h3><p>Nothing burns while you wait.</p>
+    <button class="btn w" id="pRes">Keep cooking</button>
+    <div class="prow"><button class="btn gh" id="pRst">Start again</button><button class="btn gh" id="pHome">Leave</button></div>
+    <label class="tgl"><span id="pRlxI"></span><span><b>No clock</b><small>Take all the time you like</small></span><button class="sw" id="pRlx" role="switch" aria-label="No clock"></button></label>
+    <label class="tgl"><span id="pAstI"></span><span><b>Helping hand</b><small>Wider marks and longer golden moments</small></span><button class="sw" id="pAst" role="switch" aria-label="Helping hand"></button></label></div></div>
+</div>
+<header id="topbar"><button id="hbMe" aria-label="My page"><span id="hbAv"></span><span class="hbt"><b id="hbName"></b><span class="xp"><i id="hbXp"></i></span></span></button>
+  <div id="hbTitle"></div><div class="coins" id="coinPill" aria-label="Coins"><span id="hbCI"></span><b id="hbCoins">0</b></div><button class="ib" id="hbSet" aria-label="Settings"></button></header>
+<nav id="nav" aria-label="Main"></nav>
+<div id="cover"><span class="whisk"></span></div>
+<div id="modal"></div><div id="toasts" role="status"></div>

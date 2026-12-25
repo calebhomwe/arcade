@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf8><title>t</title><body data-screen="splash" style="font:20px sans-serif"><button id=b style="width:300px;height:200px">touch</button>
+<script>"use strict";window.errs=[];window.onerror=(m,s,l)=>{errs.push(m+' @'+l)};window.onunhandledrejection=e=>errs.push('rej '+(e.reason&&e.reason.message||e.reason));</script>
+<script>const clamp=(v,a,b)=>v<a?a:v>b?b:v,pick=a=>a[Math.floor(Math.random()*a.length)];let S={cfg:{music:55,sfx:88,amb:50,voice:80,mute:false,asmr:false,silentOk:false}};</script>
+<script src="src/40_audio.js"></script><script src="src/41_sounds.js"></script>
+<script>
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const b64=a=>{const u=new Uint8Array(a.buffer);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s);};
+const pcm=b=>{const n=b.length,L=b.getChannelData(0),R=b.numberOfChannels>1?b.getChannelData(1):L,o=new Int16Array(n*2);for(let i=0;i<n;i++){o[2*i]=clamp(L[i],-1,1)*32767;o[2*i+1]=clamp(R[i],-1,1)*32767;}return b64(o);};
+/* offline: the whole mixer on an OfflineAudioContext, driven at exact times */
+async function offline(sec,plan,cfg,packs){const O=window.OfflineAudioContext||window.webkitOfflineAudioContext,c=new O(2,Math.ceil(sec*44100),44100);
+  const B=Object.create(A);Object.assign(B,{c:null,b:{},pk:{},lp:{},want:{},err:[],live:0,last:{},bag:{},late:[],raw:{},fillv:0,tune:null,mu:null,duckT:0});Object.assign(S.cfg,cfg||{});
+  const keep={};for(const k of ['c','b','pk','lp','want','err','live','last','bag','late','raw','fillv','tune','mu','duckT'])keep[k]=A[k];
+  for(const k in keep)A[k]={c:null,b:{},pk:{},lp:{},want:{},err:[],live:0,last:{},bag:{},late:[],raw:{},fillv:0,tune:null,mu:null,duckT:0}[k];
+  A.init(c);const t0=performance.now();const need=packs||Object.keys(SND.f);
+  while(!need.every(p=>A.pk[p]&&A.pk[p].s!=='loading')&&performance.now()-t0<60000)await sleep(30);
+  const load=performance.now()-t0;const marks=[];
+  for(const [t,f] of plan){if(t<=0){marks.push([t,f(A)]);}else c.suspend(t).then(()=>{try{marks.push([t,f(A)]);}catch(e){errs.push('plan '+t+' '+e);}c.resume();});}
+  const buf=await c.startRendering();const info=A.info();const r={pcm:pcm(buf),marks,info,load:Math.round(load),errs:errs.slice()};for(const k in keep)A[k]=keep[k];return r;}
+</script></body>
