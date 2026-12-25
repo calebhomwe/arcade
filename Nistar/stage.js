@@ -60,7 +60,7 @@ const S={k:'zone',w:W.zone,im:{},ready:{},fig:null,lit:0,flash:0,flashAt:-9,drop
  /* the finishing flash sits over everything */
  top(L){if(this.flash>0)L.spr('px',L.cx,L.H/2,L.W,L.H,CW,-Math.min(.42,this.flash));},
  /* glass window: where it hangs */
- winRect(L){if(L.pt){const h=L.H*.40,w=h/1.36;R5[0]=L.cx-w*.56-this.form*L.W*.09;R5[1]=L.H*.072;R5[2]=w;R5[3]=h;}else{const h=L.H*.80,w=h/1.36;R5[0]=L.W*.185-w/2;R5[1]=L.H*.17;R5[2]=w;R5[3]=h;}return R5;}};
+ winRect(L){if(L.pt){const h=L.H*.40,w=h/1.36;R5[0]=L.cx-w*.56-this.form*L.W*.15;R5[1]=L.H*.072;R5[2]=w;R5[3]=h;}else{const h=L.H*.80,w=h/1.36;R5[0]=L.W*.185-w/2;R5[1]=L.H*.17;R5[2]=w;R5[3]=h;}return R5;}};
 const R4=new Float32Array(4),R5=new Float32Array(4),AT=[0,0],at=(p,r,lean)=>{AT[0]=r[0]+r[2]*p[0]+lean*r[2]*(1-p[1]);AT[1]=r[1]+r[3]*p[1];};
 
 /* ---- Glass Prayer: a cathedral window of panes, each with a second home in the shape of a dove ---- */
