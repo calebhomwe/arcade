@@ -433,7 +433,7 @@
         var capOn = state.caps[capIds[ci]] !== false;
         html += '<label class="meme-row meme-cap-row">' +
           '<input type="checkbox" data-caption="' + capIds[ci] + '"' + (capOn ? ' checked' : '') + '>' +
-          '<span>' + (cp.emoji || '💬') + ' ' + esc(cp.name || capIds[ci]) + '</span>' +
+          '<span>' + (cp.emoji || '') + ' ' + esc(cp.name || capIds[ci]) + '</span>' +
           '<span class="meme-when">' + esc(cp.desc || '') + '</span></label>';
       }
       list.innerHTML = html;

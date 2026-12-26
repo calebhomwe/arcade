@@ -66,7 +66,7 @@
         confetti();
         const card = document.createElement('div');
         card.className = 'cmv-card';
-        card.innerHTML = '<div class="cmv-title">🏆 ' + (m.mate ? 'CHECKMATE!' : 'VICTORY!') + '</div><div class="cmv-sub">' + SUBS[Math.floor(Math.random() * SUBS.length)] + '</div>';
+        card.innerHTML = '<div class="cmv-title">' + (m.mate ? 'CHECKMATE!' : 'VICTORY!') + '</div><div class="cmv-sub">' + SUBS[Math.floor(Math.random() * SUBS.length)] + '</div>';
         wrap.appendChild(card);
         card.addEventListener('animationend', () => card.remove());
         expire(card, 3600);
@@ -74,7 +74,7 @@
       } else if (m.draw) {
         const b = document.createElement('div');
         b.className = 'cmv-banner';
-        b.textContent = '🤝 DRAW';
+        b.textContent = 'DRAW';
         wrap.appendChild(b);
         b.addEventListener('animationend', () => b.remove());
         expire(b, 3000);
