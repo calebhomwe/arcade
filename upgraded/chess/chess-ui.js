@@ -119,14 +119,7 @@
   faces();
   ['ccAvTop', 'ccAvBot'].forEach(id => new MutationObserver(faces).observe($(id), { childList: true }));
 
-  // ---- promotion and game over show real pieces
-  const promo = $('promoOverlay');
-  if (promo) new MutationObserver(() => {
-    if (!promo.classList.contains('show')) return;
-    const c = typeof game !== 'undefined' && game.turn === 1 ? 'b_' : 'w_';
-    const names = { 2: 'queen', 3: 'rook', 4: 'bishop', 5: 'knight' };
-    promo.querySelectorAll('.promo-btn').forEach(b => { b.querySelector('.promo-glyph').innerHTML = '<img src="' + pieceURL(c + names[b.dataset.piece]) + '" alt="">'; });
-  }).observe(promo, { attributes: true, attributeFilter: ['class'] });
+  // ---- game over shows real pieces
   const over = $('overModal');
   if (over) {
     const a = document.createElement('div'); a.className = 'over-art';

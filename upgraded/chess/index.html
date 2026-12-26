@@ -891,24 +891,20 @@ function arp(notes, step, type, vol) {
   }
 }
 
-// --- standard CC0 SFX preload (assets/sfx, see MANIFEST.json) + sfx() with tone() fallback ---
-const SFXP={};['tap','pop','coin','hit','boom','jump','whoosh','win','lose','buzz','levelup','tick'].forEach(n=>{try{var a=new Audio('assets/sfx/'+n+'.wav');a.preload='auto';a.volume=0.6;SFXP[n]=a}catch(e){}});
-const SFXMAP={move:'tap',capture:'hit',check:'buzz',checkmate:'lose',castle:'whoosh',promote:'levelup'};
+// Short cues asked for by name elsewhere go to the recorded wood bank.
 function sfx(name){
   if(muted)return;
-  var a=SFXP[SFXMAP[name]||name];
-  if(!a){try{tone(660,0.07,'sine',0.12);}catch(e){}return;}
-  try{a.currentTime=0;var p=a.play();if(p&&p.catch)p.catch(function(){try{tone(660,0.07,'sine',0.12);}catch(e){}});}catch(e){try{tone(660,0.07,'sine',0.12);}catch(e2){}}
+  bankPlay({ move: 'move', capture: 'capture', check: 'check', checkmate: 'checkmate', castle: 'castle', promote: 'promote',
+    levelup: 'promote', tick: 'lowTime', tap: 'uiClick' }[name] || 'uiClick');
 }
 
-// Chess piece sounds are synthesised, not sampled: a short filtered-noise
-// "thock" (the piece hitting the board) layered with a low sine body. The
-// arcade .wav set stays available for the juice mods and UI blips.
+// Chess sounds are recordings of real wood (audio/chess); the synth below is only a last resort if the bank module fails to load.
 function bankPlay(name) {
   try {
     const b = window.SfxBank;
-    if (!b || !b.ready || !b.ready()) return false;
-    return b.play(name) === true;
+    if (!b || !b.ready) return false;
+    if (b.ready()) b.play(name);
+    return true;   // recorded wood or silence, never a synthesised stand-in
   } catch (e) { return false; }
 }
 function _woodThock(f0, f1, dur, vol, delay) {
@@ -1018,9 +1014,7 @@ function sfxGameStart() {
 
 function sfxSelect() {
   if (muted || !moveSfx) return;
-  try {
-    noise(0.002, 0.07, 'highpass', 6500, 6500);
-  } catch (e) {}
+  bankPlay('select');
 }
 
 function sfxIllegal() {
@@ -3306,11 +3300,13 @@ function handleClick(sq) {
   draw();
 }
 
+let promoShownAt = 0;
 function showPromoUI() {
+  promoShownAt = performance.now();
   document.getElementById('promoOverlay').classList.add('show');
   document.querySelectorAll('.promo-btn').forEach(b => {
     const g = b.querySelector('.promo-glyph');
-    if (g) g.textContent = CH[P(parseInt(b.dataset.piece), game.turn)];
+    if (g) g.innerHTML = '<img alt="" src="' + pieceURL((game.turn === CL.WHITE ? 'w_' : 'b_') + PIECE_FILES[b.dataset.piece]) + '">';
   });
 }
 function hidePromoUI() { document.getElementById('promoOverlay').classList.remove('show'); pendingPromo = null; }
@@ -3320,16 +3316,17 @@ function cancelPromo() {
   selectedSquare = -1; legalMoves = []; castleSelect = false; hintArrow = null;
   draw();
 }
-document.getElementById('promoOverlay').addEventListener('click', e => { if (e.target === e.currentTarget) cancelPromo(); });
+document.getElementById('promoOverlay').addEventListener('click', e => { if (e.target === e.currentTarget && performance.now() - promoShownAt > 450) cancelPromo(); });
 document.getElementById('promoCancel').addEventListener('click', cancelPromo);
 
 document.querySelectorAll('.promo-btn').forEach(b => {
   b.addEventListener('click', () => {
     if (!pendingPromo) return;
-    pendingPromo.promoPiece = parseInt(b.dataset.piece);
-    executeMove(pendingPromo);
+    const chosen = pendingPromo;
+    chosen.promoPiece = parseInt(b.dataset.piece);
+    executeMove(chosen);
     hidePromoUI(); selectedSquare = -1; legalMoves = []; castleSelect = false; hintArrow = null;
-    if (puzzleMode) checkPuzzleSolution(pendingPromo);
+    if (puzzleMode) checkPuzzleSolution(chosen);
     draw();
   });
 });
@@ -3402,7 +3399,7 @@ function executeMove(move) {
   if (move.castle) castleUsedThisGame = true;
 
   if (!replaying && isInCheck(game.board, game.turn) && !game.gameOver) {
-    sfxCheck();
+    if (getAllLegalMoves(game.board, game.turn, game.epTarget, game.castlingRights).length) sfxCheck();   // mate has its own sound
     checkGlowUntil = performance.now() + 900;
     if (!animFrame) animFrame = requestAnimationFrame(animLoop);
   }
@@ -6842,7 +6839,7 @@ window.__chessTest = function (caseId) {
 
       // changing it from inside the game keeps the start screen honest
       applyTheme('night');
-      add('a theme change inside the game repaints the start preview', t.value === 'neon', 'start select shows ' + t.value);
+      add('a theme change inside the game repaints the start preview', t.value === 'night', 'start select shows ' + t.value);
       applyTheme(before);
       add('the preview survives having no preview host', (function () {
         try { host.id = 'ssPreviewHidden'; renderStartPreview(); host.id = 'ssPreview'; renderStartPreview(); return true; } catch (e) { return false; }

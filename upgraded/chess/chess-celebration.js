@@ -42,23 +42,6 @@
       wrap.appendChild(d);
     }
   }
-  function fanfare() {
-    if (typeof muted !== 'undefined' && muted) return;
-    try {
-      if (!window.cmvAc) window.cmvAc = new (window.AudioContext || window.webkitAudioContext)();
-      const c = window.cmvAc; if (c.state === 'suspended') c.resume();
-      const t = c.currentTime;
-      [523, 659, 784, 1047, 1319].forEach((f, i) => {
-        const o = c.createOscillator(), g = c.createGain();
-        o.type = 'triangle'; o.frequency.value = f;
-        g.gain.setValueAtTime(0.0001, t + i * 0.11);
-        g.gain.exponentialRampToValueAtTime(0.13, t + i * 0.11 + 0.03);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.11 + 0.5);
-        o.connect(g); g.connect(c.destination);
-        o.start(t + i * 0.11); o.stop(t + i * 0.11 + 0.55);
-      });
-    } catch (e) {}
-  }
   ChessMods.on('move', function (m) {
     try {
       if (api.juice === 0) return;
@@ -70,7 +53,6 @@
         wrap.appendChild(card);
         card.addEventListener('animationend', () => card.remove());
         expire(card, 3600);
-        fanfare();
       } else if (m.draw) {
         const b = document.createElement('div');
         b.className = 'cmv-banner';

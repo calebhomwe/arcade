@@ -9,7 +9,7 @@ body.th-emerald{--lt:#e9ddbd;--dk:#5d8560;--frame:#3d2a18}
 body.th-ocean{--lt:#e4dfcd;--dk:#55809c;--frame:#2f2a2c}
 body.th-rose{--lt:#f4ded0;--dk:#b06a70;--frame:#4d2526}
 body.th-night{--lt:#a9abbd;--dk:#4b4f6e;--frame:#1f1c2b}
-body[class*="th-"]{--ltSel:#f7dc7a;--dkSel:#e0b23c;--ltLast:#f1d479;--dkLast:#c9a23f;--ltChk:#f08a6a;--dkChk:#d4593f;--ltHint:#ffc46b;--dkHint:#e69a2e;--wStroke:#3b2615;--bStroke:#f0dcb4}
+body[class*="th-"]{--wPiece:#fff8e8;--bPiece:#3a2416;--ltSel:#f7dc7a;--dkSel:#e0b23c;--ltLast:#f1d479;--dkLast:#c9a23f;--ltChk:#f08a6a;--dkChk:#d4593f;--ltHint:#ffc46b;--dkHint:#e69a2e;--wStroke:#3b2615;--bStroke:#f0dcb4}
 body.cb-board{--lt:#f2f4f7;--dk:#3f6ea8;--ltSel:#ffe066;--dkSel:#d9a300;--ltLast:#cfe3ff;--dkLast:#22405f;--ltChk:#ff5252;--dkChk:#b71c1c}
 
 :root{
@@ -84,7 +84,7 @@ html body #boardCol{display:grid;grid-template-columns:var(--board);justify-cont
 html body .cc-player{width:100%;box-sizing:border-box;padding:5px 8px;gap:9px;background:rgba(255,230,190,.06);border:1px solid var(--line);border-radius:16px;min-height:54px}
 html body .cc-player.cc-turn{border-color:var(--accent);background:rgba(233,182,92,.14)}
 html body .cc-av{width:42px;height:42px;border-radius:12px;background:radial-gradient(circle at 35% 25%,#8a6a4a,#4a3424);display:flex;align-items:center;justify-content:center;outline:0!important;overflow:hidden}
-.cc-av img{width:48px;height:48px;margin-top:-2px}
+.cc-av img{width:42px;height:42px}
 html body .cc-pname{font-size:.92rem;font-weight:800;color:var(--cc-text)}
 .cc-rating{font-size:.74rem}
 html body .cc-cap{min-height:20px;gap:2px;flex-wrap:nowrap;overflow:hidden}
@@ -206,3 +206,4 @@ html body #puzzlePanel.show{position:fixed;left:8px;right:8px;bottom:calc(8px + 
 body.playing #setupHint{display:none}
 #controls .btn .ic{width:22px;height:22px;margin:0}
 #actionBar .btn .ic{width:22px;height:22px}
+@media (orientation:landscape) and (max-height:540px){ html body{overflow-x:hidden} #trapCaption:empty{display:none} html body #puzzlePanel.show{left:auto;width:360px} }
