@@ -56,9 +56,10 @@ const S={k:'zone',w:W.zone,im:{},ready:{},fig:null,lit:0,flash:0,flashAt:-9,drop
    y=(y+1)%1;x=(x+1)%1;P[o]=x;P[o+1]=y;P[o+5]=r;const X=x*W_,Y=y*H,edge=layer&&!L.pt?1:layer?.6:1;
    if(kind==='rain')L.spr('needle',X,Y,3*z,(22+a*22)*z,col,-.32*edge,.16);else if(kind==='petal')L.spr('petal',X,Y,(9+a*8)*z,(7+a*5)*z*(.35+.65*Math.abs(Math.sin(r*.7))),col,(layer?.6:.8)*edge,r);else if(kind==='glint'){const s=(6+a*12)*z,f=Math.max(0,Math.sin(now*(1+b*2)+r));L.spr('star',X,Y,s,s,col,-(.15+.7*f*f)*edge);}else{const s=(kind==='snow'?3+a*5:5+a*8)*z*(1+pu*.2);L.spr('spark',X,Y,s,s,col,-(.45+.45*Math.sin(now*2+r))*edge);}}},
  /* in front of the road */
- front(L,G,now,dt){this.weather(L,now,dt,1,this.lit,G.gv||0,G.pulse);},
+ /* what drifts in front stays beside the road, never over the lanes */
+ front(L,G,now,dt){const f=L.spr;L.spr=(n,x,y,w,h,c,a,r)=>{if(!L.road(x-w*.4,y)&&!L.road(x+w*.4,y))f(n,x,y,w,h,c,a,r);};this.weather(L,now,dt,1,this.lit,G.gv||0,G.pulse);L.spr=f;},
  /* the finishing flash sits over everything */
- top(L){if(this.flash>0)L.spr('px',L.cx,L.H/2,L.W,L.H,CW,-Math.min(.42,this.flash));},
+ top(L){if(this.flash>0)L.spr('px',L.cx,L.H/2,L.W,L.H,CW,-Math.min(.10,this.flash));},
  /* glass window: where it hangs */
  winRect(L){if(L.pt){const h=L.H*.40,w=h/1.36;R5[0]=L.cx-w*.56-this.form*L.W*.15;R5[1]=L.H*.072;R5[2]=w;R5[3]=h;}else{const h=L.H*.80,w=h/1.36;R5[0]=L.W*.185-w/2;R5[1]=L.H*.17;R5[2]=w;R5[3]=h;}return R5;}};
 const R4=new Float32Array(4),R5=new Float32Array(4),AT=[0,0],at=(p,r,lean)=>{AT[0]=r[0]+r[2]*p[0]+lean*r[2]*(1-p[1]);AT[1]=r[1]+r[3]*p[1];};

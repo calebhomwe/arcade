@@ -18,6 +18,8 @@ Rebuilt 23 December 2026 at the owner's request. Live at `Nistar/`. Source and t
 
 - 27 December: sideways plays on six lanes with its own charts (`charts6`; option "Six lanes sideways"), upright stays on four. `G.L` is the number of lanes and is fixed when a song starts; turning the phone pauses. Tap sounds: six sets in Options, several takes per lane, never the same twice running (`AU.tap`).
 
+- 27 December, owner's rule: nothing pops up over the lanes while playing. Combo, judgement, milestones and Grace are written under the score (`UI.spot`), hit flashes stay on the line, petals and feathers stay beside the road (`GLR.road`).
+
 ## Changing it
 - Edit in `rise/`, copy the files to `Nistar/`, then run `python3 rise/tools/build_sw.py <path to Nistar>` so phones pick up the new version.
 - Saves are in `localStorage` under `nistar2`.

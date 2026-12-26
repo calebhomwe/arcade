@@ -92,6 +92,8 @@ const FA=new Float32Array(4),FB_=new Float32Array(4),VP=new Float32Array(2),fit=
 const bind=(p,k,i,n)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,(R.tex[k]||R.tex.atlas).t);gl.uniform1i(p.u[n],i);};
 /* road position -> screen. x in lanes from the middle, z01 0 at the line .. 1 far */
 R.d=z=>1+Math.max(-.9,z)*R.K;R.sx=(x,d)=>R.cx+R.sway*6+x*R.ws/d;R.sy=(d,h)=>R.yh+(R.yhit-R.yh)/d-(h||0)*R.ws/d;
+/* is this point of the screen on the road? */
+R.road=(x,y)=>y>R.yh&&Math.abs(x-R.cx-R.sway*6)<(R.L/2+.15)*R.ws*(y-R.yh)/(R.yhit-R.yh);
 const V=(x,y,w,u,v,r,g,b,a)=>{const i=N*F;buf[i]=x;buf[i+1]=y;buf[i+2]=w;buf[i+3]=u;buf[i+4]=v;buf[i+5]=r;buf[i+6]=g;buf[i+7]=b;buf[i+8]=a;N++;};
 R.begin=()=>{N=0;};
 /* flat quad in screen pixels, turned by rot. a<0 = light. No allocations: this runs hundreds of times a frame. */
