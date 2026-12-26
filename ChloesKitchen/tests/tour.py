@@ -47,7 +47,7 @@ with sync_playwright() as p:
     tap('.nb[data-go=chef]');shot('me',600);tap('.tab[data-t=goals]');shot('goals',300);tap('.tab[data-t=friends]');shot('friends',300)
     tap('#hbSet');shot('settings',400);tap('#hbSet');pg.wait_for_timeout(300)
     # a dish that is already done: results by the self-player, then the result screen
-    pg.evaluate("()=>{const a=QA.play('pancakes',{n:0});const s={r:R('pancakes'),o:{},res:a.res,plan:planFor(R('pancakes')),sc:a.sc};S.grace=dayKey();CK.s=s;CK.finish.call({s,score:CK.score});}");shot('result',3800)
+    pg.evaluate("()=>{const a=QA.play('pancakes',{n:0});const s={r:R('pancakes'),o:{},res:a.res,plan:planFor(R('pancakes')),sc:a.sc,t:0,pt:0,shake:0};S.grace=dayKey();go('cooking');layout();CK.s=s;CK.loop();CK.finish();}");shot('moment',1200);pg.wait_for_function("document.body.dataset.screen==='result'",timeout=9000);shot('result',3800)
     tap('#rN');shot('next',700);pg.evaluate("closeM()");pg.wait_for_timeout(200)
     pg.evaluate("()=>{pairUp('salad')}");shot('pair',500);tap('#pGo');pg.wait_for_function("CK.s&&CK.s.ph==='pass'",timeout=6000);shot('pass',400);tap('#passB');shot('cook',700)
     pg.evaluate("CK.pause()");shot('pause',400);tap('#pHome');pg.wait_for_timeout(300)

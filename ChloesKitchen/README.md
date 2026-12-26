@@ -13,7 +13,8 @@ joins `src/` into one `index.html` (code, styles and the two fonts are inside) a
 | file | what |
 |---|---|
 | `00_util` `10_save` | helpers; the save (`chloeKitchen_v2` in localStorage, the owner's key) and the migration from older ones |
-| `20_data` `22_recipes` | names, people, chapters, season, menus, shop; the 30 dishes; the pantry of the day; the step planner |
+| `20_data` `22_recipes` | names, people, chapters, season, menus, shop; the first 30 dishes (six more are in `88_dishes2`); the pantry of the day; the step planner |
+| `48`-`93` additions | `84_stage` dressed worktop, waiting ingredients, spills, helper hand; `85_food` painted food with body; `86_more` contact sounds and grades, the big finish, Dinner rush, the daily helper job; `88_dishes2` six dishes |
 | `30_*` `31_*` | art (see `src/ART_API.md`) |
 | `40_*` `41_*` | sound (see `src/AUDIO_API.md`) |
 | `45_guard` `46_paint` | stand-ins: whatever sound or art has not delivered is replaced by something close. A rendered picture takes over by itself |
@@ -46,6 +47,13 @@ address pretends it is another day, for testing.
 Settings, long press on the version number, or `?qa=1`. It plays every step (easy and hard) and every dish (first time, second
 flavour, Chef's way) without drawing, and never touches the save. Browser tests with real touches are in the
 workshop folder `chloe_tests/` (`accept.py` runs everything).
+
+## Extras
+- After a dish: a short finish (tap for the last touch, or it happens by itself), then a photo kept in the Book under Photos.
+- Dinner rush (home): 3 to 5 neighbours, two steps each, no clock. Tips are paid once in full per day (up to 40), then up to 10.
+- Helper job (home): do one kind of step well twice in a day for 30 coins.
+- `tests/allsteps.py [--land] --sheet=file.jpg` pictures every kind of step on one sheet.
+- `tests/play_more.py` plays the rush, the finish and the helper job by real touches, upright and sideways.
 
 ## Fonts
 

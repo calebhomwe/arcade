@@ -9,6 +9,7 @@ const DEF={v:3,cook:'',name:'', /* who plays: 'chloe' or 'micah', and the player
   seen:{},      /* step kind -> how often it was played */
   skill:{},     /* step kind -> best grade 1..3 */
   mast:{},      /* dish -> {best 0..100, plays, m medal 0..3, crown, steps:[grades]} */
+  photos:{},
   found:{},     /* dish -> day it was found on the pantry table or cooked */
   hint:{},      /* dish -> how many hints were asked for */
   loyal:{},     /* person -> hearts */

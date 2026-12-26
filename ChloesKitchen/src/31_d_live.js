@@ -191,6 +191,7 @@ ART.LAYER=LAY;
 ART.stack=function(c,items,x,base,w,o){o=o||{};let y=base;const n=items.length;items.forEach((it,i)=>{const l=LAY[it]||[.1,1],pic='layer.'+it,top=i===n-1,k=top&&o.k!==undefined?clamp(o.k,0,1):1;
     let dy=0,sx=1,sy=1;if(k<1){const f=Math.min(1,k/.55);dy=-(1-f*f)*w*.7;if(k>.55){const q=(k-.55)/.45;sy=1-.24*Math.sin(q*PI)*(1-q);sx=1+.12*Math.sin(q*PI)*(1-q);}}
     const lw=l[1]*w,th=l[0]*w,X=x+(o.dx&&o.dx[i]||0),ro=o.rot&&o.rot[i]||0;if(ART.known(pic)){const s=ART.size(pic),m=ART.meta(pic),H=lw*s.r;ART.draw(c,pic,X,y+dy,lw,{ay:m&&m[7]||.9,ax:.5,sx,sy,rot:ro});}
+    else if(LAYPIC[it]){c.save();c.translate(X,y+dy);if(ro)c.rotate(ro);c.scale(sx,sy);if(!i)ART.shadow(c,0,0,lw*.56,lw*.22,.35);else ART.shadow(c,0,w*.02,lw*.46,lw*.17,.22);LAYPIC[it](c,lw,th);c.restore();}
     else{const q=def(it),ry=lw*.2;c.save();c.translate(X,y+dy);if(ro)c.rotate(ro);c.scale(sx,sy);if(!i)ART.shadow(c,0,0,lw*.56,ry*1.1,.35);c.fillStyle=q[2];el(c,0,-ry*.0,lw/2,ry);c.fill();c.fillRect(-lw/2,-th,lw,th);c.fillStyle=lg(c,-lw/2,0,lw/2,0,[[0,q[1]],[.35,q[0]],[1,q[2]]]);c.fillRect(-lw/2,-th,lw,th);el(c,0,0,lw/2,ry);c.fill();
       if(it==='bunT'){c.fillStyle=rg(c,-lw*.16,-th*.9,lw*.02,lw*.7,[[0,q[0]],[.5,q[1]],[1,q[2]]]);c.beginPath();c.moveTo(-lw/2,-th*.2);c.bezierCurveTo(-lw*.5,-th*1.35,lw*.5,-th*1.35,lw/2,-th*.2);c.ellipse(0,-th*.2,lw/2,ry,0,0,PI);c.fill();}
       else{c.fillStyle=rg(c,-lw*.15,-th-ry*.3,lw*.03,lw*.6,[[0,mixc(q[0],'#ffffff',.3)],[1,q[1]]]);el(c,0,-th,lw/2,ry);c.fill();}c.restore();}
@@ -224,6 +225,7 @@ ART.Mix=function(kind,o){o=o||{};const N=o.n||112,NN=N*N,q=lq(kind).slice(0,3).m
   let r2=new Float32Array(NN),g2=new Float32Array(NN),b2=new Float32Array(NN),w2=new Float32Array(NN),h2=new Float32Array(NN),x2=new Float32Array(NN),y2=new Float32Array(NN);
   const cv2=document.createElement('canvas');cv2.width=cv2.height=N;const cx=cv2.getContext('2d'),im=cx.createImageData(N,N),D=im.data,seed=o.seed||7;
   const nz=new Float32Array(NN);for(let i=0;i<NN;i++)nz[i]=h01(i,seed)-.5;
+  const matte=!/^(egg|lemonade|water)$/.test(kind);
   const bs=o.base?hx(o.base):parts.length?hx(PART[parts[parts.length-1]]?PART[parts[parts.length-1]][0]:'#fff6dc'):q[1];
   function reset(){for(let i=0;i<NN;i++){r[i]=bs[0];g[i]=bs[1];b[i]=bs[2];raw[i]=1;hh[i]=0;vx[i]=vy[i]=0;}
     parts.forEach((p,k)=>add(p,parts.length<2?0:Math.cos(k*2.4+.5)*.42,parts.length<2?0:Math.sin(k*2.4+.5)*.4));}
@@ -249,10 +251,11 @@ ART.Mix=function(kind,o){o=o||{};const N=o.n||112,NN=N*N,q=lq(kind).slice(0,3).m
       mixd=1-S/Math.max(1,C);}
     return mixd;}
   function paint(){for(let j=0;j<N;j++)for(let i=0;i<N;i++){const n=j*N+i,a=i?hh[n-1]:hh[n],e=i<N-1?hh[n+1]:hh[n],u=j?hh[n-N]:hh[n],d=j<N-1?hh[n+N]:hh[n],w=raw[n],nx=(a-e)*.62+nz[n]*.1*w,ny=(u-d)*.62+nz[NN-1-n]*.1*w,il=1/Math.sqrt(nx*nx+ny*ny+1),lit=(-nx*.5-ny*.62+.62)*il,sp=Math.max(0,(-nx*.3-ny*.38+.95)*il),k=.62+.6*lit,s=Math.pow(sp>1?1:sp,46)*70*(1-w*.55)*(nx*nx+ny*ny>.004?1:.25),m=n*4;
+      if(matte){const l=clamp(lit-.62,-.34,.3);D[m]=Math.min(255,r[n]*(.985+.09*l));D[m+1]=Math.min(255,g[n]*(.955+.16*l));D[m+2]=Math.min(255,b[n]*(.875+.3*l));D[m+3]=255;continue;}
       D[m]=Math.min(255,r[n]*k+s);D[m+1]=Math.min(255,g[n]*k*(.985+.015*k)+s);D[m+2]=Math.min(255,b[n]*k*(.95+.05*k)+s*.92);D[m+3]=255;}cx.putImageData(im,0,0);}
   reset();
   return{kind,add,stir,step,reset,mixed:()=>clamp(mixd*1.08,0,1),canvas:cv2,
-    draw(c,x,y,rx,ry,t){paint();const L=lq(kind);c.save();el(c,x,y,rx,ry);c.clip();c.imageSmoothingEnabled=true;try{c.imageSmoothingQuality='high';}catch(e){}c.drawImage(cv2,x-rx*1.02,y-ry*1.02,rx*2.04,ry*2.04);rimShade(c,x,y,rx,ry,L);shine(c,x,y,rx,ry,L[3]*.5,t);c.restore();}};};
+    draw(c,x,y,rx,ry,t){paint();const L=lq(kind);c.save();el(c,x,y,rx,ry);c.clip();c.imageSmoothingEnabled=true;try{c.imageSmoothingQuality='high';}catch(e){}c.drawImage(cv2,x-rx*1.02,y-ry*1.02,rx*2.04,ry*2.04);if(matte){c.fillStyle=rg(c,x,y,Math.min(rx,ry)*.6,Math.max(rx,ry)*1.02,[[0,rgba(L[2],0)],[1,rgba(L[2],.34)]]);c.fillRect(x-rx,y-ry,rx*2,ry*2);}else{rimShade(c,x,y,rx,ry,L);shine(c,x,y,rx,ry,L[3]*.5,t);}c.restore();}};};
 
 /* ============================================================================
    ART.Rub: rub one picture away and see the other: peel, grate, spread, glaze, wash.

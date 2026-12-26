@@ -7,7 +7,7 @@ def pic(*names, **kw):
     def d(f): JOBS[names[0]] = (f, names, kw); return f
     return d
 kit.pic = pic
-for n in ('food', 'larder', 'dishes', 'tools', 'scenes', 'people', 'icons', 'xmas', 'extra'):
+for n in ('food', 'larder', 'dishes', 'dishes2', 'tools', 'scenes', 'people', 'icons', 'xmas', 'extra'):
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), n + '.py')): importlib.import_module(n)
 if __name__ == '__main__':
     a = sys.argv[1:]

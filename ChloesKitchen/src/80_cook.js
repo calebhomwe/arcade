@@ -26,11 +26,11 @@ class Kit{
 const CK={s:null,raf:false,errs:[],
 /* o: {chef, pair:[who,who], only:cfg (practice), sandbox, seed, n} */
 start(id,o){o=o||{};const r=R(id)||RECIPES[0];
-  const plan=o.only?[{...o.only}]:planFor(r,{chef:o.chef,n:o.n});plan.forEach((c,i)=>{c.i=i;});
+  const plan=o.only?[{...o.only}]:o.steps?o.steps.map(c=>({...c})):planFor(r,{chef:o.chef,n:o.n});plan.forEach((c,i)=>{c.i=i;});
   this.s={r,o,plan,i:-1,cur:null,K:null,old:null,ph:'wait',pt:0,t:0,limit:1,left:1,res:[],paused:false,shake:0,cb:0,best:0,idle:0,ptr:null,px:0,py:0,slow:1,
     rlx:o.relax!==undefined?o.relax:S.cfg.relax,ast:o.assist!==undefined?o.assist:S.cfg.assist,sandbox:!!o.sandbox,seed:o.seed||hash(id+dayKey()+(o.n!==undefined?o.n:playsOf(id))),bar:-1};
-  FX.clear();
-  if(!o.sandbox){A.dish(r.id);go('cooking');layout();this.hudNew();
+  FX.clear();document.body.classList.remove('moment');FEEL.rays=0;
+  if(!o.sandbox){DRESS.mess.length=0;A.dish(r.id);go('cooking');layout();this.hudNew();
     const wait=Promise.race([Promise.resolve(ART.need(r.id,...plan.map(c=>'step.'+c.m).filter(n=>ART.known(n)))),new Promise(f=>setTimeout(f,1600))]);
     const me=this.s;$('#cover').classList.add('on');wait.then(()=>{if(this.s!==me)return;$('#cover').classList.remove('on');this.next();});}
   else this.next();
@@ -73,15 +73,16 @@ judge(q,tip){const s=this.s,c=s.plan[s.i],g=medalOf(Math.max(1,Math.round(q*100)
   if(g===3)s.cb++;s.best=Math.max(s.best,s.cb);
   if(s.sandbox)return;
   if(!s.o.only||true){S.skill[c.m]=Math.max(S.skill[c.m]||0,g);if(g===3)S.st.perfect++;S.st.combo=Math.max(S.st.combo,s.best);}
-  A.sfx.chime(Math.round(q*100),s.cb);vib(g===3?18:8);
+  A.sfx.chime(Math.round(q*100),s.cb);FEEL.grade(g,s.cb);DAILY.step(c.m,g);vib(g===3?18:8);
   this.palFace(['','wink','happy','joy'][g]);$('#palB').classList.remove('on');const e=$('#judge'),A0=LY.A;
   e.innerHTML=`<span class="jm">${ICON(['','medal.bronze','medal.silver','medal.gold'][g],LY.land?96:122)}</span><b>${pick(WORDS[g])}</b>${g<3&&tip?`<small>${tip}</small>`:''}`;
   e.className='on g'+g;const x=A0.cx,y=A0.cy-20*LY.s;
-  if(g===3){FX.burst(x,y,26,['#ffd23e','#ff7fa3','#fff6c8','#8fd48a'],'spark',1.5,1.2);FX.ring(x,y,130*LY.s,'#ffe08a');}
-  else if(g===2)FX.burst(x,y,12,['#e8eef5','#fff','#ffd9e4'],'spark',1.1);
+  FX.ring(x,y,130*LY.s,'#ffe08a');
+  if(g===3)FX.burst(x,y,26,['#ffd23e','#ff7fa3','#fff6c8','#8fd48a'],'spark',1.5,1.2);
+  else FX.burst(x,y,g===2?12:6,['#e8eef5','#fff','#ffd9e4'],'spark',1.1);
   const d=$$('#pips i')[s.i];if(d)d.className='g'+g;},
 /* ---- time ---- */
-upd(dt){const s=this.s;s.t+=dt;s.pt+=dt;FX.upd(dt);
+upd(dt){const s=this.s;s.t+=dt;s.pt+=dt;FX.upd(dt);if(s.ph==='moment')return MOMENT.upd(dt);this.dt=dt;
   if(s.shake>.2)s.shake*=Math.pow(.0025,dt);else s.shake=0;
   const K=s.K,cur=s.cur;
   if(s.ph==='slide'){if(s.pt>.34){s.ph='card';s.pt=0;s.old=null;}else{cur.upd&&cur.upd(0);return;}}
@@ -94,26 +95,27 @@ upd(dt){const s=this.s;s.t+=dt;s.pt+=dt;FX.upd(dt);
     this.bar();return;}
   if(s.ph==='judge'){cur.upd(dt);
     if(s.pt>(s.sandbox?.02:1.02)){if(!s.sandbox)$('#judge').className='';this.next();}}},
-begin(){const s=this.s;if(s.ph!=='card')return;s.ph='play';s.pt=0;s.idle=1.6;s.K.live=true;this.hideCard();},
+begin(){const s=this.s;if(s.ph!=='card')return;s.ph='play';s.pt=0;s.idle=0;s.K.live=true;this.hideCard();},
 bar(){const s=this.s,k=s.limit?s.left/s.limit:1,v=Math.round(k*200);if(v===s.bar)return;s.bar=v;const b=$('#tbar i');b.style.transform=`scaleX(${v/200})`;b.className=k<.25?'lo':'';},
 draw(c){const s=this.s,W=LY.W;
+  if(s.ph==='moment'){MOMENT.draw(c);return;}
   c.save();if(s.shake)c.translate((Math.random()-.5)*s.shake*2,(Math.random()-.5)*s.shake*2);
   if(s.ph==='slide'&&s.old&&!RM()){const k=eio(clamp(s.pt/.34,0,1));
     c.save();c.translate(-k*W,0);c.beginPath();c.rect(0,0,W+1,LY.H);c.clip();s.old.draw(c);c.restore();
     c.save();c.translate((1-k)*W,0);c.beginPath();c.rect(0,0,W+1,LY.H);c.clip();s.cur&&s.cur.draw(c);c.restore();}
-  else if(s.cur){s.cur.draw(c);
-    const show=s.ph==='card'?clamp(s.pt/.2,0,1):(s.ph==='play'&&s.ptr===null&&s.idle>2.4&&!s.cur.auto?clamp((s.idle-2.4)/.3,0,1):0);
-    if(show&&s.cur.hand&&s.ph!=='pass'){const pd=s.cur.pace||1.15,tt=s.ph==='card'?s.pt:s.idle-2.4,h=s.cur.hand((tt/pd)%1,tt);if(h){c.globalAlpha=show;ART.hand(c,h.g||'point',h.x,h.y,74*LY.s,s.t);c.globalAlpha=1;}}
+  else if(s.cur){c.save();s.cur.draw(c);c.restore();stageOver(c);if(s.ph==='judge')FEEL.draw(c,this.dt||0);
+    const show=s.ph==='card'?clamp(s.pt/.2,0,1):(s.ph==='play'&&s.ptr===null&&s.idle>=2&&!s.cur.auto?clamp((s.idle-1.9)/.3,0,1):0);
+    if(show&&s.cur.hand&&s.ph!=='pass'){const pd=s.cur.pace||1.15,tt=s.ph==='card'?s.pt:s.idle-2,h=s.cur.hand((tt/pd)%1,tt);if(h){c.globalAlpha=show;ART.hand(c,h.g||'point',h.x,h.y,74*LY.s,s.t);c.globalAlpha=1;}}
     FX.draw(c);}
   c.restore();},
 /* ---- head bar ---- */
-hudNew(){const s=this.s;$('#pal').classList.remove('on');$('#palB').classList.remove('on');$('#ckName').textContent=s.o.only?'Practice':s.r.n;$('#pips').innerHTML=s.plan.map(()=>'<i></i>').join('');
+hudNew(){const s=this.s;$('#pal').classList.remove('on');$('#palB').classList.remove('on');$('#ckName').textContent=s.o.only?'Practice':s.o.title||s.r.n;$('#pips').innerHTML=s.plan.map(()=>'<i></i>').join('');
   $('#pips').style.display=s.o.only?'none':'';$('#judge').className='';$('#card').className='';$('#pass').classList.remove('on');$('#pause').classList.remove('on');
   $('#pRlx').classList.toggle('on',s.rlx);$('#pAst').classList.toggle('on',s.ast);},
 hudStep(){const s=this.s,c=s.plan[s.i];$$('#pips i').forEach((d,j)=>{if(j===s.i)d.className='cu';else if(j>s.i)d.className='';});
   $('#ckTip').innerHTML=`<span>${ICON(STEPS[c.m].i,22)}</span>${STEPS[c.m].t}`;s.bar=-1;$('#tbar').style.visibility=s.limit?'':'hidden';this.bar();
   const w=this.who(s.i);$('#ckWho').innerHTML=w?PERSON.head(w,'happy',40):'';$('#ckWho').style.display=w?'':'none';},
-pause(){const s=this.s;if(!s||s.sandbox||s.paused||document.body.dataset.screen!=='cooking')return;if(s.ptr!==null&&s.cur&&s.cur.up){s.cur.up(s.px,s.py,true);s.ptr=null;}
+pause(){const s=this.s;if(!s||s.ph==='moment'||s.sandbox||s.paused||document.body.dataset.screen!=='cooking')return;if(s.ptr!==null&&s.cur&&s.cur.up){s.cur.up(s.px,s.py,true);s.ptr=null;}
   s.paused=true;A.off();$('#pause').classList.add('on');},
 resume(){const s=this.s;if(!s)return;s.paused=false;$('#pause').classList.remove('on');},
 /* ---- the end of a dish ---- */
@@ -122,6 +124,7 @@ finish(){const s=this.s,sc=this.score(s.res);s.ph='finished';s.sc=sc;A.off();
   if(s.sandbox)return;
   const best=s.res.slice().sort((a,b)=>b.q-a.q)[0];
   if(s.o.only){save();return practiceDone(s,sc);}
+  if(s.o.rush){save();return RUSH.done(s,sc);}
   const id=s.r.id,o=S.mast[id]||{best:0,plays:0,m:0,crown:false},wasM=o.m||0,first=!o.plays,isDod=todaysDish().id===id&&S.dod.d!==dayKey();
   const pay=[0,.45,.7,1][sc.m]*s.r.rw*(s.o.chef?1.35:1);
   let coins=Math.round(pay*(isDod?1.5:1)),extra=[];
@@ -133,15 +136,16 @@ finish(){const s=this.s,sc=this.score(s.res);s.ph='finished';s.sc=sc;A.off();
   S.mast[id]=o;if(!S.found[id])S.found[id]=dayKey();
   S.coins+=coins;const l0=lvl();S.xp+=12+Math.round(sc.total/4);S.st.meals++;if(sc.m===3)S.st.gold++;if(s.o.pair)S.st.pair++;
   S.loyal[s.r.who]=(S.loyal[s.r.who]||0)+1;S.st.given++;
-  save();showResult({s,sc,best,coins,extra,first,wasM,crown,up:lvl()>l0});}
+  save();MOMENT.start({s,sc,best,coins,extra,first,wasM,crown,up:lvl()>l0});}
 };
 /* ---------- finger ---------- */
 const pXY=e=>({x:e.clientX,y:e.clientY});
 on(gameCv,'pointerdown',e=>{e.preventDefault();A.unlock();const s=CK.s;if(!s||s.paused||s.ptr!==null)return;
+  if(s.ph==='moment')return MOMENT.tap();
   if(s.ph==='card'&&s.pt>.18)CK.begin();
   if(s.ph!=='play')return;
-  const p=pXY(e);s.ptr=e.pointerId;s.px=p.x;s.py=p.y;try{gameCv.setPointerCapture(e.pointerId);}catch(x){}
-  if(s.cur.down)s.cur.down(p.x,p.y);});
+  const p=pXY(e);s.ptr=e.pointerId;s.idle=0;s.px=p.x;s.py=p.y;FX.ring(p.x,p.y,14*LY.s,'#fff4d5');try{gameCv.setPointerCapture(e.pointerId);}catch(x){}
+  const heard=FEEL.n;if(s.cur.down)s.cur.down(p.x,p.y);if(FEEL.n===heard&&s.ph==='play')FEEL.touch(s.plan[s.i].m);});
 on(gameCv,'pointermove',e=>{const s=CK.s;if(!s||e.pointerId!==s.ptr||s.paused||s.ph!=='play')return;
   /* fast fingers: use the in-between points as well */
   const L=e.getCoalescedEvents?e.getCoalescedEvents():null;

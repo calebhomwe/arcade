@@ -26,9 +26,9 @@ const GEO={};
 function geo(kind,o){o=o||{};const A=LY.A,key=kind+(o.r||'')+(o.dy||'')+(o.dx||'')+(o.id||'');let g=GEO[key];
   if(g&&g.no===LY.no)return g;
   const opt={cx:(A.cx+(o.dx||0)*A.w)/LY.W,cy:(A.cy+(o.dy||0)*A.h)/LY.H};
-  if(o.r)opt.r=o.r;if(o.xmas||(seasonNow()&&(kind==='guest'||kind==='table'||kind==='pantry')))opt.xmas=true;
+  if(o.r)opt.r=o.r;else if(!LY.land)opt.r=Math.min(LY.W,LY.H)*(/^(bowl|pan|pot)$/.test(kind)?.522:/^(board|counter|griddle|tray)$/.test(kind)?.49:.47);if(o.xmas||(seasonNow()&&(kind==='guest'||kind==='table'||kind==='pantry')))opt.xmas=true;
   g=SCENE.geo(kind,LY.W,LY.H,opt);g=Object.assign({},g);g.no=LY.no;g.kind=kind;g.opt=opt;GEO[key]=g;return g;}
-const paintScene=(c,g)=>{SCENE(c,g.kind,LY.W,LY.H,g.opt);};
+const paintScene=(c,g)=>{if(typeof stageDress==='function'&&stageDress(c,g))return;SCENE(c,g.kind,LY.W,LY.H,g.opt);};
 /* ---------- sparkles: a fixed pool, nothing is made while playing ---------- */
 const FX={p:Array.from({length:260},()=>({on:false})),i:0,w:Array.from({length:7},()=>({on:false})),wi:0,
   clear(){for(const q of this.p)q.on=false;for(const q of this.w)q.on=false;},
@@ -44,7 +44,7 @@ const FX={p:Array.from({length:260},()=>({on:false})),i:0,w:Array.from({length:7
   ring(x,y,r,col){const q=this.add('ring',x,y,0,0,0,.45,r,col||'#ffffff');q.vr=0;},
   bits(x,y,name,n,sp){if(RM())n=Math.ceil(n*.5);const s=LY.s;for(let i=0;i<n;i++){const a=-PI/2+(Math.random()-.5)*2.6,v=(100+Math.random()*170)*(sp||1)*s;this.add('bit',x,y,Math.cos(a)*v,Math.sin(a)*v,760*s,.5+Math.random()*.4,(9+Math.random()*4)*s,'#fff',name);}},
   /* a short warm word that floats up */
-  word(tx,x,y,col,big){const q=this.w[this.wi=(this.wi+1)%this.w.length];const m=Math.min(LY.A.w*.46,Math.max(40,String(tx).length*(big?30:21)*.29)*LY.s);q.on=true;q.tx=tx;q.x=clamp(x,LY.A.x0+m,LY.A.x1-m);q.y=clamp(y,LY.A.y0+16*LY.s,LY.A.y1-20*LY.s);q.t=0;q.col=col||'#fff';q.sz=(big?30:21)*LY.s;},
+  word(tx,x,y,col,big){for(const o of this.w)if(o.on&&Math.abs(o.x-x)<220*LY.s&&Math.abs(o.y-y)<90*LY.s)o.on=false;const q=this.w[this.wi=(this.wi+1)%this.w.length];const m=Math.min(LY.A.w*.46,Math.max(40,String(tx).length*(big?30:21)*.29)*LY.s);q.on=true;q.tx=tx;q.x=clamp(x,LY.A.x0+m,LY.A.x1-m);q.y=clamp(y,LY.A.y0+(big?64:56)*LY.s+(LY.land?44:0),LY.A.y1-20*LY.s);q.t=0;q.col=col||'#fff';q.sz=(big?30:21)*LY.s;},
   upd(dt){for(const q of this.p){if(!q.on)continue;q.t+=dt;if(q.t>=q.life){q.on=false;continue;}
       q.vy+=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.rot+=q.vr*dt;if(q.y>q.fl){q.y=q.fl;q.vy*=-.3;q.vx*=.6;q.vr*=.5;}
       if(q.k==='steam')q.sz+=16*dt*LY.s;else if(q.k==='puff'){q.sz+=10*dt*LY.s;q.vx*=.97;}}
