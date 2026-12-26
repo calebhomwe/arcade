@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Play offline</title>
+<meta name="description" content="Four upgraded games from Caleb's Arcade that keep working with no signal once opened.">
+<meta name="theme-color" content="#151a2e">
+<style>
+@font-face{font-family:Fredoka;src:url(../assets/fonts/fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:Nunito;src:url(../assets/fonts/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+:root{color-scheme:dark;--bg:#151a2e;--card:#1f2642;--ink:#f2f4fb;--mut:#a9b2d3;--acc:#ffc93c;--ok:#6fe0a2;--line:#313a63}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+main{max-width:760px;margin:0 auto}
+h1,h2{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,8vw,46px)}
+.lede{color:var(--mut);margin:10px 0 22px;max-width:60ch}
+.games{display:grid;gap:12px}
+.g{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.g img{width:64px;height:64px;border-radius:14px;display:block}
+.g h2{font-size:20px}
+.g p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.st{font-weight:800;font-size:13px;margin-top:4px}
+.st.ok{color:var(--ok)}
+.play{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--acc);color:#151a2e;font-weight:800;text-decoration:none}
+.play:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.steps{margin:28px 0 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.steps h2{font-size:22px;margin-bottom:6px}
+.steps ol{margin:6px 0 0;padding-left:1.3em}
+.steps li{margin-bottom:6px}
+.note{color:var(--mut);font-size:14px;margin-top:18px}
+a{color:var(--acc)}
+@media (max-width:420px){.g{grid-template-columns:52px minmax(0,1fr)}.g img{width:52px;height:52px}.g .play{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Play offline</h1>
+  <p class="lede">These are the upgraded versions of three games. Open each one once while you have signal, and it saves itself on your phone. After that it plays in airplane mode.</p>
+
+  <div class="games" id="games"></div>
+
+  <section class="steps">
+    <h2>Put a game on your iPhone</h2>
+    <ol>
+      <li>On Wi-Fi, tap <b>Play</b> and let the game load to its first screen.</li>
+      <li>Tap <b>Share</b>, then <b>Add to Home Screen</b>.</li>
+      <li>Open it from the new icon. Come back here to check it says <b>Saved for offline</b>.</li>
+    </ol>
+    <p class="note">If you don't open a home-screen game for a few weeks, the iPhone can clear its saved copy. Open it once on Wi-Fi to save it again. Android: open it in Chrome, then <b>Install app</b>.</p>
+  </section>
+
+  <p class="note">Little Meadow is a 3D game and a 70 MB download, so open it once on wifi. An older iPhone may find it heavy. <a href="../">Back to the arcade</a></p>
+</main>
+<script>
+{
+  const games = [
+    { id:'survivor-wave', name:'Survivor Wave', blurb:'Clear stages, beat bosses, build your gear.', size:'30 MB', icon:'survivor-wave/assets/icons/icon-192.png', cache:'survivor-' },
+    { id:'chess', name:'Chess', blurb:'Play the bot, a friend, puzzles and lessons.', size:'6.4 MB', icon:'chess/assets/icons/chess-192.png', cache:'chess-' },
+    { id:'chloes-kitchen', name:"Chloe's Kitchen", blurb:'Hands-on cooking, a Dinner rush with the neighbours, and photos for your book.', size:'10 MB', icon:'chloes-kitchen/assets/icon-192.png', cache:'chloe-' },
+    { id:'little-meadow', name:"Claire's Little Meadow", blurb:'Grow a farm, build out your town, ride the train and light the Lantern Road.', size:'70 MB', icon:'little-meadow/index.144x144.png', cache:'little-meadow-' },
+  ];
+  const el = document.getElementById('games');
+  el.innerHTML = games.map(g => `
+    <div class="g">
+      <img src="${g.icon}" alt="" width="64" height="64">
+      <div><h2>${g.name}</h2><p>${g.blurb} ${g.size}.</p><div class="st" id="st-${g.id}">Not saved on this device yet</div></div>
+      <a class="play" href="${g.id}/">Play</a>
+    </div>`).join('');
+  // Each game saves itself into its own cache the first time it is opened; show which ones are on this device.
+  (async () => {
+    try {
+      const keys = await caches.keys();
+      for (const g of games) {
+        const k = keys.find(x => x.startsWith(g.cache));
+        if (!k) continue;
+        const n = (await (await caches.open(k)).keys()).length;
+        const s = document.getElementById('st-' + g.id);
+        if (n > 0) { s.textContent = 'Saved for offline'; s.classList.add('ok'); }
+      }
+    } catch (e) {}
+  })();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+# sfx3 credits
+
+Built by tools/survivor-overhaul/build_sfx3.py: layered, pitched and trimmed from recordings in https://github.com/Robj1925/free-sfx-library, whose catalogue lists them as CC0 / public domain / Unlicense.
+
+Source files:
+
+- sounds/lavender-cc0-sounds/100-CC0-SFX/glass_01.ogg
+- sounds/lavender-cc0-sounds/100-CC0-SFX/glass_03.ogg
+- sounds/lavender-cc0-sounds/100-CC0-SFX/gong_01.ogg
+- sounds/lavender-cc0-sounds/100-CC0-wood-metal-SFX/metal_hit_02.ogg
+- sounds/lavender-cc0-sounds/100-cc0-sfx-2/sfx100v2_metal_hit_01.ogg
+- sounds/lavender-cc0-sounds/100-cc0-sfx-2/sfx100v2_thunder_01.ogg
+- sounds/lavender-cc0-sounds/50-cc0-sci-fi-sfx/teleport_01.ogg
+- sounds/lavender-cc0-sounds/80-CC0-RPG-SFX/spell_fire_01.ogg
+- sounds/lavender-cc0-sounds/80-CC0-RPG-SFX/spell_fire_02.ogg
+- sounds/lavender-cc0-sounds/80-CC0-creature-SFX/barking_01.ogg
+- sounds/lavender-cc0-sounds/80-CC0-creature-SFX/barking_02.ogg
+- sounds/lavender-cc0-sounds/80-CC0-creature-SFX/monster_01.ogg
+- sounds/lavender-cc0-sounds/80-CC0-creature-SFX/monster_04.ogg
+- sounds/lavender-cc0-sounds/80-CC0-creature-SFX/roar_02.ogg
+- sounds/lavender-cc0-sounds/MMRetroArcadeSoundsPack1_0_5/Misc/ogg/Electric2.ogg
+- sounds/lavender-cc0-sounds/MMRetroArcadeSoundsPack1_0_5/Misc/ogg/Electric3.ogg
+- sounds/lavender-cc0-sounds/Micro Pack - Organic Wooshes/Classic Swish 1.wav
+- sounds/lavender-cc0-sounds/Micro Pack - Organic Wooshes/Classic Swish 2.wav
+- sounds/lavender-cc0-sounds/Micro Pack - Organic Wooshes/Slash.wav
+- sounds/lavender-cc0-sounds/Micro Pack - Organic Wooshes/Swish 1.wav
+- sounds/lavender-cc0-sounds/Micro Pack - Organic Wooshes/Swish 2.wav
+- sounds/lavender-cc0-sounds/Micro Pack - Organic Wooshes/Swish 3.wav
+- sounds/lavender-cc0-sounds/Micro Pack - Organic Wooshes/Swish 4.wav
+- sounds/lavender-cc0-sounds/Micro Pack - Organic Wooshes/Swish 5.wav
+- sounds/lavender-cc0-sounds/Micro Pack - Organic Wooshes/Thunk 1.wav
+- sounds/lavender-cc0-sounds/Micro Pack - Organic Wooshes/Thunk 2.wav
+- sounds/lavender-cc0-sounds/Micro Pack - Organic Wooshes/Twirl Smol 1.wav
+- sounds/lavender-cc0-sounds/Micro Pack - Organic Wooshes/Whistle 2.wav
+- sounds/lavender-cc0-sounds/Micro Pack - Organic Wooshes/Whistle 3.wav
+- sounds/lavender-cc0-sounds/beast_or_animal/Growl 1.wav
+- sounds/lavender-cc0-sounds/kenney_impactsounds/Audio/impactPunch_heavy_000.ogg
+- sounds/lavender-cc0-sounds/kenney_impactsounds/Audio/impactPunch_heavy_001.ogg
+- sounds/lavender-cc0-sounds/kenney_impactsounds/Audio/impactPunch_heavy_002.ogg
+- sounds/lavender-cc0-sounds/kenney_impactsounds/Audio/impactPunch_heavy_003.ogg
+- sounds/lavender-cc0-sounds/kenney_impactsounds/Audio/impactPunch_heavy_004.ogg
+- sounds/lavender-cc0-sounds/kenney_impactsounds/Audio/impactPunch_medium_000.ogg
+- sounds/lavender-cc0-sounds/kenney_impactsounds/Audio/impactPunch_medium_001.ogg
+- sounds/lavender-cc0-sounds/kenney_impactsounds/Audio/impactPunch_medium_002.ogg
+- sounds/lavender-cc0-sounds/kenney_impactsounds/Audio/impactPunch_medium_003.ogg
+- sounds/lavender-cc0-sounds/kenney_impactsounds/Audio/impactPunch_medium_004.ogg
+- sounds/lavender-cc0-sounds/kenney_musicjingles/Audio/Hit jingles/jingles_HIT15.ogg
+- sounds/lavender-cc0-sounds/kenney_musicjingles/Audio/Steel jingles/jingles_STEEL02.ogg
+- sounds/lavender-cc0-sounds/kenney_musicjingles/Audio/Steel jingles/jingles_STEEL07.ogg
+- sounds/lavender-cc0-sounds/kenney_musicjingles/Audio/Steel jingles/jingles_STEEL10.ogg
+- sounds/lavender-cc0-sounds/sci-fi-sounds/Audio/explosionCrunch_000.ogg
+- sounds/lavender-cc0-sounds/sci-fi-sounds/Audio/explosionCrunch_001.ogg
+- sounds/lavender-cc0-sounds/sci-fi-sounds/Audio/forceField_001.ogg
+- sounds/lavender-cc0-sounds/sci-fi-sounds/Audio/forceField_003.ogg
+- sounds/lavender-cc0-sounds/sci-fi-sounds/Audio/lowFrequency_explosion_000.ogg
+- sounds/lavender-cc0-sounds/sci-fi-sounds/Audio/thrusterFire_001.ogg
+- sounds/lavender-cc0-sounds/sci-fi-sounds/Audio/thrusterFire_002.ogg
+- sounds/lavender-cc0-sounds/sci-fi-sounds/Audio/thrusterFire_004.ogg
+- sounds/lavender-cc0-sounds/warfork-cc0/sounds/items/health_25.ogg
+- sounds/lavender-cc0-sounds/warfork-cc0/sounds/items/shell_hit.ogg
+- sounds/lavender-cc0-sounds/warfork-cc0/sounds/items/shell_pickup.ogg
+- sounds/lavender-cc0-sounds/warfork-cc0/sounds/items/weapon_pickup.ogg
+- sounds/lavender-cc0-sounds/warfork-cc0/sounds/weapons/blade_strike1.ogg
+- sounds/lavender-cc0-sounds/warfork-cc0/sounds/weapons/blade_strike2.ogg
+- sounds/lavender-cc0-sounds/warfork-cc0/sounds/weapons/blade_strike3.ogg
+- sounds/lavender-cc0-sounds/warfork-cc0/sounds/weapons/electrobolt_hum.ogg
+- sounds/lavender-cc0-sounds/warfork-cc0/sounds/weapons/electrobolt_strong.ogg
+- sounds/lavender-cc0-sounds/warfork-cc0/sounds/weapons/gren_strong_explosion1.ogg
+- sounds/lavender-cc0-sounds/warfork-cc0/sounds/weapons/gren_strong_explosion2.ogg
+- sounds/lavender-cc0-sounds/warfork-cc0/sounds/weapons/instagun_strong.ogg
+- sounds/lavender-cc0-sounds/warfork-cc0/sounds/weapons/laser_strong_fire.ogg
+- sounds/lavender-cc0-sounds/warfork-cc0/sounds/weapons/machinegun_fire.ogg
+- sounds/lavender-cc0-sounds/warfork-cc0/sounds/weapons/plasmagun_strong1.ogg
+- sounds/lavender-cc0-sounds/warfork-cc0/sounds/weapons/plasmagun_strong2.ogg
+- sounds/lavender-cc0-sounds/warfork-cc0/sounds/weapons/plasmagun_strong3.ogg
+- sounds/lavender-cc0-sounds/warfork-cc0/sounds/weapons/riotgun_fire_strong.ogg
+- sounds/lavender-cc0-sounds/warfork-cc0/sounds/weapons/rocket_fire_strong.ogg
+- sounds/lavender-cc0-sounds/warfork-cc0/sounds/weapons/rocket_strong_explosion.ogg
+- sounds/lavender-cc0-sounds/warfork-cc0/sounds/weapons/weapon_noammo.ogg
+- sounds/sfx-kit/booms-and-bass/bass-808-medium.wav
+- sounds/sfx-kit/booms-and-bass/bass-808-short.wav
+- sounds/sfx-kit/booms-and-bass/boom-drop-soft.wav
+- sounds/sfx-kit/booms-and-bass/boom-hit-soft.wav
+- sounds/sfx-kit/booms-and-bass/boom-hit-strong.wav
+- sounds/sfx-kit/digital/digital-power-up.wav
+- sounds/sfx-kit/impacts/impact-deep-firm.wav
+- sounds/sfx-kit/impacts/impact-deep-hard.wav
+- sounds/sfx-kit/impacts/impact-deep-soft.wav
+- sounds/sfx-kit/impacts/impact-heavy-firm.wav
+- sounds/sfx-kit/impacts/impact-heavy-hard.wav
+- sounds/sfx-kit/impacts/impact-heavy-soft.wav
+- sounds/sfx-kit/impacts/impact-light-soft.wav
+- sounds/sfx-kit/reverse-whooshes/reverse-whoosh-long-strong.wav
+- sounds/sfx-kit/reverse-whooshes/reverse-whoosh-medium-soft.wav
+- sounds/sfx-kit/risers-and-fallers/riser-1s-strong.wav
+- sounds/sfx-kit/whooshes/whoosh-fast-hard.wav
+- sounds/sfx-kit/whooshes/whoosh-fast-medium.wav
+- sounds/sfx-kit/whooshes/whoosh-medium-hard.wav
+- sounds/sfx-kit/whooshes/whoosh-medium-soft.wav
+- sounds/sfx-kit/whooshes/whoosh-slow-hard.wav
+- sounds/soundkit/sfx/airy-shimmer-riser.wav
+- sounds/soundkit/sfx/metal-hammer-hit-1.wav
+- sounds/soundkit/sfx/power-down-sweep.wav
+- sounds/lavender-cc0-sounds/kenney_musicjingles/Audio/Hit jingles/jingles_HIT11.ogg
+- sounds/sfx-kit/impacts/impact-medium-firm.wav
+- sounds/sfx-kit/mechanical/mechanical-latch-heavy.wav
+- sounds/sfx-kit/mechanical/mechanical-latch-light.wav
+- sounds/sfx-kit/mechanical/mechanical-ratchet-heavy.wav
+- sounds/sfx-kit/mechanical/mechanical-switch-light.wav
+- sounds/sfx-kit/money/money-coin-drop.wav
+- sounds/sfx-kit/money/money-coin-stack.wav
+- sounds/sfx-kit/money/money-coins-pour.wav
+- sounds/sfx-kit/pops/pop-small-bubble.wav
+- sounds/sfx-kit/shimmers/shimmer-medium-soft.wav
+- sounds/sfx-kit/shimmers/shimmer-medium-sparkle.wav
+- sounds/sfx-kit/shimmers/shimmer-short-soft.wav

@@ -1,0 +1,27 @@
+name: Mobile offline regression
+on:
+  push:
+    branches: [main, master, 'offline/**']
+  pull_request:
+  workflow_dispatch:
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node qa/_qwen/pwa-check.mjs
+      # Every game offline-catalog.json offers for saving must still be in the catalogue.
+      - run: |
+          node -e '
+            const fs=require("fs");
+            const cat=JSON.parse(fs.readFileSync("catalog.js","utf8").match(/const CATALOG = (\[[\s\S]*?\]);/)[1]);
+            const ids=new Set(cat.map(g=>g.id));
+            const off=JSON.parse(fs.readFileSync("offline-catalog.json","utf8"));
+            const stray=off.filter(g=>!ids.has(g.id)).map(g=>g.id);
+            const missing=cat.filter(g=>!off.some(o=>o.id===g.id)).map(g=>g.id);
+            if(stray.length||missing.length){console.error("offline-catalog.json is stale; run tools/aggregate-mobile-offline.py",{stray,missing});process.exit(1);}
+            console.log(off.filter(g=>g.supported).length+" savable games, catalogue in sync");'

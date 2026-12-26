@@ -1,0 +1,19 @@
+/* ---- the outside ---- */
+const IDS_=['golden','shep','husky','rott','bull','dach','dal','corgi','tiger','lion','panther','cheetah','snow','lamb','turtle','owl'],FOODS_=['kibble','bone','fish','drum','steak','feast','greens'];
+const HGT=[0,20,27,36,47,60],HK_={tiger:1.08,lion:1.1,rott:1.06,dach:.62,corgi:.70,bull:.84,turtle:.80,owl:.92,lamb:.92};
+/* lines whose sculpture is not ready yet borrow a cousin, so that nothing ever breaks */
+const kin=id=>LINES[id]?id:({lion:1,panther:1,cheetah:1,snow:1}[id]&&LINES.tiger?'tiger':'golden');
+let OKK=null;const testGL=()=>{if(OKK===null){try{const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('webgl2');OKK=!!g&&g.getParameter(g.MAX_VERTEX_UNIFORM_VECTORS)>=160;const x=g&&g.getExtension('WEBGL_lose_context');if(x)x.loseContext();}catch(e){OKK=false;}}return OKK;};
+/* every call is safe without WebGL2: the picture nods along */
+function paperView(cv,o){const g=cv.getContext('2d');let W=o.w,H=o.h,D=o.dpr||1,id='golden',st=1,run=true,raf=0,t0=0,dead=false;const size=(w,h,d)=>{W=w;H=h;D=d||D;cv.width=round(W*D);cv.height=round(H*D);cv.style.width=W+'px';cv.style.height=H+'px';};size(W,H,D);
+  const draw=t=>{raf=0;if(dead||!run||document.hidden)return;const p=PET.thumb(id,st),i=img(p.src);if(g){g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);if(i.complete&&i.naturalWidth){const s=min(W,H)*.94*(1+.015*sin(t/420)),k=max(0,1-(t-t0)/600),y=abs(sin(k*9))*k*H*.08;g.drawImage(i,p.x,p.y,p.w,p.h,(W-s)/2,H*.97-s-y,s,s);}}raf=requestAnimationFrame(draw);};const kick=()=>{if(!raf&&!dead&&run)raf=requestAnimationFrame(draw);};kick();document.addEventListener('visibilitychange',kick);
+  const later=ms=>new Promise(r=>setTimeout(r,ms));return {show(i,s){id=i;st=s;kick();},look(){},mouth(){const q=min(W,H);return {x:W/2+q*.14,y:H-q*.62,r:q*.12};},open(){},act(n){t0=performance.now();return later((ACTS[n]||1)*1000);},tap(x,y){const q=min(W,H),X=(x-W/2)/q,Y=(H-y)/q;return abs(X)>.45||Y>.95?null:Y>.55?'head':Y>.35?'back':'belly';},stroke(){t0=performance.now();},evolve(s,q){t0=performance.now();return later(EVT.flash*1000).then(()=>{st=s;if(q&&q.flash)q.flash();return later(1400);});},size(w,h,d){size(w,h,d);kick();},pause(b){run=!b;kick();},stop(){dead=true;document.removeEventListener('visibilitychange',kick);}};}
+const PET={IDS:IDS_,FOODS:FOODS_,version:1,get ok(){return testGL();},
+  thumb(id,st){const i=max(0,IDS_.indexOf(id));return {src:'assets/pets/thumbs.webp',x:(clamp(st,1,5)-1)*192,y:i*192,w:192,h:192};},
+  food(f,s){const i=max(0,FOODS_.indexOf(f));return {src:'assets/pets/food.webp',x:clamp(s|0,0,3)*128,y:i*128,w:128,h:128};},
+  height(id,st){return round(HGT[clamp(st,1,5)]*(HK_[id]||1));},
+  callTime(id,st){return callD(LINES[kin(id)].shape(clamp(st|0,1,5)))-.17;},
+  view(cv,o){let v;if(!testGL())return paperView(cv,o);try{v=new View(cv,o);}catch(e){if(typeof console!=='undefined')console.warn('PET3D',e);return paperView(cv,o);}
+    return {_:v,show(id,st,b){v.show(kin(id),clamp(st|0,1,5),b);},look(x,y){v.lk=x===null||x===undefined?null:[x,y];},mouth(){return v.mouth();},open(k){v.opT=clamp(k||0,0,1);},act(n){return v.act(n);},tap(x,y){return v.tap(x,y);},stroke(p,k){v.part=p||'head';v.stk=max(v.stk,.35+.45*(k===undefined?1:clamp(k,0,1)));v.kick();},evolve(st,q){return v.evolve(clamp(st|0,1,5),q);},size(w,h,d){v.size(w,h,d);},pause(b){v.on=!b;if(b){if(v.raf)cancelAnimationFrame(v.raf);v.raf=0;}else v.kick();},stop(){v.stop();}};},
+  bake(id,st,o){if(!testGL())return Promise.resolve(paperAtlas(id,st));return new Promise((r,j)=>setTimeout(()=>{try{bakeAtlas(kin(id),clamp(st|0,1,5),o).then(r,j);}catch(e){if(typeof console!=='undefined')console.warn('PET3D',e);r(paperAtlas(id,st));}},0));}};
+const DEV={LINES,makeForm,Gfx,Rig,Pose,camera,LIGHTS,B,NB,mesher,Sculpt,TI,TAGS,poseAt,shadow,ACTS,GAITS,View,bakeAtlas,bakePose,ANIM,EVT};
