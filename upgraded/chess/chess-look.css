@@ -186,7 +186,7 @@ html body #puzzlePanel.show{position:fixed;left:8px;right:8px;bottom:calc(8px + 
   #startScreen .ss-tag{grid-area:tag}
   #startScreen .ss-label.l-opp{grid-area:lo;margin:0}
   #startScreen .ss-modes{grid-area:modes}
-  #startScreen .ss-label.l-time{grid-area:lt;margin:0}
+  #startScreen .ss-label.l-time{grid-area:lt;margin:0;align-self:end}
   #startScreen .ss-times{grid-area:times}
   #startScreen .ss-label.l-board{grid-area:lb;align-self:end}
   #startScreen .ss-swatches{grid-area:board/2/sw/3;align-self:start}
@@ -207,3 +207,5 @@ body.playing #setupHint{display:none}
 #controls .btn .ic{width:22px;height:22px;margin:0}
 #actionBar .btn .ic{width:22px;height:22px}
 @media (orientation:landscape) and (max-height:540px){ html body{overflow-x:hidden} #trapCaption:empty{display:none} html body #puzzlePanel.show{left:auto;width:360px} }
+html body #promoCard .promo-btn{flex-direction:column!important;justify-content:center}
+#promoCard .promo-glyph img{object-fit:contain;display:block}
