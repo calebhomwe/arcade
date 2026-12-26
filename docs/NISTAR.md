@@ -11,9 +11,14 @@ Rebuilt 23 December 2026 at the owner's request. Live at `Nistar/`. Source and t
 - Browsers unpack the same mp3 up to 25 ms apart. `AU.align` compares the unpacked song with its fingerprint and corrects this.
 - The song position comes from the audio clock. Players can set their own offset by ear, or accept the fix offered on the result screen.
 
+## Charts, second edition (26 December 2026)
+- Each recording was split into voice, drums, bass and the rest, and the voice read as notes with pitch and length. Charts follow the singer first and the band where nobody sings; lanes go up when the tune goes up (80 to 100% of steps on Easy to Hard); long sung notes are held as long as they are sung; bars that repeat get the same steps. 91 to 100% of notes are within 30 ms of an attack. Tools and rules: `rise/tools/v2/README.md`.
+- Rose notes follow the singer and are joined by a thread; blue notes follow the band. Taps on band notes play that song's own kick (left) and snare (right), `audio/h_*.wav`. A miss dulls the music for a moment.
+- `songs.json` has `parts`: the bar at the top, the grades on the result screen, and practice of one part.
+
 ## Changing it
 - Edit in `rise/`, copy the files to `Nistar/`, then run `python3 rise/tools/build_sw.py <path to Nistar>` so phones pick up the new version.
 - Saves are in `localStorage` under `nistar2`.
 - Two song files in the source repo differ from the good copies: `燈火回転裁決.mp3` there is silent after 66 seconds. Use `rise/audio/`.
 
-Checked: all 32 charts to the end, simulated touches in real time in WebKit and Chromium, portrait and landscape, offline. Not checked: a real iPhone, and sound by ear.
+Checked (26 December): all 32 charts to the end, simulated touches in real time in WebKit and Chromium, portrait and landscape, offline. Not checked: a real iPhone, and sound by ear.
