@@ -1,18 +1,31 @@
 /* Music clock and sounds. The song plays from memory, so its position is exact; a stored fingerprint of each
    recording corrects the few milliseconds that different phones add when they unpack an mp3. */
 'use strict';
+/* recorded taps, [start, length] in audio/taps.wav: six places from the left hand to the right, each with several takes; v under the singer, g for gold */
+const TAPS={"kit":{"p":[[[0.0,0.24],[0.252,0.24],[0.504,0.22]],[[0.736,0.3],[1.048,0.3]],[[1.36,0.28],[1.652,0.28]],[[1.944,0.24],[2.196,0.24],[2.448,0.24]],[[2.7,0.26],[2.972,0.26]],[[3.244,0.18],[3.436,0.16],[3.608,0.2]]],"v":[[3.82,0.13],[3.962,0.15],[4.124,0.12],[4.256,0.12]],"g":[[4.388,0.62],[5.02,0.62]]},"hand":{"p":[[[5.652,0.26],[5.924,0.24],[6.176,0.26]],[[6.448,0.24],[6.7,0.22]],[[6.932,0.076],[7.0197,0.12],[7.1517,0.12]],[[7.2837,0.13],[7.4257,0.13],[7.5677,0.14]],[[7.7197,0.16],[7.8917,0.17]],[[8.0737,0.17],[8.2557,0.17],[8.4377,0.17]]],"v":[[8.6197,0.11],[8.7417,0.044],[8.7978,0.11],[8.9198,0.043]],"g":[[8.9752,0.26],[9.2472,0.3]]},"snap":{"p":[[[9.5592,0.15],[9.7212,0.15]],[[9.8832,0.15],[10.0452,0.15]],[[10.2072,0.15],[10.3692,0.15]],[[10.5312,0.15],[10.6932,0.15]],[[10.8552,0.15],[11.0172,0.12]],[[11.1492,0.146],[11.3076,0.12]]],"v":[[11.4396,0.11],[11.5616,0.11],[11.6836,0.09]],"g":[[11.7856,0.48],[12.2776,0.48]]},"wood":{"p":[[[12.7696,0.15],[12.9316,0.15],[13.0936,0.15]],[[13.2556,0.15],[13.4176,0.15],[13.5796,0.15]],[[13.7416,0.15],[13.9036,0.15],[14.0656,0.15]],[[14.2276,0.15],[14.3896,0.15],[14.5516,0.15]],[[14.7136,0.15],[14.8756,0.15],[15.0376,0.15]],[[15.1996,0.15],[15.3616,0.15],[15.5236,0.15]]],"v":[[15.6856,0.09],[15.7876,0.09],[15.8896,0.09],[15.9916,0.09]],"g":[[16.0936,0.27]]},"flick":[[16.3756,0.24],[16.6276,0.24],[16.8796,0.24],[17.1316,0.24],[17.3836,0.24]]};
+const KITS=[['song','This song'],['kit','Drum kit'],['hand','Hand drums'],['snap','Finger snaps'],['wood','Wood'],['soft','Soft tick']];
 const AU={ctx:null,src:null,buf:null,lag:0,t0:0,rate:1,off:null,fx:{},cache:null,
  on(){if(!this.ctx){try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
    const A=window.AudioContext||window.webkitAudioContext,c=this.ctx=new A({latencyHint:'interactive'});this.master=c.createGain();this.master.connect(c.destination);this.mg=c.createGain();this.eg=c.createGain();this.an=c.createAnalyser();this.an.fftSize=512;this.an.smoothingTimeConstant=.55;this.lp=c.createBiquadFilter();this.lp.type='lowpass';this.lp.frequency.value=20000;this.lp.Q.value=.3;this.lp.connect(this.mg);this.mg.connect(this.an);this.an.connect(this.master);this.eg.connect(this.master);this.hall();this.vol();this.make();
-   for(const [k,f] of [['grace','grace'],['hit','boom'],['whoosh','whoosh'],['win','win']])fetch('audio/fx_'+f+'.mp3').then(r=>r.arrayBuffer()).then(b=>this.dec(b)).then(b=>this.fx[k]=b).catch(()=>{});}
+   for(const [k,f] of [['grace','grace'],['hit','boom'],['whoosh','whoosh'],['win','win'],['taps','']])fetch(f?'audio/fx_'+f+'.mp3':'audio/taps.wav').then(r=>r.arrayBuffer()).then(b=>this.dec(b)).then(b=>this.fx[k]=b).catch(()=>{});}
   if(this.ctx.state!=='running')this.ctx.resume().catch(()=>{});},
  /* a hall that opens around the song while a note is held */
  hall(){const c=this.ctx,n=Math.floor(c.sampleRate*1.3),ir=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);let s=11+ch*5,lp=0;for(let i=0;i<n;i++){s=(s*16807)%2147483647;lp+=(s/1073741823.5-1-lp)*.45;d[i]=lp*Math.pow(1-i/n,3);}}const v=c.createConvolver();v.buffer=ir;const h=c.createBiquadFilter();h.type='highpass';h.frequency.value=700;this.sendG=c.createGain();this.sendG.gain.value=0;this.mg.connect(h);h.connect(this.sendG);this.sendG.connect(v);v.connect(this.an);},
  sing(v){if(this.sendG)this.sendG.gain.setTargetAtTime(v?.55:0,this.ctx.currentTime,v?.09:.22);},
  /* a miss: the song goes dull for a moment, then opens again */
  dull(){if(!this.lp||!this.ctx)return;const f=this.lp.frequency,n=this.ctx.currentTime;try{f.cancelScheduledValues(n);f.setTargetAtTime(650,n,.012);f.setTargetAtTime(20000,n+.11,.10);}catch(e){}},
- /* taps on the drums sound like this song's own kick (left hand) and snare (right hand) */
- drum(right,v){const b=this.cache&&this.cache.kit;if(!b||!this.ctx||!SET.hit)return false;const s=this.ctx.createBufferSource(),g=this.ctx.createGain();s.buffer=b;g.gain.value=v;s.connect(g);g.connect(this.eg);s.start(0,right?.3:0,.28);return true;},
+ /* one of several takes, never the same one twice running, and never quite the same twice */
+ pick(a){let i=Math.floor(Math.random()*a.length);if(a.length>1&&i===a.last)i=(i+1)%a.length;a.last=i;return a[i];},
+ cut(b,at,len,v){const c=this.ctx,s=c.createBufferSource(),g=c.createGain();s.buffer=b;s.playbackRate.value=.965+Math.random()*.07;g.gain.value=v*(.88+Math.random()*.12);s.connect(g);g.connect(this.eg);s.start(0,at,len);},
+ /* the sound of a tap: where it lies, what it follows (the singer, the lead, the drums) and which set is chosen. soft = letting go of a held note */
+ tap(n,L,v,soft){if(!this.ctx||!SET.hit)return;const T=this.fx.taps,K=SET.kit||'song',one=(a,q)=>{const e=this.pick(a);this.cut(T,e[0],e[1],q);};
+  if(K==='soft'||!T){this.sfx(n.ty===2?'flick':n.c&&!soft?'gold':'tap',v*(n.ty===2?.75:n.src===1?.55:.85));return;}
+  if(n.ty===2){one(TAPS.flick,v*.9);if(K==='song')one(TAPS.snap.p[5],v*.35);else one(TAPS[K].p[5],v*.5);return;}
+  const p=L===6?n.l:[0,2,3,5][n.l],own=K==='song'&&this.cache&&this.cache.kit,S=TAPS[K==='song'?'snap':K];
+  if(soft){one(S.v,v);return;}
+  if(own&&n.src!==1){const H=this.sets||(this.sets=[[0,1,2],[3,4,5],[6,7]]);this.cut(own,this.pick(H[n.src===2?2:p<3?0:1])*.25,.246,v*(n.src===2?1.1:.85));if(n.src===2)one(S.p[p],v*.35);}
+  else one(n.src===1&&K!=='song'&&K!=='snap'?(n.dur?S.p[p]:S.v):S.p[p],v*(n.src===1?.62:.85));
+  if(n.c)one(S.g,v*.5);},
  vol(){if(!this.ctx)return;this.mg.gain.value=SET.music/10*.95;this.eg.gain.value=SET.hit/10;},
  dec(b){return new Promise((a,r)=>{const p=this.ctx.decodeAudioData(b,a,r);if(p&&p.then)p.then(a,r);});},
  /* crisp short sounds: a stick tick, a brighter gold tick, an airy flick. Nothing pitched. */

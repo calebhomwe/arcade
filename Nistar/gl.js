@@ -1,7 +1,7 @@
 /* NISTAR renderer: WebGL2, three passes (stage, glass road, one batch of sprites). */
 'use strict';
 const GLR=(()=>{
-const R={ok:false,W:0,H:0,dpr:1,cx:0,yh:0,yhit:0,ws:0,K:4.6,uv:{},tex:{},shake:0,sway:0};
+const R={L:4,ok:false,W:0,H:0,dpr:1,cx:0,yh:0,yhit:0,ws:0,K:4.6,uv:{},tex:{},shake:0,sway:0};
 let gl,cv,pS,pR,pB,vao,vbo,ubufQ,vaoQ,N=0; const MAX=9000,F=9,buf=new Float32Array(MAX*F);
 const VQ=`#version 300 es
 in vec2 p;out vec2 q;void main(){q=p*.5+.5;gl_Position=vec4(p,0.,1.);}`;
@@ -19,14 +19,14 @@ float v=smoothstep(1.25,.25,length((s-.5)*vec2(1.05,.95)));c*=mix(1.-dim,1.-dim*
 const VR=`#version 300 es
 in vec3 p;in vec2 u;out vec2 q;uniform vec2 res;void main(){q=u;gl_Position=vec4((p.x/res.x*2.-1.)*p.z,(1.-p.y/res.y*2.)*p.z,0.,p.z);}`;
 const FR=`#version 300 es
-precision highp float;in vec2 q;out vec4 o;uniform sampler2D A,B;uniform vec4 fa,fb,press;uniform vec2 res,vp;uniform float mixv,t,en,pulse,grace,far,op;uniform vec3 th;uniform float dpr,skin;
+precision highp float;in vec2 q;out vec4 o;uniform sampler2D A,B;uniform vec4 fa,fb;uniform float press[6];uniform float lanes;uniform vec2 res,vp;uniform float mixv,t,en,pulse,grace,far,op;uniform vec3 th;uniform float dpr,skin;
 void main(){vec2 s=gl_FragCoord.xy/res/dpr;s.y=1.-s.y;vec2 m=vec2(s.x+sin(q.y*26.-t*2.)*.0025,2.*vp.y-s.y+.03);m.y=abs(m.y);
 vec3 rf=mix(texture(A,fa.xy+m*fa.zw,3.6).rgb,texture(B,fb.xy+m*fb.zw,3.6).rgb,mixv);
 float z=clamp(q.y,0.,1.);vec3 base=mix(vec3(.018,.028,.075),vec3(.03,.035,.10),abs(q.x));
 if(skin==1.)base=mix(vec3(.075,.048,.012),vec3(.11,.07,.02),abs(q.x));else if(skin==2.)base=vec3(.008,.062,.080)+vec3(0.,.035,.04)*(.5+.5*sin(q.y*34.+q.x*5.-t*2.4));else if(skin==3.){vec2 cell=floor(vec2((q.x+1.)*4.,q.y*14.+t*1.2));float h_=fract(sin(dot(cell,vec2(12.99,78.23)))*43758.5);base=mix(vec3(.05,.03,.13),h_<.33?vec3(.03,.07,.17):h_<.66?vec3(.11,.03,.10):vec3(.02,.09,.11),.75);}
 vec3 c=base+rf*(.085+.15*z);
-float x=(q.x+1.)*2.;float l=fract(x);float ln=min(l,1.-l)/fwidth(x);float li=1.-smoothstep(.4,1.5,ln);c+=mix(th,vec3(1.),.55)*li*.34;
-int k=int(clamp(floor(x),0.,3.));float pr=press[k];c+=mix(th,vec3(1.),.35)*pr*exp(-max(q.y,0.)*5.5)*(.55-.35*abs(l-.5));
+float x=(q.x+1.)*lanes*.5;float l=fract(x);float ln=min(l,1.-l)/fwidth(x);float li=1.-smoothstep(.4,1.5,ln);c+=mix(th,vec3(1.),.55)*li*.34;
+int k=int(clamp(floor(x),0.,lanes-1.));float pr=press[k];c+=mix(th,vec3(1.),.35)*pr*exp(-max(q.y,0.)*5.5)*(.55-.35*abs(l-.5));
 float e=1.-abs(q.x);float ew=fwidth(q.x);float ed=1.-smoothstep(0.,ew*2.6,e);float eg=exp(-e*13.);vec3 ec=mix(mix(th,vec3(1.),.35),vec3(1.,.84,.45),grace);c+=ec*(ed*1.25+eg*(.34+.42*pulse+.3*grace));
 c+=vec3(1.,.82,.42)*grace*(.05+.11*exp(-pow((fract(z*3.+t*.9)-.5)*7.,2.)));
 float al=op*(1.-smoothstep(far*.62,far,q.y));al=max(al,ed*(1.-smoothstep(far*.7,far,q.y)));o=vec4(c*al,al);}`;
@@ -85,7 +85,8 @@ const setup=()=>{pS=prog(VQ,FS,['p']);pR=prog(VR,FR,['p','u']);pB=prog(VB,FB,['p
 const up=(k,im,pre)=>{if(R.tex[k]&&!gl.isTexture(R.tex[k].t))R.tex[k]=null;const o=R.tex[k]||(R.tex[k]={t:gl.createTexture()});o.w=im.width;o.h=im.height;gl.bindTexture(gl.TEXTURE_2D,o.t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!!pre);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.MIRRORED_REPEAT);if(pre)gl.texParameterf(gl.TEXTURE_2D,gl.TEXTURE_MIN_LOD,-1);};
 R.image=(k,im)=>{R.src[k]=im;up(k,im,false);};R.drop=k=>{if(R.tex[k]){gl.deleteTexture(R.tex[k].t);delete R.tex[k];}delete R.src[k];};
 R.atlas=(c,uv)=>{R.atlasCv=c;R.uv=uv;up('atlas',c,true);};
-R.size=(w,h,dpr)=>{R.W=w;R.H=h;R.dpr=dpr;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);const pt=h>w;R.pt=pt;R.cx=w/2;R.yh=h*(pt?.205:.13);R.yhit=h*(pt?.815:.835);R.ws=pt?Math.min(w*.238,150):Math.min(w*.15,h*.31);};
+R.size=(w,h,dpr)=>{R.W=w;R.H=h;R.dpr=dpr;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);const pt=h>w;R.pt=pt;R.cx=w/2;R.yh=h*(pt?.205:.13);R.yhit=h*(pt?.815:.835);R.ws=R.L===6?(pt?Math.min(w*.159,110):Math.min(w*.136,h*.30)):pt?Math.min(w*.238,150):Math.min(w*.15,h*.31);};
+R.lanes=n=>{if(R.L!==n){R.L=n;R.size(R.W,R.H,R.dpr);}};
 /* where the picture sits: its vanishing point on ours, always covering the screen */
 const FA=new Float32Array(4),FB_=new Float32Array(4),VP=new Float32Array(2),fit=(k,v,out)=>{const T=R.tex[k];if(!T){out[0]=out[1]=0;out[2]=out[3]=1;return out;}const {W,H}=R,cov=Math.max(W/T.w,H/T.h),want=Math.max(R.yh/(v[1]*T.h),(H-R.yh)/((1-v[1])*T.h),cov),s=Math.min(want,cov*1.32)*1.04,iw=T.w*s,ih=T.h*s;let x=R.cx-v[0]*iw+R.sway*10,y=R.yh-v[1]*ih;x=Math.min(0,Math.max(W-iw,x));y=Math.min(0,Math.max(H-ih,y));out[0]=-x/iw;out[1]=-y/ih;out[2]=W/iw;out[3]=H/ih;return out;};
 const bind=(p,k,i,n)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,(R.tex[k]||R.tex.atlas).t);gl.uniform1i(p.u[n],i);};
@@ -101,10 +102,10 @@ R.strip=(n,x0,w0,z0,x1,w1,z1,c,a0,a1,v0,v1)=>{const q=R.uv[n];if(!q||N>MAX-6)ret
 R.draw=o=>{if(!R.ok)return;const {W,H,dpr}=R;gl.viewport(0,0,cv.width,cv.height);VP[0]=(R.cx+R.sway*6)/W;VP[1]=R.yh/H;const vp=VP,fa=fit('a',o.va,FA),fb=fit('b',o.vb,FB_);
  gl.useProgram(pS.p);gl.bindVertexArray(vaoQ);bind(pS,'a',0,'A');bind(pS,'b',1,'B');gl.uniform4fv(pS.u.fa,fa);gl.uniform4fv(pS.u.fb,fb);gl.uniform2f(pS.u.res,W,H);gl.uniform2fv(pS.u.vp,vp);gl.uniform1f(pS.u.mixv,o.mixv);gl.uniform1f(pS.u.t,o.t);gl.uniform1f(pS.u.en,o.en);gl.uniform1f(pS.u.pulse,o.pulse);gl.uniform1f(pS.u.grace,o.grace);gl.uniform1f(pS.u.dim,o.dim);gl.uniform1f(pS.u.sweep,o.sweep);gl.uniform3fv(pS.u.th,o.th);gl.drawArrays(gl.TRIANGLES,0,3);
  const top=N,save=N;
- if(o.road>0&&N<MAX-6){const zn=((R.yhit-R.yh)/(H*1.02-R.yh)-1)/R.K;for(let i=0;i<6;i++){const x=RX[i],z=RZ[i]?1:zn,d=R.d(z);V(R.sx(x,d),R.sy(d),d,x/2,z,1,1,1,1);}}
+ if(o.road>0&&N<MAX-6){const zn=((R.yhit-R.yh)/(H*1.02-R.yh)-1)/R.K;for(let i=0;i<6;i++){const x=RX[i],z=RZ[i]?1:zn,d=R.d(z);V(R.sx(x*R.L/2,d),R.sy(d),d,x,z,1,1,1,1);}}
  gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,buf,0,N*F);
  sprites(0,M[0]);glassw(o);figure(o);sprites(M[0],M[1]);
- if(N>save){gl.useProgram(pR.p);gl.bindVertexArray(vao);bind(pR,'a',0,'A');bind(pR,'b',1,'B');gl.uniform4fv(pR.u.fa,fa);gl.uniform4fv(pR.u.fb,fb);gl.uniform2f(pR.u.res,W,H);gl.uniform2fv(pR.u.vp,vp);gl.uniform4fv(pR.u.press,o.press);gl.uniform1f(pR.u.mixv,o.mixv);gl.uniform1f(pR.u.t,o.t);gl.uniform1f(pR.u.en,o.en);gl.uniform1f(pR.u.pulse,o.pulse);gl.uniform1f(pR.u.grace,o.grace);gl.uniform1f(pR.u.far,1);gl.uniform1f(pR.u.op,o.road);gl.uniform1f(pR.u.dpr,dpr);gl.uniform1f(pR.u.skin,o.skin||0);gl.uniform3fv(pR.u.th,o.th);gl.drawArrays(gl.TRIANGLES,save,6);}
+ if(N>save){gl.useProgram(pR.p);gl.bindVertexArray(vao);bind(pR,'a',0,'A');bind(pR,'b',1,'B');gl.uniform4fv(pR.u.fa,fa);gl.uniform4fv(pR.u.fb,fb);gl.uniform2f(pR.u.res,W,H);gl.uniform2fv(pR.u.vp,vp);gl.uniform1fv(pR.u['press[0]']||pR.u.press,o.press);gl.uniform1f(pR.u.lanes,R.L);gl.uniform1f(pR.u.mixv,o.mixv);gl.uniform1f(pR.u.t,o.t);gl.uniform1f(pR.u.en,o.en);gl.uniform1f(pR.u.pulse,o.pulse);gl.uniform1f(pR.u.grace,o.grace);gl.uniform1f(pR.u.far,1);gl.uniform1f(pR.u.op,o.road);gl.uniform1f(pR.u.dpr,dpr);gl.uniform1f(pR.u.skin,o.skin||0);gl.uniform3fv(pR.u.th,o.th);gl.drawArrays(gl.TRIANGLES,save,6);}
  sprites(M[1],top);M[0]=M[1]=0;};
-const RX=[-2,2,2,-2,2,-2],RZ=[0,0,1,0,1,1];
+const RX=[-1,1,1,-1,1,-1],RZ=[0,0,1,0,1,1];
 return R;})();
