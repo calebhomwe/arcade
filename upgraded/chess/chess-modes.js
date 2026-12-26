@@ -14,7 +14,7 @@
   const btn = document.createElement('button');
   btn.className = 'btn';
   btn.title = 'Toggle Party Mode';
-  btn.innerHTML = '🪩<span class="btn-label">Party</span><span class="cmd-led"></span>';
+  btn.innerHTML = '<span class="btn-label">Party</span><span class="cmd-led"></span>';
   resetBtn.insertAdjacentElement('afterend', btn);
   const led = btn.querySelector('.cmd-led');
   function apply() {
@@ -29,16 +29,6 @@
       if (!on || api.juice === 0) return;
       const xy = api.sqXY(m.to);
       api.particles(xy.x, xy.y, 6, NEON[Math.floor(Math.random() * NEON.length)]);
-      if (m.captured) {
-        const d = document.createElement('div');
-        d.className = 'cmd-disco';
-        d.textContent = '🪩';
-        d.style.left = xy.x + 'px';
-        d.style.top = xy.y + 'px';
-        d.style.fontSize = (api.sqSize * 0.5) + 'px';
-        d.addEventListener('animationend', () => d.remove());
-        wrap.appendChild(d);
-      }
     } catch (e) { console.warn('[chess-modes]', e); }
   });
 })();

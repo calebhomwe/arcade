@@ -13,6 +13,7 @@
   var ctx = null;
   var gain = null;
   var failed = {};
+  var lastId = {};
 
   // Share the game's AudioContext: nodes from different contexts cannot be
   // connected to each other, and one context is also cheaper on phones.
@@ -89,7 +90,7 @@
 
   var ALIAS = {
     checkmate: 'game-end-loss', gameLose: 'game-end-loss', gameWin: 'game-end-win',
-    gameStart: 'game-start', lowTime: 'low-time-tick', uiClick: 'ui-click', uiHover: 'ui-hover'
+    gameStart: 'game-start', gameDraw: 'game-end-draw', hint: 'select', combo: 'capture', lowTime: 'low-time-tick', uiClick: 'ui-click', uiHover: 'ui-hover'
   };
 
   window.SfxBank = {
@@ -101,9 +102,7 @@
       currentSet = name;
       CATALOG = SETS[name].url;          // without this the new set re-fetches the old one
       try { localStorage.setItem(KEY_SET, name); } catch (e) {}
-      // keep the previous catalogue playable until the new one arrives, so
-      // switching sets never leaves the game silent
-      buffers = {};
+      // both sets share the same recordings, so the decoded buffers stay good
       load();
       return true;
     },
@@ -123,14 +122,16 @@
       if (!list.length) return false;
       var pickable = list.filter(function (s) { return buffers[s.id] && buffers[s.id] !== 'pending'; });
       if (!pickable.length) { list.forEach(decode); return false; }
-      var s = pickable[Math.floor(Math.random() * pickable.length)];
+      // never the same recording twice running
+      var fresh = pickable.length > 1 ? pickable.filter(function (x) { return x.id !== lastId[name]; }) : pickable;
+      var s = fresh[Math.floor(Math.random() * fresh.length)];
+      lastId[name] = s.id;
       var c = ac();
       if (!c) return false;
       try {
         var src = c.createBufferSource();
         src.buffer = buffers[s.id];
-        if (s.rate) src.playbackRate.value = s.rate;
-        else src.playbackRate.value = 0.985 + Math.random() * 0.03;
+        src.playbackRate.value = (s.rate || 1) * (0.97 + Math.random() * 0.06);
         var g = c.createGain();
         g.gain.value = 1;
         src.connect(g);
@@ -150,6 +151,16 @@
         .catch(function () { catalog = null; });
     } catch (e) { catalog = null; }
   }
+
+  ['pointerdown', 'touchend', 'keydown'].forEach(function (ev) {
+    document.addEventListener(ev, function () {
+      var c = ac();
+      if (!c || c.__unlocked) return;
+      c.__unlocked = true;
+      try { var n = c.createBufferSource(); n.buffer = c.createBuffer(1, 1, 22050); n.connect(c.destination); n.start(0); } catch (e) {}
+      if (catalog) catalog.sounds.forEach(decode);
+    }, { capture: true, passive: true });
+  });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
   else load();

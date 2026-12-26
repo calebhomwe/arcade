@@ -265,31 +265,31 @@
     panel.setAttribute('aria-modal', 'true');
     panel.setAttribute('aria-label', 'Meme settings');
     panel.innerHTML =
-      '<button class="btn panel-exit-btn" id="btnMemeClose" title="Close meme settings">\uD83D\uDEAA Exit</button>' +
-      '<h3>\uD83D\uDE02 Memes</h3>' +
+      '<button class="btn panel-exit-btn" id="btnMemeClose" title="Close meme settings">Exit</button>' +
+      '<h3>Memes</h3>' +
       '<div class="meme-master">' +
       '<label for="memeMaster">Memes on</label>' +
       '<input type="checkbox" id="memeMaster" checked>' +
       '<span class="meme-count" id="memeCount"></span>' +
       '</div>' +
-      '<div class="meme-vol"><span>\uD83D\uDD08</span>' +
+      '<div class="meme-vol"><span></span>' +
       '<div class="meme-vol-track" id="memeVolTrack" role="slider" tabindex="0" aria-label="Meme sound volume" aria-valuemin="0" aria-valuemax="100">' +
       '<div class="meme-vol-fill" id="memeVolFill"></div></div>' +
       '<span class="meme-vol-val" id="memeVolVal">90%</span></div>' +
       '<div class="meme-voice">' +
-      '<label for="memeSpeech"><span>\uD83D\uDDE3\uFE0F Spoken voice lines</span></label>' +
+      '<label for="memeSpeech"><span>Spoken voice lines</span></label>' +
       '<input type="checkbox" id="memeSpeech" checked>' +
-      '<button class="btn" id="memeSpeechTest" title="Hear a sample">\u25B6 Test</button>' +
+      '<button class="btn" id="memeSpeechTest" title="Hear a sample">Test</button>' +
       '</div>' +
       '<div class="meme-tools">' +
-      '<button class="btn" id="memeAllOn">\u2705 All on</button>' +
-      '<button class="btn" id="memeAllOff">\u274C All off</button>' +
-      '<button class="btn" id="memePreviewAll">\u25B6 Preview all</button>' +
+      '<button class="btn" id="memeAllOn">All on</button>' +
+      '<button class="btn" id="memeAllOff">All off</button>' +
+      '<button class="btn" id="memePreviewAll">Preview all</button>' +
       '</div>' +
       '<div class="meme-rate" id="memeRate" role="group" aria-label="How often memes fire">' +
-      '<button class="btn" data-rate="rare">\uD83D\uDC22 Rare</button>' +
-      '<button class="btn" data-rate="normal">\uD83D\uDE42 Normal</button>' +
-      '<button class="btn" data-rate="chaos">\uD83D\uDD25 Chaos</button>' +
+      '<button class="btn" data-rate="rare">Rare</button>' +
+      '<button class="btn" data-rate="normal">Normal</button>' +
+      '<button class="btn" data-rate="chaos">Chaos</button>' +
       '</div>' +
       '<div class="meme-list" id="memeList"></div>' +
       '<div class="meme-foot" id="memeFoot">Every meme is an original synthesised sound generated for this game.</div>';
@@ -418,7 +418,7 @@
           html += '<label class="meme-row">' +
             '<input type="checkbox" data-sound="' + s.id + '"' + (on ? ' checked' : '') + '>' +
             '<span>' + esc(s.label) + '</span>' +
-            '<button class="meme-play" data-play="' + s.id + '" title="Preview">\u25B6</button>' +
+            '<button class="meme-play" data-play="' + s.id + '" title="Preview"></button>' +
             '<span class="meme-when">' + (WHEN_LABEL[s.when] || s.when) + '</span></label>';
         }
         html += '</div></div>';
@@ -433,7 +433,7 @@
         var capOn = state.caps[capIds[ci]] !== false;
         html += '<label class="meme-row meme-cap-row">' +
           '<input type="checkbox" data-caption="' + capIds[ci] + '"' + (capOn ? ' checked' : '') + '>' +
-          '<span>' + (cp.emoji || '💬') + ' ' + esc(cp.name || capIds[ci]) + '</span>' +
+          '<span>' + (cp.emoji || '') + ' ' + esc(cp.name || capIds[ci]) + '</span>' +
           '<span class="meme-when">' + esc(cp.desc || '') + '</span></label>';
       }
       list.innerHTML = html;
