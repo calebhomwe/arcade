@@ -2391,7 +2391,7 @@ function tryPremove() {
   const legal = getAllLegalMoves(game.board, game.turn, game.epTarget, game.castlingRights);
   const match = legal.find(m => m.from === want.from && m.to === want.to);
   premove = null;
-  if (!match) { flashTip('\u26A0\uFE0F Premove cancelled'); draw(); return; }
+  if (!match) { flashTip('Premove cancelled'); draw(); return; }
   if (match.promo) { match.promoPiece = want.promoPiece || PT.QUEEN; }
   const run = () => {
     premoveTimer = null;
@@ -4065,7 +4065,7 @@ function appendReviewRow(entry) {
   const list = document.getElementById('reviewList');
   const tag = REVIEW_TAGS[entry.cls] || REVIEW_TAGS.best;
   const piece = entry.snap.board[entry.move.from] || 0;
-  const glyph = CH[piece] || '·';
+  const glyph = piece ? '<img class="cc-capimg" alt="" src="' + pieceURL((pColor(piece) === CL.WHITE ? 'w_' : 'b_') + PIECE_FILES[pType(piece)]) + '">' : '·';
   const fsq = String.fromCharCode(97 + col(entry.move.from)) + (8 - row(entry.move.from));
   const tsq = String.fromCharCode(97 + col(entry.move.to)) + (8 - row(entry.move.to));
   const rEl = document.createElement('div');
@@ -4082,7 +4082,7 @@ function appendReviewRow(entry) {
     if (typeof entry.ply === 'number') {
       closeReview();
       previewChessPly(entry.ply);
-      flashTip('\uD83D\uDD0D Showing move ' + entry.num + ' \u2014 tap the board to return to the game');
+      flashTip('Showing move ' + entry.num + ' \u2014 tap the board to return to the game');
     }
   });
   list.appendChild(rEl);
@@ -4115,11 +4115,11 @@ function finishReview(entries) {
   const opEl = document.getElementById('reviewOpening');
   if (opEl) {
     const op = currentOpeningName();
-    opEl.textContent = op ? '\uD83D\uDCD6 ' + op : '';
+    opEl.textContent = op ? '' + op : '';
     opEl.style.display = op ? '' : 'none';
   }
   document.getElementById('reviewScore').textContent =
-    `${side} ${(Math.abs(ev) / 100).toFixed(1)} — ${acc.white}% accuracy ${acc.black}% — ${counts.best} ${counts.good} ?!${counts.inacc} ??${counts.mistake} ${counts.blunder}`;
+    `${side} +${(Math.abs(ev) / 100).toFixed(1)} · accuracy White ${acc.white}%, Black ${acc.black}% · best ${counts.best}, good ${counts.good}, inaccuracies ${counts.inacc}, mistakes ${counts.mistake}, blunders ${counts.blunder}`;
 }
 
 function buildReviewEntries() {
@@ -4299,7 +4299,7 @@ function stopSoundCheck() {
   if (soundCheckTimer) { clearTimeout(soundCheckTimer); soundCheckTimer = null; }
   soundCheckIndex = 0;
   const btn = document.getElementById('btnSoundCheck');
-  if (btn) btn.textContent = '\u25B6 Sound check';
+  if (btn) btn.textContent = 'Sound check';
 }
 function startSoundCheck() {
   if (soundCheckTimer) { stopSoundCheck(); flashTip('Sound check stopped'); return false; }
@@ -4312,12 +4312,12 @@ function startSoundCheck() {
   const step = () => {
     if (soundCheckIndex >= list.length) {
       stopSoundCheck();
-      flashTip('\uD83D\uDD0A That was all ' + list.length + ' cues in the ' + (bank.set ? bank.set() : 'current') + ' set');
+      flashTip('That was all ' + list.length + ' cues in the ' + (bank.set ? bank.set() : 'current') + ' set');
       return;
     }
     const item = list[soundCheckIndex++];
     try { bank.play(item.id); } catch (e) {}
-    flashTip('\uD83D\uDD0A ' + soundCheckIndex + '/' + list.length + ' — ' + item.label);
+    flashTip('' + soundCheckIndex + '/' + list.length + ' — ' + item.label);
     soundCheckTimer = setTimeout(step, 900);
   };
   step();
@@ -4826,7 +4826,7 @@ function flashTip(text, ms) {
 }
 
 function copyText(text, label) {
-  const done = () => flashTip('\uD83D\uDCCB ' + label + ' copied');
+  const done = () => flashTip('' + label + ' copied');
   const fallback = () => {
     try {
       const ta = document.createElement('textarea');
@@ -4874,7 +4874,7 @@ function offerDraw() {
   if (!botEnabled) { endDraw('both players agreed'); return; }
   const botLead = materialBalance(botColor) - materialBalance(1 - botColor);
   if (botLead <= 1) { endDraw('the bot accepted'); return; }
-  flashTip('\uD83D\uDE45 The bot declines \u2014 it likes its position.', 3200);
+  flashTip('The bot declines \u2014 it likes its position.', 3200);
 }
 
 function abortGame() {
@@ -5249,7 +5249,7 @@ juiceSlider.addEventListener('input', () => {
       const who = mode === 'off' ? '2 players' : mode.charAt(0).toUpperCase() + mode.slice(1) + ' bot';
       tag.textContent = (minutes === 0 ? 'Unlimited' : minutes + ' min') + ' \u00b7 ' + who;
     }
-    playBtn.textContent = resume ? '\u25B6 Resume' : '\u25B6 Play';
+    playBtn.textContent = resume ? 'Resume' : 'Play';
   }
 
   function persist() {

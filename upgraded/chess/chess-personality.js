@@ -39,7 +39,7 @@
     }
   };
   const st = document.createElement('style');
-  st.textContent = '.cmp2-bub{position:absolute;bottom:6px;left:6px;z-index:50;max-width:75%;background:rgba(20,10,30,.94);border:2px solid #f472b6;border-radius:14px 14px 14px 4px;padding:6px 10px;font:700 11px system-ui;color:#fce7f3;pointer-events:none;display:flex;gap:6px;align-items:center;animation:cmp2In 2.2s cubic-bezier(.3,1.6,.4,1) forwards;box-shadow:0 4px 18px rgba(0,0,0,.5);}@keyframes cmp2In{0%{transform:translateY(14px) scale(.7);opacity:0}10%{transform:none;opacity:1}80%{opacity:1}100%{opacity:0}}';
+  st.textContent = '.cmp2-bub{position:absolute;bottom:calc(100% + 8px);left:64px;right:96px;z-index:50;max-width:75%;background:#f5e4c3;border:1px solid #e9b65c;border-radius:14px 14px 14px 4px;padding:6px 10px;font:800 12px Nunito,system-ui;color:#2a1a0a;pointer-events:none;display:flex;gap:6px;align-items:center;animation:cmp2In 2.2s cubic-bezier(.3,1.6,.4,1) forwards;box-shadow:0 4px 18px rgba(0,0,0,.5);}@keyframes cmp2In{0%{transform:translateY(14px) scale(.7);opacity:0}10%{transform:none;opacity:1}80%{opacity:1}100%{opacity:0}}';
   document.head.appendChild(st);
   let bub = null;
   let lastAt = 0;
@@ -51,8 +51,8 @@
     if (bub) bub.remove();
     bub = document.createElement('div');
     bub.className = 'cmp2-bub';
-    bub.innerHTML = '<span></span><span></span>';
-    bub.children[1].textContent = text;
+    bub.innerHTML = '<span></span>';
+    bub.children[0].textContent = text;
     bub.addEventListener('animationend', () => { bub.remove(); bub = null; });
     wrap.appendChild(bub);
   }
